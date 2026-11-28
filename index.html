@@ -691,6 +691,76 @@ html.embed .sportlink{display:none!important}
 .tile-h>span:first-child:has(+ .simtag:not([hidden])){display:inline}
 .tile-h .simtag{margin-left:6px;font-size:8.5px;padding:2px 5px;flex:none}
 #cVs>.row .simtag{margin-left:auto}
+
+/* ===== disposizione libera: sezioni spostabili e ridimensionabili ===== */
+.freecv{position:relative;z-index:0;display:block;min-width:0;margin:0}
+.freecv.fr-scroll{overflow:auto;min-height:0;scrollbar-width:thin}
+body.free #app>.view,body.free #app>section.tiles,body.free #app>.sglz{display:none!important}
+.fr-sp{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none;visibility:hidden}
+html body .freecv>.fr-it{position:absolute!important;margin:0!important;box-sizing:border-box;max-width:none!important;min-width:0;min-height:0;overflow:auto;container-type:size;grid-column:auto!important;flex:none!important;transition:box-shadow .15s}
+html body .freecv>.fr-it.panel{display:flex!important;flex-direction:column}
+html body .freecv>.fr-it.panel>*{flex:none}
+html body .freecv>.p-map.fr-it>.mapbox{flex:1 1 0;aspect-ratio:auto;max-height:none;min-height:100px;width:auto}
+html body .freecv>.p-tv.fr-it>.tvstage{flex:1 1 0;aspect-ratio:auto;min-height:90px;width:auto;margin-bottom:12px}
+body.sgl .freecv>.p-tv.fr-it>.tvstage{margin-bottom:10px}
+html body .freecv>.p-feed.fr-it>.feed{flex:1 1 0;max-height:none;min-height:0}
+html body .freecv>.p-table.fr-it>.tblwrap{flex:1 1 0;min-height:0;overflow:auto}
+html body .freecv>.p-console.fr-it>.cpane{flex:1 1 0;min-height:0;overflow:auto}
+html body .freecv>.fr-it>.holobox,html body .freecv>.fr-it>.neonbox,html body .freecv>.fr-it>.cfdbox{flex:1 1 0;height:auto;min-height:110px}
+html body .freecv>.fr-it>.cbox{flex:3 1 0;height:auto!important;min-height:80px}
+html body .freecv>.fr-it>.cbox+.cbox{flex:1 1 0;min-height:50px}
+.freecv>#vTele.fr-it,.freecv>#vShow.fr-it{align-content:start}
+@container (max-width:1150px){.freecv>#vTele>.panel{grid-column:span 6!important}.freecv>#vTele>.panel.wide{grid-column:1/-1!important}}
+@container (max-width:760px){.freecv>#vTele>*{grid-column:1/-1!important}.freecv>#vShow{grid-template-columns:minmax(0,1fr)!important}}
+/* ogni sezione si adatta alla misura che le dai */
+.freecv .panel-h h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.freecv .panel-h>div:first-child{min-width:0;max-width:100%}
+.freecv .panel-h>div:first-child p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.freecv .p-map .panel-h{flex-wrap:wrap;gap:6px 10px}
+.freecv .p-map .panel-h .tools{flex-wrap:wrap;min-width:0}
+@container (max-width:600px){.freecv .p-map .tools .lg{display:none}}
+@container (max-width:380px){.freecv .p-map #mapSub{display:none}.freecv .p-map .tools .tog{padding:5px 8px;font-size:10px}}
+@container (max-height:430px){.freecv .p-map .pitwin,.freecv .p-map .maphint{display:none}}
+@container (max-width:480px){.freecv .tbl .c-pit,.freecv .tbl th.c-pit{display:none}}
+@container (max-width:410px){.freecv .tbl .c-int,.freecv .tbl #thInt{display:none}}
+@container (max-width:340px){.freecv .tbl .c-last,.freecv .p-table .tbl th:last-child{display:none}}
+@container (max-width:430px){.freecv .p-console .ctabs button{font-size:10.5px;letter-spacing:.02em;padding-left:2px;padding-right:2px}}
+/* meteo e sessione: le card vanno a capo in base alla misura della sezione */
+html body .freecv>section.tiles.fr-it{display:flex!important;flex-wrap:wrap;align-content:flex-start;gap:10px 12px;padding:0!important;border:0!important;border-radius:16px;background:rgba(14,20,32,.72);overflow:auto}
+.freecv>section.tiles>.tile{flex:1 1 232px;min-width:0;width:auto;overflow:hidden;scroll-snap-align:none}
+.freecv>section.tiles>.t-lap{flex:1.2 1 272px}
+body.sgl .freecv>section.tiles>.t-lap{order:-1}
+body.sgl .freecv>section.tiles>.tile{padding:10px 12px;gap:7px}
+body.sgl .freecv .t-lap .tile-h{flex-wrap:nowrap;gap:6px}
+body.sgl .freecv .t-lap .ctl{gap:3px}
+body.sgl .freecv .t-lap .ctl button{min-width:24px;height:24px;padding:0 4px;font-size:10.5px}
+body.sgl .freecv .t-lap #lapPct{display:none}
+body.sgl .freecv .t-lap .flags button{padding:7px 1px;font-size:10px}
+body.sgl #freeBtn{display:none!important}
+#freeBtn[aria-pressed="false"]{border-color:var(--line);color:var(--muted)}
+/* barra in alto: si afferra per spostare */
+body.free-ok .fr-cand :is(.panel-h,.ctabs,.tile-h,.tvbar),body.free-ok .fr-cand .drv-head h2,body.free-ok #carousel.fr-cand,body.free-ok section.tiles.fr-cand{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.free-ok .fr-cand :is(.panel-h,.tile-h,.tvbar) :is(button,select,input,a,label){cursor:pointer}
+.freecv>.fr-it.fr-lift{box-shadow:0 22px 60px rgba(0,0,0,.65),0 0 0 2px rgba(6,182,212,.8)!important}
+.freecv>.fr-it.fr-kb{box-shadow:0 0 0 2px var(--yellow),0 14px 40px rgba(0,0,0,.5)!important}
+body.fr-moving,body.fr-moving *{-webkit-user-select:none!important;user-select:none!important}
+body.fr-moving iframe{pointer-events:none!important}
+body.fr-moving[data-frop="move"] *{cursor:grabbing!important}
+body.fr-moving:is([data-frop="n"],[data-frop="s"]) *,html:is([data-frc="n"],[data-frc="s"]) *{cursor:ns-resize!important}
+body.fr-moving:is([data-frop="e"],[data-frop="w"]) *,html:is([data-frc="e"],[data-frc="w"]) *{cursor:ew-resize!important}
+body.fr-moving:is([data-frop="ne"],[data-frop="sw"]) *,html:is([data-frc="ne"],[data-frc="sw"]) *{cursor:nesw-resize!important}
+body.fr-moving:is([data-frop="nw"],[data-frop="se"]) *,html:is([data-frc="nw"],[data-frc="se"]) *{cursor:nwse-resize!important}
+.fr-guide{position:absolute;z-index:900;pointer-events:none;background:rgba(6,182,212,.9);box-shadow:0 0 6px rgba(6,182,212,.6)}
+.fr-gx{top:0;width:1px}.fr-gy{left:0;right:0;height:1px}
+.fr-badge{position:absolute;z-index:901;transform:translate(-100%,-100%);background:#06B6D4;color:#04121a;font:800 11px/1 var(--f-mono);padding:5px 7px;border-radius:6px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.fr-grip{position:absolute;width:16px;height:16px;transform:translate(-100%,-100%);cursor:nwse-resize;touch-action:none;opacity:.6;border-bottom-right-radius:14px;background:linear-gradient(135deg,transparent 0 46%,#8792aa 46% 53%,transparent 53% 63%,#8792aa 63% 70%,transparent 70% 80%,#8792aa 80% 87%,transparent 87%)}
+.fr-grip:hover{opacity:1;filter:drop-shadow(0 0 3px rgba(6,182,212,.8))}
+@media (pointer:coarse){.fr-grip{width:26px;height:26px}}
+#freeBtn{border-color:rgba(6,182,212,.55);color:var(--cyan);background:#0b1a22}
+#freeBtn[aria-expanded="true"]{background:#0b1a22}
+.cardmenu .cm-tip{font-size:11px;color:var(--muted);padding:0 10px 6px;max-width:260px;line-height:1.4;margin:0}
+.cardmenu button[aria-disabled="true"]{opacity:.45}
+.cardmenu button b:empty{display:none}
 </style>
 <script>try{if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add("embed");}catch(e){}</script>
 </head>
@@ -723,6 +793,7 @@ html.embed .sportlink{display:none!important}
   <div class="tv"><label for="tv1">TV SYNC</label><input id="tv1" class="tvdelay" type="range" min="0" max="90" step="1" value="0"><output class="tvout" for="tv1">0s</output></div>
   <button class="chip syncbtn" id="syncBtn1" type="button">LOCALE</button>
   <button class="chip rpbtn" id="rpBtn" type="button" title="Rivedi una gara passata con dati reali">⏮ REPLAY</button>
+  <button class="chip" id="freeBtn" type="button" hidden aria-haspopup="menu" aria-expanded="false" aria-pressed="false">✥ LIBERA</button>
   <button class="chip" id="msBtn" type="button" title="Gestisci più schermi">⧉ SCHERMI</button>
   <button class="btn sharebtn" type="button">SHARE LINK</button>
   </div>
@@ -1118,6 +1189,7 @@ html.embed .sportlink{display:none!important}
       </div>
       <div class="ms-palbar"><span class="sub" id="sglPalH">SEZIONI NON MOSTRATE</span><span class="ms-trash" id="sglTrash">Trascina qui per togliere</span></div>
       <div class="ms-pal" id="sglPal"></div>
+      <p class="ms-alert ok" id="sglFreeNote" hidden>Ora le sezioni sono in disposizione libera, spostate a mano. Applicando un preset torni alla disposizione organizzata attorno alla TV.</p>
       <div class="ms-foot"><button class="tog" id="sglBack" type="button">← INDIETRO</button><span class="spacer"></span><button class="tog" id="sglOff" type="button" hidden>ESCI DALLO SCHERMO SINGOLO</button><button class="btn" id="sglGo" type="button">APPLICA A QUESTO SCHERMO</button></div>
     </div>
   </div>
@@ -3626,7 +3698,8 @@ function cardCur(c){return cardSgl(c)?window.sglCardCur(c.unit):cardIsUnit(c)?sz
     '<hr><button type="button" role="menuitem" data-v="reset" class="cm-reset">Tutte le schede su M</button>';
   m.setAttribute("aria-labelledby","cmH");document.body.appendChild(m);CARD.menu=m;
   m.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!CARD.open)return;
-    const c=CARD.open;if(b.dataset.v==="reset"){cardMenuClose(true);cardResetAll();return;}
+    const c=CARD.open;if(b.dataset.v.indexOf("f-")===0){cardMenuClose(false);if(window.freeMenuAct)window.freeMenuAct(b.dataset.v,c);return;}
+    if(b.dataset.v==="reset"){cardMenuClose(true);cardResetAll();return;}
     cardMenuClose(true);cardSet(c,+b.dataset.v);});
   m.addEventListener("keydown",e=>{
     const it=Array.from(m.querySelectorAll("button:not([hidden])")),i=it.indexOf(document.activeElement);
@@ -3642,12 +3715,13 @@ function cardMenuOpen(c){
   if(CARD.open)cardMenuClose(false);
   const m=CARD.menu,unit=cardIsUnit(c),sg=cardSgl(c),cur=cardCur(c);CARD.open=c;
   $("cmH").textContent=c.name+" · misura";
-  m.querySelectorAll("button[data-v]").forEach(b=>{const v=b.dataset.v;
+  m.querySelectorAll("button[data-v]").forEach(b=>{const v=b.dataset.v;if(v.indexOf("f-")===0)return;
     if(v==="4")b.hidden=!unit;if(v==="reset")b.hidden=unit||sg;
     if(v!=="reset")b.setAttribute("aria-checked",String(+v===cur));});
   m.querySelector("hr").hidden=unit||sg;
+  if(window.freeMenuPrep)window.freeMenuPrep(c);
   m.hidden=false;c.btn.setAttribute("aria-expanded","true");cardMenuPlace(c);
-  (m.querySelector('button[aria-checked="true"]')||m.querySelector("button")).focus();
+  (m.querySelector('button[aria-checked="true"]:not([hidden])')||m.querySelector("button:not([hidden])")).focus();
 }
 /* il menu resta agganciato al pulsante anche se la pagina scorre; si chiude se il pulsante esce dallo schermo */
 function cardMenuPlace(c){
@@ -3684,7 +3758,7 @@ function cardArrange(){
   const desk=innerWidth>=900&&!SOLO;
   ["vPit","vShow"].forEach(V=>{
     const w=CARD.wide[V],cs=CARD.list.filter(c=>c.view===V);
-    if(V==="vPit"&&window.sglOn){w.hidden=true;$(V).style.gridTemplateColumns="";return;}
+    if(V==="vPit"&&window.sglOn||window.freeView&&window.freeView()===V){w.hidden=true;$(V).style.gridTemplateColumns="";return;}
     cs.forEach(c=>{if(desk&&cardSz(c.k)===3)w.appendChild(c.el);else cardRestore(c);});
     w.hidden=!w.children.length;
     const cols=Array.from($(V).children).filter(el=>el.classList.contains("col"));
@@ -3701,8 +3775,8 @@ function cardArrange(){
   });
 }
 function cardApply(){
-  CARD.list.forEach(c=>{const v=cardSz(c.k);if(v===2)delete c.el.dataset.sz;else c.el.dataset.sz=v===1?"s":"l";
-    const u=cardSgl(c)?window.sglCardCur(c.unit):cardIsUnit(c)?szOf(c.unit,SZ):v;c.btn.dataset.cur=u===2?"":CARD_NAME[u][0];});
+  CARD.list.forEach(c=>{const v=cardSz(c.k),fr=c.el.classList.contains("fr-it");if(v===2||fr)delete c.el.dataset.sz;else c.el.dataset.sz=v===1?"s":"l";
+    const u=cardSgl(c)?window.sglCardCur(c.unit):cardIsUnit(c)?szOf(c.unit,SZ):v;c.btn.dataset.cur=u===2||fr?"":CARD_NAME[u][0];});
   cardArrange();
   lastSlow=0;dirty=true;
   requestAnimationFrame(()=>{sizeMap();if(window.sizeViews)window.sizeViews();if(window.holo3d&&window.holo3d.size)window.holo3d.size();dirty=true;});
@@ -3777,6 +3851,7 @@ function sglLayout(){
   if(!SGL.on)return;
   const c=SGL.cfg,app=$("app"),hd=c.hd!==false;
   document.body.classList.toggle("sgl-nohd",!hd);sglBarPlace(hd);
+  if(window.freeSglOn&&window.freeSglOn()){freeSglGrid();freeRelayout();return;}
   const a=sglArea(hd,false),g=sglGeom(a.W,a.H,c,SGL.chrome,SGL.padW);SGL.geom=g;
   app.style.gridTemplateAreas=(hd?'"hd hd hd" ':'"sb sb sb" ')+'"L T R" "L V R" "L B R"';
   app.style.gridTemplateRows="auto minmax(0,1fr) "+g.h+"px minmax(0,1fr)";
@@ -4140,6 +4215,467 @@ function simtagUpdate(){
 }
 setInterval(simtagUpdate,700);
 
+/* ==FREE-BEGIN== */
+/* =====================================================================
+   Disposizione libera
+   - tieni premuto sulla barra in alto (o sul titolo) di una sezione e
+     trascinala dove vuoi, anche fuori dalla griglia o dal preset
+   - trascina un bordo o un angolo per ingrandirla o rimpicciolirla
+   - vale nel layout completo (pit wall, telemetria, 3D) e nello schermo
+     singolo; resta salvata su questo dispositivo, separata per vista
+   ===================================================================== */
+const FREE={cfg:store.get("free",{}),on:false,ctx:null,items:[],W:0,op:null,undo:[],kb:null,q:0,hovR:0,hovE:null};
+if(!FREE.cfg||typeof FREE.cfg!=="object"||Array.isArray(FREE.cfg))FREE.cfg={};
+const FREE_INT="button,a,input,select,textarea,label,summary,[role=button],.cardbtn";
+const FREE_BAR=".panel-h,.ctabs,.tile-h,.tvbar,#carousel,.drv-head h2";
+const FREE_VIEW={pit:"vPit",tele:"vTele",show:"vShow"};
+const FREE_CTXN={pit:"pit wall",tele:"ultra telemetria",show:"3D showroom",sgl:"schermo singolo"};
+const FREE_PH={};
+/* tela su cui si appoggiano le sezioni, guide di allineamento e misura */
+FREE.cv=document.createElement("div");FREE.cv.className="freecv";FREE.cv.id="freeCv";FREE.cv.hidden=true;FREE.cv.setAttribute("aria-label","Sezioni in disposizione libera");
+document.querySelector("section.tiles").after(FREE.cv);
+function freeMk(cls,tag){const e=document.createElement(tag||"div");e.className=cls;e.hidden=true;e.setAttribute("aria-hidden","true");FREE.cv.appendChild(e);return e;}
+FREE.sp=freeMk("fr-sp","i");FREE.sp.hidden=false;FREE.gx=freeMk("fr-guide fr-gx");FREE.gy=freeMk("fr-guide fr-gy");FREE.badge=freeMk("fr-badge");
+/* segnaposto per riportare la scelta pilota al suo posto (meteo, telemetria e 3D hanno già il loro) */
+{const c=$("carousel"),ph=document.createComment("libera carousel");c.parentNode.insertBefore(ph,c);FREE_PH.carousel=ph;}
+
+/* ---------- dove vale: layout completo (per vista) o schermo singolo ---------- */
+function freeCtx(){
+  if(innerWidth<900||homeOn||document.body.classList.contains("home"))return null;
+  if(window.sglOn)return"sgl";
+  if(SOLO)return null;
+  return FREE_VIEW[mode]?mode:null;
+}
+function freeItemsFor(ctx){
+  const L=[],add=(id,el,name,min)=>{if(el&&!el.hidden)L.push({id,el,name,min:min||[220,120]});};
+  const MIN={tv:[320,200],tele:[300,150],show:[300,150],tiles:[240,110]};
+  if(!ctx)return L;
+  if(ctx==="sgl"){(SOLO||[]).forEach(k=>{if(UK[k])add(k,sglEl(k),k==="tiles"?"Meteo e sessione":UK[k].n.replace(/\s*\(.*\)/,""),MIN[k]);});return L;}
+  add("tiles",sglEl("tiles"),"Meteo e sessione",MIN.tiles);
+  if(ctx==="show")add("carousel",$("carousel"),"Scelta pilota",[220,60]);
+  CARD.list.forEach(c=>{if(c.view===FREE_VIEW[ctx])add(c.k,c.el,c.name);});
+  return L;
+}
+function freeItemOf(t,list){return t?list.find(i=>i.el===t||i.el.contains(t)):null;}
+function freeB(){const s=FREE.ctx==="sgl";return{l:s?0:16,r:FREE.W-(s?0:16),t:s?0:12};}
+function freeGap(){return FREE.ctx==="sgl"?10:12;}
+
+/* ---------- accendere e spegnere la disposizione libera ---------- */
+function freeOn(ctx,cap){
+  if(FREE.on)freeOff();
+  const items=freeItemsFor(ctx);if(!items.length)return false;
+  const y0=scrollY,R={},sv=FREE.cfg[ctx];
+  /* fotografa dove sono adesso le sezioni: entrando in libera nulla si sposta */
+  if(cap)items.forEach(it=>{const b=it.el.getBoundingClientRect();if(!b.width||!b.height)return;
+    let l=0,t=0,r=0,d=0;if(it.id==="tiles"){const cs=getComputedStyle(it.el),n=v=>parseFloat(v)||0;l=n(cs.paddingLeft)+n(cs.borderLeftWidth);r=n(cs.paddingRight)+n(cs.borderRightWidth);t=n(cs.paddingTop)+n(cs.borderTopWidth);d=n(cs.paddingBottom)+n(cs.borderBottomWidth);}
+    R[it.id]={x:b.left+l,y:b.top+t+scrollY,w:b.width-l-r,h:b.height-t-d};});
+  FREE.on=true;FREE.ctx=ctx;FREE.items=items;
+  const cv=FREE.cv;document.body.classList.add("free");cv.hidden=false;cv.classList.toggle("fr-scroll",ctx==="sgl");
+  if(ctx==="sgl"){freeSglGrid();cv.scrollTop=0;}
+  const o=cv.getBoundingClientRect(),ox=o.left,oy=o.top+scrollY;
+  if(ctx!=="sgl"){let b=0;Object.keys(R).forEach(k=>{b=Math.max(b,R[k].y+R[k].h-oy);});if(sv&&sv.R)Object.keys(sv.R).forEach(k=>{const s=sv.R[k];b=Math.max(b,s.y+s.h);});cv.style.height=Math.max(b+20,innerHeight-(o.top+scrollY)-4,240)+"px";}
+  FREE.W=cv.clientWidth;
+  const k=sv&&sv.W>0?FREE.W/sv.W:1;
+  items.forEach(it=>{
+    const b=R[it.id],s=sv&&sv.R&&sv.R[it.id];
+    it.r=cap&&b?{x:b.x-ox,y:b.y-oy,w:b.w,h:b.h,z:0}:s?{x:s.x*k,y:s.y,w:s.w*k,h:s.h,z:s.z||0}:null;
+    it.el.classList.add("fr-it");cv.appendChild(it.el);
+    const g=document.createElement("i");g.className="fr-grip";g.title="Trascina per ridimensionare";g.setAttribute("aria-hidden","true");cv.appendChild(g);it.grip=g;
+  });
+  /* sezioni senza posizione salvata: in fila sotto le altre */
+  const B=freeB(),G=freeGap();let by=B.t,cx=B.l,rowH=0;
+  items.forEach(it=>{if(it.r)by=Math.max(by,it.r.y+it.r.h+G);});
+  items.forEach(it=>{if(it.r)return;const tile=it.id==="tiles",w=Math.min(B.r-B.l,tile?B.r-B.l:460),h=tile?150:340;
+    if(cx+w>B.r){cx=B.l;by+=rowH+G;rowH=0;}it.r={x:cx,y:by,w,h,z:0};cx+=w+G;rowH=Math.max(rowH,h);});
+  freeZNorm();items.forEach(it=>{freeClamp(it);freePlace(it);});
+  freeFit();if(Math.abs(scrollY-y0)>1)scrollTo(scrollX,y0);
+  cardApply();freeUI();
+  return true;
+}
+function freeHome(it){
+  const el=it.el,ph=FREE_PH[it.id]||SGL.ph[it.id];
+  if(ph){ph.parentNode.insertBefore(el,ph.nextSibling);return;}
+  const c=CARD.list.find(x=>x.el===el);if(c)cardRestore(c);
+}
+function freeOff(noSgl){
+  if(!FREE.on)return;
+  freeKbEnd(true);if(FREE.op)freeOpCancel();
+  const ctx=FREE.ctx;
+  FREE.items.forEach(it=>{const s=it.el.style;s.left=s.top=s.width=s.height=s.zIndex="";it.el.classList.remove("fr-it","fr-lift","fr-kb");if(it.grip)it.grip.remove();freeHome(it);});
+  FREE.on=false;FREE.ctx=null;FREE.items=[];
+  const cv=FREE.cv;cv.hidden=true;cv.style.height="";cv.style.gridArea="";cv.classList.remove("fr-scroll");
+  freeGuides(null,null);FREE.badge.hidden=true;document.body.classList.remove("free");
+  if(ctx==="sgl"&&SGL.on&&!noSgl){sglPlace();SGL.it=0;sglLayout();}
+  cardApply();freeUI();
+}
+/* schermo singolo: le sezioni tornano nelle loro zone attorno alla TV */
+function sglPlace(){
+  const cfg=SGL.cfg;
+  SGL_ZONES.forEach(z=>{const d=SGL.zones[z];cfg.Z[z].forEach(k=>{const el=sglEl(k);el.style.setProperty("--fw",cfg.w[k]||2);d.appendChild(el);});d.hidden=!cfg.Z[z].length;d.style.gridArea=z;});
+  sglEl("tv").style.gridArea="V";
+}
+function freeSglGrid(){
+  const app=$("app"),hd=SGL.cfg.hd!==false;
+  app.style.gridTemplateAreas=(hd?'"hd"':'"sb"')+' "fc"';app.style.gridTemplateRows="auto minmax(0,1fr)";app.style.gridTemplateColumns="minmax(0,1fr)";
+  FREE.cv.style.gridArea="fc";
+}
+window.freeSglOn=()=>FREE.on&&FREE.ctx==="sgl";
+window.freeView=()=>FREE.on&&FREE.ctx!=="sgl"?FREE_VIEW[FREE.ctx]:null;
+function freeSync(){
+  FREE.q=0;
+  const ctx=freeCtx(),want=!!(ctx&&FREE.cfg[ctx]&&FREE.cfg[ctx].on);
+  if(FREE.on&&(FREE.ctx!==ctx||!want))freeOff();
+  if(want&&!FREE.on)freeOn(ctx,false);else if(FREE.on)freeRelayout();
+  freeUI();
+}
+function freeSyncSoon(){if(FREE.q)return;FREE.q=1;Promise.resolve().then(freeSync);}
+window.freeSyncSoon=freeSyncSoon;
+
+/* ---------- posizione, misura, ordine ---------- */
+function freePlace(it){
+  const r=it.r,s=it.el.style;s.left=r.x+"px";s.top=r.y+"px";s.width=r.w+"px";s.height=r.h+"px";s.zIndex=r.z;
+  const g=it.grip;if(g){g.style.left=(r.x+r.w-1)+"px";g.style.top=(r.y+r.h-1)+"px";g.style.zIndex=r.z;}
+}
+function freeClamp(it){
+  const r=it.r,B=freeB(),mw=Math.max(80,B.r-B.l);
+  r.w=Math.round(Math.min(Math.max(r.w,60),mw));r.h=Math.round(Math.max(r.h,40));
+  r.x=Math.round(clamp(r.x,B.l,B.r-r.w));r.y=Math.round(Math.max(B.t,r.y));
+}
+function freeZNorm(){FREE.items.slice().sort((a,b)=>(a.r.z||999)-(b.r.z||999)).forEach((i,n)=>{i.r.z=n+1;});}
+function freeFront(it){const L=FREE.items.filter(i=>i!==it).sort((a,b)=>a.r.z-b.r.z);L.push(it);L.forEach((i,n)=>{i.r.z=n+1;freePlace(i);});}
+function freeFit(extra){
+  const cv=FREE.cv;let b=0;FREE.items.forEach(it=>{b=Math.max(b,it.r.y+it.r.h);});
+  if(FREE.ctx==="sgl"){cv.style.height="";FREE.sp.style.top=Math.max(0,b+(extra||0)-1)+"px";return;}
+  FREE.sp.style.top="0px";
+  const top=cv.getBoundingClientRect().top;
+  cv.style.height=Math.max(b+20+(extra||0),innerHeight-(top+scrollY)-4,240)+"px";
+}
+function freeRelayout(){
+  if(!FREE.on)return;
+  const W=FREE.cv.clientWidth;
+  if(W>0&&Math.abs(W-FREE.W)>1){const k=W/FREE.W;FREE.items.forEach(it=>{it.r.x*=k;it.r.w*=k;});FREE.W=W;}
+  if(!FREE.op)FREE.items.forEach(it=>{freeClamp(it);freePlace(it);});
+  freeFit(FREE.op?260:0);
+}
+function freeRects(){const R={};FREE.items.forEach(it=>{const r=it.r;R[it.id]={x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h),z:r.z};});return R;}
+function freeSave(){if(!FREE.on)return;FREE.cfg[FREE.ctx]={on:true,W:Math.round(FREE.W),R:freeRects()};store.set("free",FREE.cfg);}
+function freePush(s){if(!s)return;FREE.undo.push(s);if(FREE.undo.length>40)FREE.undo.shift();}
+function freeSnap0(){return FREE.on?{ctx:FREE.ctx,kind:"rects",W:FREE.W,R:freeRects()}:{ctx:freeCtx(),kind:"grid"};}
+function freeForget(ctx,noUndo){
+  if(!noUndo&&FREE.on&&FREE.ctx===ctx)freePush(freeSnap0());
+  delete FREE.cfg[ctx];store.set("free",FREE.cfg);
+  if(FREE.on&&FREE.ctx===ctx)freeOff();
+  freeUI();
+}
+function freeCanUndo(){const c=freeCtx();return!!c&&FREE.undo.some(s=>s.ctx===c);}
+function freeUndo(){
+  const ctx=freeCtx();if(!ctx)return;
+  let i=-1;for(let j=FREE.undo.length-1;j>=0;j--)if(FREE.undo[j].ctx===ctx){i=j;break;}
+  if(i<0){toast("Niente da annullare.");return;}
+  const s=FREE.undo.splice(i,1)[0];
+  if(s.kind==="grid"){freeForget(ctx,true);toast("Annullato: le sezioni sono tornate alla disposizione automatica.");return;}
+  FREE.cfg[ctx]={on:true,W:s.W,R:s.R};store.set("free",FREE.cfg);
+  freeOff();freeOn(ctx,false);toast("Ultima modifica annullata.");
+}
+
+/* ---------- guide, misura, aggancio ---------- */
+function freeGuides(gx,gy){
+  FREE.gx.hidden=gx==null;FREE.gy.hidden=gy==null;
+  if(gx!=null){FREE.gx.style.left=Math.round(gx)+"px";FREE.gx.style.height=Math.max(FREE.cv.scrollHeight,FREE.cv.offsetHeight)+"px";}
+  if(gy!=null)FREE.gy.style.top=Math.round(gy)+"px";
+}
+function freeBadge(it){const b=FREE.badge,r=it.r;b.hidden=false;setT(b,Math.round(r.w)+" × "+Math.round(r.h));b.style.left=(r.x+r.w-6)+"px";b.style.top=(r.y+r.h-6)+"px";}
+function freeTargets(it,ax){
+  const B=freeB(),g=freeGap(),T=ax==="x"?[B.l,B.r]:[B.t];
+  FREE.items.forEach(i=>{if(i===it)return;const o=i.r;if(ax==="x")T.push(o.x,o.x+o.w,o.x-g,o.x+o.w+g);else T.push(o.y,o.y+o.h,o.y-g,o.y+o.h+g);});
+  return T;
+}
+function freeSnap(edges,T,thr){
+  let best=null;if(!thr)return null;
+  edges.forEach(e=>T.forEach(t=>{const d=t-e;if(Math.abs(d)<=thr&&(!best||Math.abs(d)<Math.abs(best.d)))best={d,t};}));
+  return best;
+}
+function freeP(cx,cy){const b=FREE.cv.getBoundingClientRect();return{x:cx-b.left+FREE.cv.scrollLeft,y:cy-b.top+FREE.cv.scrollTop};}
+
+/* ---------- bordi: dove si può ridimensionare ---------- */
+function freeHit(x,y,touch,list){
+  const tin=touch?12:4,tout=touch?10:7,cn=touch?24:14;
+  const t=document.elementFromPoint(x,y);
+  if(!t||(t.closest&&t.closest(".top,.soloBar,.modal,.cardmenu,.toast,.fr-grip,.fr-badge")))return null;
+  const under=freeItemOf(t,list);
+  const test=it=>{
+    const b=it.el.getBoundingClientRect();if(!b.width||!b.height)return null;
+    const dl=x-b.left,dr=b.right-x,dt=y-b.top,db=b.bottom-y;
+    if(dl<-tout||dr<-tout||dt<-tout||db<-tout)return null;
+    const nr=v=>v<=tin&&v>=-tout;
+    let v=nr(dt)?"n":nr(db)?"s":"",h=nr(dl)?"w":nr(dr)?"e":"";
+    if(v&&!h){if(dl<cn)h="w";else if(dr<cn)h="e";}
+    if(h&&!v){if(dt<cn)v="n";else if(db<cn)v="s";}
+    if(!v&&!h)return null;
+    return{it,dir:v+h,dist:Math.min(Math.abs(dl),Math.abs(dr),Math.abs(dt),Math.abs(db))};
+  };
+  if(under)return test(under);
+  let best=null;list.forEach(it=>{const r=test(it);if(r&&(!best||r.dist<best.dist))best=r;});
+  return best;
+}
+
+/* ---------- trascinamento: spostare e ridimensionare ---------- */
+function freeDown(e){
+  if(FREE.op||e.isPrimary===false)return;
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  const t=e.target;if(!t||!t.closest||t.closest(".modal,.cardmenu"))return;
+  if(FREE.kb&&!FREE.kb.it.el.contains(t))freeKbEnd();
+  const ctx=freeCtx(),touch=e.pointerType!=="mouse";
+  if(!ctx){freeNoCtxHint(e);return;}
+  if(t.classList.contains("fr-grip")){const it=FREE.items.find(i=>i.grip===t);if(it){e.preventDefault();e.stopPropagation();freeOpNew("resize",it.id,"se",e,0);}return;}
+  const list=FREE.on?FREE.items:freeItemsFor(ctx);
+  const h=freeHit(e.clientX,e.clientY,touch,list);
+  if(h){if(!touch){e.preventDefault();e.stopPropagation();}freeOpNew("resize",h.it.id,h.dir,e,touch?320:0,10);return;}
+  const bar=t.closest(FREE_BAR)||(t.matches("section.tiles,#vTele,#vShow")?t:null);if(!bar)return;
+  const it=freeItemOf(bar,list);if(!it)return;
+  const inter=t.closest(FREE_INT),onInter=!!(inter&&it.el.contains(inter));
+  /* sui pulsanti della barra e col dito: tieni premuto; col mouse sul resto della barra basta trascinare */
+  if(touch||onInter)freeOpNew("move",it.id,"",e,onInter?450:380,10,0);
+  else freeOpNew("move",it.id,"",e,350,0,5);
+}
+function freeOpNew(type,id,dir,e,hold,cancelD,dragD){
+  const op={type,id,dir,pid:e.pointerId,touch:e.pointerType!=="mouse",cx:e.clientX,cy:e.clientY,x0:e.clientX,y0:e.clientY,active:false,lp:false,alt:e.altKey,shift:e.shiftKey,cancelD:cancelD||8,dragD:dragD||0};
+  FREE.op=op;
+  if(!hold){freeOpGo();return;}
+  op.timer=setTimeout(()=>{if(FREE.op===op&&!op.active){op.lp=true;freeOpGo();if(op.touch&&navigator.vibrate)try{navigator.vibrate(12);}catch(_){}}},hold);
+}
+function freeOpGo(){
+  const op=FREE.op;if(!op||op.active)return;clearTimeout(op.timer);
+  const ctx=freeCtx();if(!ctx){FREE.op=null;return;}
+  const snap=FREE.on&&FREE.ctx===ctx?freeSnap0():{ctx,kind:"grid"};
+  if(!(FREE.on&&FREE.ctx===ctx)&&!freeOn(ctx,true)){FREE.op=null;return;}
+  const it=FREE.items.find(i=>i.id===op.id);if(!it){FREE.op=null;return;}
+  op.it=it;op.active=true;op.snap=snap;op.r0=Object.assign({},it.r);op.p0=freeP(op.cx,op.cy);op.moved=false;
+  op.tx=freeTargets(it,"x");op.ty=freeTargets(it,"y");
+  freeFront(it);it.el.classList.add("fr-lift");
+  document.body.classList.add("fr-moving");document.body.dataset.frop=op.type==="move"?"move":op.dir;
+  delete document.documentElement.dataset.frc;
+  try{document.documentElement.setPointerCapture(op.pid);}catch(_){}
+  if(op.type==="resize")freeBadge(it);
+  requestAnimationFrame(freeTick);
+}
+function freeMove(e){
+  const op=FREE.op;
+  if(!op){if(e.pointerType==="mouse"&&!e.buttons)freeHoverQ(e);return;}
+  if(e.pointerId!==op.pid)return;
+  op.cx=e.clientX;op.cy=e.clientY;op.alt=e.altKey;op.shift=e.shiftKey;
+  if(!op.active){const d=Math.hypot(op.cx-op.x0,op.cy-op.y0);if(op.dragD&&d>op.dragD)freeOpGo();else if(d>op.cancelD)freeOpCancel();return;}
+  if(e.cancelable)e.preventDefault();
+  freeApply();
+}
+function freeApply(){
+  const op=FREE.op;if(!op||!op.active)return;
+  const it=op.it,r=it.r,r0=op.r0,m=it.min,B=freeB(),p=freeP(op.cx,op.cy),dx=p.x-op.p0.x,dy=p.y-op.p0.y,thr=op.alt?0:(op.touch?12:8);
+  if(Math.abs(dx)+Math.abs(dy)>3)op.moved=true;
+  let gx=null,gy=null;
+  if(op.type==="move"){
+    let x=r0.x+dx,y=r0.y+dy;
+    const sx=freeSnap([x,x+r0.w],op.tx,thr),sy=freeSnap([y,y+r0.h],op.ty,thr);
+    if(sx){x+=sx.d;gx=sx.t;}if(sy){y+=sy.d;gy=sy.t;}
+    r.x=clamp(x,B.l,B.r-r.w);r.y=Math.max(B.t,y);
+  }else{
+    const d=op.dir,E=d.indexOf("e")>=0,Wd=d.indexOf("w")>=0,S=d.indexOf("s")>=0,N=d.indexOf("n")>=0;
+    let w=r0.w+(E?dx:Wd?-dx:0),h=r0.h+(S?dy:N?-dy:0);
+    if(op.shift&&(E||Wd)&&(S||N)){const a=r0.w/r0.h;if(Math.abs(w/r0.w-1)>Math.abs(h/r0.h-1))h=w/a;else w=h*a;}
+    else{
+      if(E){const s=freeSnap([r0.x+w],op.tx,thr);if(s){w+=s.d;gx=s.t;}}
+      if(Wd){const s=freeSnap([r0.x+r0.w-w],op.tx,thr);if(s){w-=s.d;gx=s.t;}}
+      if(S){const s=freeSnap([r0.y+h],op.ty,thr);if(s){h+=s.d;gy=s.t;}}
+      if(N){const s=freeSnap([r0.y+r0.h-h],op.ty,thr);if(s){h-=s.d;gy=s.t;}}
+    }
+    w=Math.max(Math.min(m[0],B.r-B.l),w);h=Math.max(m[1],h);
+    let x=r0.x,y=r0.y;
+    if(Wd){x=r0.x+r0.w-w;if(x<B.l){w-=B.l-x;x=B.l;}}else if(x+w>B.r)w=B.r-x;
+    if(N){y=r0.y+r0.h-h;if(y<B.t){h-=B.t-y;y=B.t;}}
+    r.x=x;r.y=y;r.w=w;r.h=h;
+  }
+  r.x=Math.round(r.x);r.y=Math.round(r.y);r.w=Math.round(r.w);r.h=Math.round(r.h);
+  freePlace(it);freeGuides(gx,gy);if(op.type==="resize")freeBadge(it);
+  freeFit(op.type==="move"||op.dir.indexOf("s")>=0?260:0);
+}
+/* vicino al bordo dello schermo la pagina scorre da sola */
+function freeTick(){
+  const op=FREE.op;if(!op||!op.active)return;
+  const sgl=FREE.ctx==="sgl",cv=FREE.cv;let top=0,bot=innerHeight;
+  if(sgl){const b=cv.getBoundingClientRect();top=b.top;bot=b.bottom;}
+  const E=46,y=op.cy;let v=0;
+  if(y>bot-E)v=Math.min(20,(y-(bot-E))/2.2);else if(y<top+E&&(sgl?cv.scrollTop>0:scrollY>0))v=-Math.min(20,((top+E)-y)/2.2);
+  if(v){if(sgl)cv.scrollTop+=v;else scrollBy(0,v);freeApply();}
+  requestAnimationFrame(freeTick);
+}
+function freeUp(e){
+  const op=FREE.op;if(!op||e.pointerId!==op.pid)return;
+  if(!op.active){freeOpCancel();return;}
+  freeOpEnd(e.type==="pointercancel");
+}
+function freeOpCancel(){const op=FREE.op;if(!op)return;clearTimeout(op.timer);if(op.active){freeOpEnd(true);return;}FREE.op=null;}
+function freeOpEnd(cancel){
+  const op=FREE.op;FREE.op=null;if(!op)return;clearTimeout(op.timer);
+  try{document.documentElement.releasePointerCapture(op.pid);}catch(_){}
+  document.body.classList.remove("fr-moving");delete document.body.dataset.frop;
+  freeGuides(null,null);FREE.badge.hidden=true;
+  if(op.it)op.it.el.classList.remove("fr-lift");
+  if(op.lp||op.moved)freeEatClick();
+  if(cancel&&op.it){Object.assign(op.it.r,op.r0);freePlace(op.it);}
+  if(!op.moved||cancel){
+    /* nessuno spostamento: se la libera era partita adesso si torna com'era */
+    if(op.snap&&op.snap.kind==="grid")freeOff();else{freeSave();freeFit();}
+    return;
+  }
+  if(op.type==="resize")freeTilesFit(op.it);
+  freePush(op.snap);freeSave();freeFit();freeTip();
+}
+/* meteo e sessione: dopo un ridimensionamento l'altezza si stringe sulle card, senza spazio vuoto */
+function freeTilesFit(it){if(!it||it.id!=="tiles")return;let b=0;it.el.querySelectorAll(":scope>.tile").forEach(t=>{b=Math.max(b,t.offsetTop+t.offsetHeight);});if(b>40&&b<it.r.h-2){it.r.h=Math.ceil(b);freePlace(it);}}
+function freeEatClick(){const f=ev=>{ev.stopPropagation();ev.preventDefault();off();},off=()=>{clearTimeout(tm);window.removeEventListener("click",f,true);},tm=setTimeout(off,120);window.addEventListener("click",f,true);}
+function freeTip(){
+  if(store.get("freeTip",0))return;store.set("freeTip",1);
+  toast("Disposizione libera: sposti dalla barra in alto, ridimensioni dai bordi. Per tornare alla griglia: ⋯ → Torna alla disposizione automatica. Ctrl+Z annulla.");
+}
+function freeHoverQ(e){
+  FREE.hovE=e;if(FREE.hovR)return;
+  FREE.hovR=requestAnimationFrame(()=>{
+    FREE.hovR=0;const ev=FREE.hovE,ctx=freeCtx();let d="";
+    if(ctx&&!FREE.op)try{const h=freeHit(ev.clientX,ev.clientY,false,FREE.on?FREE.items:freeItemsFor(ctx));if(h)d=h.dir;}catch(_){}
+    const de=document.documentElement;if(d){if(de.dataset.frc!==d)de.dataset.frc=d;}else if(de.dataset.frc)delete de.dataset.frc;
+  });
+}
+/* su schermi stretti o nelle finestre multi-schermo: spiega perché non si sposta */
+function freeNoCtxHint(e){
+  const t=e.target,bar=t.closest(FREE_BAR);if(!bar||!bar.closest(".panel,.tile,#carousel")||bar.closest(".modal")||FREE.hinted)return;
+  const x0=e.clientX,y0=e.clientY,pid=e.pointerId;
+  const stop=()=>{clearTimeout(tm);removeEventListener("pointerup",stop,true);removeEventListener("pointercancel",stop,true);removeEventListener("pointermove",mv,true);};
+  const mv=ev=>{if(ev.pointerId===pid&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)stop();};
+  const tm=setTimeout(()=>{stop();FREE.hinted=1;
+    toast(innerWidth<900?"Per spostare e ridimensionare le sezioni serve uno schermo largo almeno 900 px: computer o tablet in orizzontale.":"In questa finestra multi-schermo le sezioni seguono la griglia della finestra: usa ⋯ per cambiare la misura.");},700);
+  addEventListener("pointerup",stop,true);addEventListener("pointercancel",stop,true);addEventListener("pointermove",mv,true);
+}
+document.addEventListener("pointerdown",freeDown,true);
+addEventListener("pointermove",freeMove,{capture:true,passive:false});
+addEventListener("pointerup",freeUp,true);
+addEventListener("pointercancel",freeUp,true);
+document.addEventListener("touchmove",e=>{if(FREE.op&&FREE.op.active&&e.cancelable)e.preventDefault();},{passive:false});
+document.addEventListener("contextmenu",e=>{if(FREE.op)e.preventDefault();},true);
+document.addEventListener("dragstart",e=>{if(FREE.op)e.preventDefault();},true);
+document.documentElement.addEventListener("mouseleave",()=>{delete document.documentElement.dataset.frc;});
+
+/* ---------- tastiera: frecce per spostare, Maiusc+frecce per ridimensionare ---------- */
+function freeKb(c){
+  const ctx=freeCtx();if(!ctx)return;
+  let it=FREE.on&&FREE.ctx===ctx?freeItemOf(c.el,FREE.items):null,snap;
+  if(it)snap=freeSnap0();else{snap={ctx,kind:"grid"};if(!freeOn(ctx,true))return;it=freeItemOf(c.el,FREE.items);if(!it){freeOff();return;}}
+  FREE.kb={it,snap,changed:false};it.el.classList.add("fr-kb");freeFront(it);
+  try{it.el.scrollIntoView({block:"nearest"});}catch(_){}
+  toast(it.name+": frecce per spostare · Maiusc+frecce per ridimensionare · Alt per passi di 1 px · Invio o Esc per finire.");
+}
+function freeKbEnd(silent){
+  const kb=FREE.kb;if(!kb)return;FREE.kb=null;kb.it.el.classList.remove("fr-kb");
+  if(kb.changed){freePush(kb.snap);freeSave();if(!silent)toast(kb.it.name+": nuova posizione salvata.");}
+  else if(!silent&&kb.snap.kind==="grid")freeOff();
+}
+document.addEventListener("keydown",e=>{
+  if(FREE.op&&FREE.op.active&&e.key==="Escape"){e.preventDefault();freeOpEnd(true);return;}
+  const kb=FREE.kb;
+  if(kb){
+    const A={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(A){e.preventDefault();e.stopPropagation();const st=e.altKey?1:10,r=kb.it.r,m=kb.it.min;
+      if(e.shiftKey){r.w=Math.max(m[0],r.w+A[0]*st);r.h=Math.max(m[1],r.h+A[1]*st);}else{r.x+=A[0]*st;r.y+=A[1]*st;}
+      freeClamp(kb.it);freePlace(kb.it);freeFit();kb.changed=true;return;}
+    if(e.key==="Enter"||e.key==="Escape"||e.key==="Tab"){e.preventDefault();freeKbEnd();return;}
+  }
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z")){
+    const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+    if(!freeCanUndo())return;e.preventDefault();freeUndo();
+  }
+},true);
+
+/* ---------- menu ⋯ delle sezioni ---------- */
+CARD.menu.insertAdjacentHTML("beforeend",'<hr class="cm-fr"><div class="cm-h cm-fr" id="cmFrH">Disposizione libera</div><p class="cm-tip cm-fr" id="cmFrTip"></p>'+
+  '<button type="button" role="menuitem" class="cm-fr" data-v="f-kb"><b>⌨</b>Sposta con la tastiera</button>'+
+  '<button type="button" role="menuitem" class="cm-fr" data-v="f-front"><b>▲</b>Porta in primo piano</button>'+
+  '<button type="button" role="menuitem" class="cm-fr" data-v="f-undo"><b>↶</b>Annulla l\'ultima modifica</button>'+
+  '<button type="button" role="menuitem" class="cm-fr cm-reset" data-v="f-reset">Torna alla disposizione automatica</button>');
+window.freeMenuPrep=c=>{
+  const m=CARD.menu,ctx=freeCtx(),it=ctx?freeItemOf(c.el,FREE.on?FREE.items:freeItemsFor(ctx)):null;
+  m.querySelectorAll('button[data-v="1"],button[data-v="2"],button[data-v="3"]').forEach(b=>{b.hidden=false;});
+  m.querySelectorAll(".cm-fr").forEach(el=>{el.hidden=!it;});
+  if(!it)return;
+  const own=it.el===c.el,on=FREE.on;
+  if(on&&own){
+    m.querySelectorAll('button[data-v="1"],button[data-v="2"],button[data-v="3"],button[data-v="4"],button[data-v="reset"]').forEach(b=>{b.hidden=true;});
+    m.querySelectorAll("hr").forEach(h=>{h.hidden=true;});$("cmFrH").hidden=true;$("cmH").textContent=c.name+" · disposizione libera";
+  }else setT($("cmFrH"),"Disposizione libera"+(own?"":" · "+it.name));
+  setT($("cmFrTip"),on?"Trascina la barra in alto per spostare, i bordi o l'angolo per cambiare misura.":"Tieni premuto sulla barra in alto e trascina per spostare dove vuoi; trascina i bordi per ingrandire o rimpicciolire.");
+  m.querySelector('[data-v="f-front"]').hidden=!on;m.querySelector('[data-v="f-reset"]').hidden=!on;
+  const u=m.querySelector('[data-v="f-undo"]');u.hidden=!on&&!freeCanUndo();u.setAttribute("aria-disabled",String(!freeCanUndo()));
+};
+window.freeMenuAct=(v,c)=>{
+  const ctx=freeCtx();if(!ctx)return;
+  if(v==="f-kb"){freeKb(c);return;}
+  if(v==="f-undo"){if(freeCanUndo())freeUndo();else toast("Niente da annullare.");return;}
+  if(v==="f-start"){if(!FREE.on&&freeOn(ctx,true)){freePush({ctx,kind:"grid"});freeSave();toast("Disposizione libera attiva: sposta le sezioni dalla barra in alto e ridimensionale dai bordi. ⋯ → Sposta con la tastiera per usare le frecce.");}return;}
+  if(!FREE.on)return;
+  if(v==="f-front"){const it=c?freeItemOf(c.el,FREE.items):null;if(it){freeFront(it);freeSave();toast(it.name+" in primo piano.");}return;}
+  if(v==="f-reset"){const n=FREE_CTXN[FREE.ctx];freeForget(FREE.ctx);toast("Disposizione automatica ripristinata ("+n+"). Ctrl+Z per riavere la tua.");}
+};
+
+/* ---------- pulsante LIBERA nella barra comandi ---------- */
+FREE.menu=document.createElement("div");FREE.menu.className="cardmenu fr-menu";FREE.menu.setAttribute("role","menu");FREE.menu.setAttribute("aria-labelledby","frMh");FREE.menu.hidden=true;
+FREE.menu.innerHTML='<div class="cm-h" id="frMh">Disposizione libera</div><p class="cm-tip">Tieni premuta la barra in alto di una sezione (o il titolo) e trascinala dove vuoi. Trascina i bordi o l\'angolo per ingrandirla o rimpicciolirla.</p>'+
+  '<button type="button" role="menuitem" data-v="f-start"><b>✥</b>Attiva la disposizione libera</button>'+
+  '<button type="button" role="menuitem" data-v="f-undo"><b>↶</b>Annulla l\'ultima modifica</button>'+
+  '<button type="button" role="menuitem" data-v="f-reset" class="cm-reset">Torna alla disposizione automatica</button>';
+document.body.appendChild(FREE.menu);
+function freeMenuClose(focus){if(FREE.menu.hidden)return;FREE.menu.hidden=true;$("freeBtn").setAttribute("aria-expanded","false");if(focus)$("freeBtn").focus();}
+$("freeBtn").addEventListener("click",e=>{
+  e.stopPropagation();if(!FREE.menu.hidden){freeMenuClose(false);return;}
+  if(CARD.open)cardMenuClose(false);
+  const m=FREE.menu,b=$("freeBtn").getBoundingClientRect();
+  setT($("frMh"),"Disposizione libera · "+(FREE_CTXN[FREE.ctx||freeCtx()]||""));
+  m.querySelector('[data-v="f-start"]').hidden=FREE.on;m.querySelector('[data-v="f-reset"]').hidden=!FREE.on;
+  const u=m.querySelector('[data-v="f-undo"]');u.hidden=!FREE.on&&!freeCanUndo();u.setAttribute("aria-disabled",String(!freeCanUndo()));
+  m.hidden=false;$("freeBtn").setAttribute("aria-expanded","true");
+  m.style.left=clamp(b.right-m.offsetWidth,8,innerWidth-m.offsetWidth-8)+"px";m.style.top=(b.bottom+6)+"px";
+  m.querySelector("button:not([hidden])").focus();
+});
+FREE.menu.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;freeMenuClose(true);window.freeMenuAct(b.dataset.v,null);});
+FREE.menu.addEventListener("keydown",e=>{
+  const it=Array.from(FREE.menu.querySelectorAll("button:not([hidden])")),i=it.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();it[(i+(e.key==="ArrowDown"?1:-1)+it.length)%it.length].focus();}
+  else if(e.key==="Escape"||e.key==="Tab"){e.preventDefault();freeMenuClose(true);}
+});
+document.addEventListener("pointerdown",e=>{if(!FREE.menu.hidden&&!FREE.menu.contains(e.target)&&e.target!==$("freeBtn"))freeMenuClose(false);},true);
+addEventListener("resize",()=>freeMenuClose(false));
+
+function freeUI(){
+  const ctx=freeCtx(),b=$("freeBtn");
+  document.body.classList.toggle("free-ok",!!ctx);
+  b.hidden=!ctx||ctx==="sgl";b.setAttribute("aria-pressed",String(FREE.on));
+  b.title=FREE.on?"Disposizione libera attiva ("+FREE_CTXN[FREE.ctx]+"): annulla o torna alla disposizione automatica":"Disposizione libera: sposta e ridimensiona le sezioni come vuoi";
+  if(b.hidden)freeMenuClose(false);
+  const cand=FREE.on?FREE.items:freeItemsFor(ctx);
+  document.querySelectorAll(".fr-cand").forEach(el=>{if(!cand.some(i=>i.el===el))el.classList.remove("fr-cand");});
+  cand.forEach(i=>i.el.classList.add("fr-cand"));
+}
+
+/* ---------- aggancio al resto dell'app ---------- */
+{const _m=setMode;setMode=function(){const r=_m.apply(this,arguments);freeSyncSoon();return r;};}
+{const _a=applySolo;applySolo=function(){if(FREE.on)freeOff();const r=_a.apply(this,arguments);freeSyncSoon();return r;};}
+{const _t=sglTeardown;sglTeardown=function(){if(FREE.on&&FREE.ctx==="sgl")freeOff(true);return _t.apply(this,arguments);};}
+{const _e=sglEnter;sglEnter=function(){const r=_e.apply(this,arguments);freeSyncSoon();return r;};}
+{const _s=scrStep;scrStep=function(s){const r=_s.apply(this,arguments);$("sglFreeNote").hidden=!(s==="single"&&FREE.on&&FREE.ctx==="sgl");return r;};}
+/* applicando un preset dello schermo singolo si torna alla disposizione organizzata */
+$("sglGo").addEventListener("click",()=>{if(FREE.cfg.sgl){if(FREE.on&&FREE.ctx==="sgl")freePush(freeSnap0());delete FREE.cfg.sgl;store.set("free",FREE.cfg);}},true);
+addEventListener("resize",freeSyncSoon);
+if(window.ResizeObserver)new ResizeObserver(()=>{if(FREE.on)freeRelayout();}).observe(FREE.cv);
+freeSyncSoon();
+/* ==FREE-END== */
+
 /* ---------- avvio ---------- */
 function start(saved){
   if(saved&&saved.ctl){const v=validCtl(saved.ctl);if(v)ctl=v;}
@@ -4152,6 +4688,7 @@ function start(saved){
   const fol=bootFollower();
   if(fol&&window.tvAutoInline)setTimeout(window.tvAutoInline,400);
   if(!fol&&window.sglBoot)window.sglBoot();
+  if(window.freeSyncSoon)window.freeSyncSoon();
   simtagUpdate();
   requestAnimationFrame(frame);if(!fol||MSC.role!=="follow")initShared();
 }
