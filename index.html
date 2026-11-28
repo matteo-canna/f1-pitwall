@@ -4414,8 +4414,10 @@ function freeHit(x,y,touch,list){
     if(!v&&!h)return null;
     return{it,dir:v+h,dist:Math.min(Math.abs(dl),Math.abs(dr),Math.abs(dt),Math.abs(db))};
   };
-  if(under)return test(under);
-  let best=null;list.forEach(it=>{const r=test(it);if(r&&(!best||r.dist<best.dist))best=r;});
+  /* vale il bordo della sezione sotto il puntatore, oppure di una sezione che le sta davanti
+     (il suo bordo esterno può cadere sopra un'altra sezione) */
+  const z=it=>FREE.on&&it.r?it.r.z:0;
+  let best=null;list.forEach(it=>{if(under&&it!==under&&z(it)<=z(under))return;const r=test(it);if(r&&(!best||r.dist<best.dist||(r.dist===best.dist&&z(r.it)>z(best.it))))best=r;});
   return best;
 }
 
