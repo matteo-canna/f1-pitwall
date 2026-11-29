@@ -78,7 +78,7 @@ function syncUI(){const v=Math.round(SL.syncMs()/1000);
     $(seg).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.v===v)));});
   document.documentElement.classList.toggle("synced",!!v);}
 let syncT=0;
-X.setSync=function(v,quiet){v=Math.max(0,Math.min(90,Math.round(+v)||0));const old=Math.round(SL.syncMs()/1000);SL.settings.sync=v;SL.saveSettings();syncUI();
+X.setSync=function(v,quiet){v=Math.max(0,Math.min(90,Math.round(+v)||0));const old=Math.round(SL.syncMs()/1000);SL.settings.sync=v;SL.saveSettings();syncUI();if(SL.ui&&SL.ui.tagsTick)SL.ui.tagsTick();
   try{SL.chan&&SL.chan.postMessage({type:"look",settings:SL.settings});}catch(e){}
   if(v!==old&&!quiet){clearTimeout(syncT);syncT=setTimeout(()=>{if(!v)SL.syncReset();SL.toast(v?"TV SYNC: i dati ora arrivano con "+v+" s di ritardo. Il primo allineamento richiede "+v+" s.":"TV SYNC spento: dati in tempo reale.");},250);}};
 function wireSync(sl,seg){$(sl).addEventListener("input",e=>X.setSync(e.target.value,true));$(sl).addEventListener("change",e=>X.setSync(e.target.value));

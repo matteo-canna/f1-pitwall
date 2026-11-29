@@ -53,7 +53,7 @@ const DEFS=[
   {k:"match",n:"Partita",sz:2,hero:true},
   {k:"leaders",n:"Migliori in campo",sz:2},
   {k:"box",n:"Box score",sz:2},
-  {k:"wp",n:"Probabilità di vittoria",sz:2},
+  {k:"wp",n:"Probabilità di vittoria",sz:2,est:["STIMA ESPN","Probabilità calcolata dal modello statistico di ESPN su punteggio, tempo e possesso: è una stima, non un dato di gioco."]},
   {k:"shots",n:"Mappa tiri",sz:2},
   {k:"pbp",n:"Play-by-play",sz:2,couch:false},
   {k:"table",n:"Classifica",sz:2},

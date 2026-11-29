@@ -69,10 +69,10 @@ const DEFS=[
   {k:"match",n:"Partita",sz:2,hero:true},
   {k:"events",n:"Eventi",sz:2},
   {k:"stats",n:"Statistiche",sz:2},
-  {k:"pitch",n:"Campo · formazioni",sz:2},
+  {k:"pitch",n:"Campo · formazioni",sz:2,est:["POSIZIONI SCHEMATICHE","I giocatori sono disposti secondo il modulo e i ruoli ufficiali: il campo non mostra dove si trovano davvero in questo momento."]},
   {k:"table",n:"Classifica live",sz:2},
-  {k:"momentum",n:"Momentum",sz:2},
-  {k:"shots",n:"Mappa tiri · xG stimato",sz:2,couch:false},
+  {k:"momentum",n:"Momentum",sz:2,est:["STIMATO","Indice calcolato dall'app dalla cronaca: tiri, angoli e fuorigioco pesati minuto per minuto. Non è un dato ufficiale."]},
+  {k:"shots",n:"Mappa tiri · xG",sz:2,couch:false,est:["xG STIMATO","Le posizioni dei tiri sono quelle ufficiali; l'xG (quanto era facile segnare) è stimato dall'app su distanza e angolo dalla porta, non è il dato ufficiale."]},
   {k:"cronaca",n:"Cronaca",sz:2,couch:false},
   {k:"multi",n:"Multi-partita live",sz:2}
 ];
@@ -274,6 +274,7 @@ M.mount=function(ctx){
       s+='<div class="stat"><span class="v">'+h(da)+'</span><span class="lab">'+h(lab)+(k==="xg"?" *":"")+'</span><span class="v r">'+h(db)+'</span><div class="bar"><i style="width:'+(a/tot*100).toFixed(1)+'%;background:'+T.ch+'"></i><i style="width:'+(b/tot*100).toFixed(1)+'%;background:'+T.ca+'"></i></div></div>';});
     c.body.innerHTML='<div class="legend" style="margin:0 0 10px"><span><i style="background:'+T.ch+'"></i>'+h(T.hn)+'</span><span><i style="background:'+T.ca+'"></i>'+h(T.an)+'</span></div><div class="stats2">'+s+'</div><p class="note">* xG stimato: calcolato da noi su posizione e angolo dei tiri, non è il dato ufficiale.</p>';
     c.sub(T.hn+" – "+T.an);
+    c.tag("est",s.indexOf(" *<")>=0?["IN PARTE STIMATO","Statistiche ufficiali, tranne l'xG (*) che è stimato dall'app su posizione e angolo dei tiri."]:null);
   }
 
   /* tiri ed xG stimato (modello semplice: distanza e angolo della porta) */
@@ -477,6 +478,7 @@ M.mount=function(ctx){
     if(live.length)rows.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.off-b.off);
     const n=rows.length;
     c.sub((g.name&&groups.length>1?g.name+" · ":"")+(live.length?"proiezione live":"ufficiale"));
+    c.tag("est",live.length?["PROVVISORIA","Classifica ricalcolata dall'app con i risultati delle partite in corso: diventa ufficiale a fine partita."]:null);
     c.body.innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF:GS</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
       rows.map((r,i)=>{const pos=i+1,mv=live.length?r.off-pos:0,me=ev&&(r.id===ev.home.id||r.id===ev.away.id);
         return'<tr class="'+[zone(lg,pos,n),r.live!=null?"liv":"",me?"me":""].join(" ")+'"><td>'+pos+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+'</span>':"")+'</td><td class="l"><span class="tn">'+(r.logo?'<img class="logo-t" src="'+h(r.logo)+'" alt="" loading="lazy">':"")+h(r.n)+(r.live!=null?' <span class="tag live" style="padding:1px 5px">'+h(r.live)+'</span>':"")+SL.star("calcio","team",r.id,r.n)+'</span></td><td>'+r.gp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td>'+V.sgn(r.gf-r.ga)+'</td><td><b>'+r.pts+'</b></td></tr>';}).join("")+'</tbody></table></div>'+

@@ -152,7 +152,7 @@ SL.track=function(key,val,onChange){const prev=seen.get(key);seen.set(key,val);i
 
 /* ---------- messaggio breve ---------- */
 let toastT=null;
-SL.toast=t=>{const el=$("toast");if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3200);};
+SL.toast=t=>{const el=$("toast");if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,Math.max(3200,Math.min(9000,String(t).length*55)));};
 
 /* ---------- stile e modalità divano ---------- */
 /* telefono: schermo piccolo e dito (il video si apre nell'app o in una nuova scheda, niente finestre appoggiate) */

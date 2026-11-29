@@ -84,16 +84,23 @@ V.scene=async function(box,opt){
   const place=()=>{cam.position.set(orb.tx+orb.r*Math.sin(orb.ph)*Math.sin(orb.th),orb.ty+orb.r*Math.cos(orb.ph),orb.tz+orb.r*Math.sin(orb.ph)*Math.cos(orb.th));cam.lookAt(orb.tx,orb.ty,orb.tz);};
   let drag=null;
   renderer.domElement.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};orb.auto=false;renderer.domElement.setPointerCapture(e.pointerId);});
-  renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;orb.th-=(e.clientX-drag.x)*.006;orb.ph=Math.max(.18,Math.min(1.45,orb.ph-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY};});
+  let dirty=true;
+  renderer.domElement.addEventListener("pointermove",e=>{if(!drag)return;dirty=true;orb.th-=(e.clientX-drag.x)*.006;orb.ph=Math.max(.18,Math.min(1.45,orb.ph-(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY};});
   renderer.domElement.addEventListener("pointerup",()=>{drag=null;});
-  renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();orb.r=Math.max(opt.rmin||40,Math.min(opt.rmax||220,orb.r*(e.deltaY>0?1.08:.93)));},{passive:false});
-  const size=()=>{const w=wrap.clientWidth,hh=wrap.clientHeight;if(!w||!hh)return;renderer.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix();};
+  renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();dirty=true;orb.r=Math.max(opt.rmin||40,Math.min(opt.rmax||220,orb.r*(e.deltaY>0?1.08:.93)));},{passive:false});
+  const size=()=>{const w=wrap.clientWidth,hh=wrap.clientHeight;if(!w||!hh)return;dirty=true;renderer.setSize(w,hh,false);cam.aspect=w/hh;cam.updateProjectionMatrix();};
   const ro=new ResizeObserver(size);ro.observe(wrap);size();
-  let raf=0,alive=true,last=performance.now();const ticks=[];
+  let raf=0,alive=true,last=performance.now(),vis=true,sig0=-1;const ticks=[];
+  /* fuori dallo schermo non disegna. Con una Diretta TV accesa la scena sta ferma (niente rotazione automatica né animazioni)
+     e si ridisegna solo quando cambia qualcosa: la ruoti, fai zoom, arrivano dati nuovi o cambia misura. Così il video non perde fotogrammi */
+  const io=window.IntersectionObserver?new IntersectionObserver(es=>{vis=es[es.length-1].isIntersecting;if(vis)dirty=true;}):null;if(io)io.observe(wrap);
+  const sig=()=>{let n=0;scene.traverse(o=>{n+=o.id;});return n;};
   const loop=t=>{if(!alive)return;raf=requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
-    if(document.hidden)return;if(orb.auto)orb.th+=dt*(opt.spin||.08);place();ticks.forEach(f=>f(dt,t));renderer.render(scene,cam);};
+    if(document.hidden||!vis)return;
+    if(document.body.classList.contains("tv-playing")){const g=sig();if(g!==sig0){sig0=g;dirty=true;}if(!dirty)return;dirty=false;place();renderer.render(scene,cam);return;}
+    sig0=-1;if(orb.auto)orb.th+=dt*(opt.spin||.08);place();ticks.forEach(f=>f(dt,t));renderer.render(scene,cam);};
   raf=requestAnimationFrame(loop);
-  const dispose=()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map&&m.map.dispose();m.dispose();});}});renderer.dispose();try{renderer.forceContextLoss();}catch(e){}};
+  const dispose=()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();if(io)io.disconnect();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m.map&&m.map.dispose();m.dispose();});}});renderer.dispose();try{renderer.forceContextLoss();}catch(e){}};
   SL.onCleanup(dispose);
   return{T,scene,cam,renderer,orb,ticks,dispose,wrap};
 };
