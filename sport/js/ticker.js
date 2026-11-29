@@ -10,15 +10,16 @@ const NAMES={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:
 
 /* ---------- "fatti" di ogni sport (capolista, ultimo risultato, prossimo evento…) ---------- */
 const fcache={};
+const fkey=(sport,st)=>sport+":"+(st?[st.c,st.s,st.tour,st.g].map(x=>x||"").join("|"):"");
 TK.facts=async function(sport,st){
   const m=SL.sports[sport];if(!m||!m.facts)return[];
-  const key=sport+":"+((st&&(st.c||st.s))||"");const c=fcache[key];
+  const key=fkey(sport,st);const c=fcache[key];
   if(c&&Date.now()-c.t<600000)return c.v;
   if(c&&c.p)return c.p;
   const p=(async()=>{let v=[];try{v=(await m.facts(st||{}))||[];}catch(e){console.warn("fatti",sport,e);}fcache[key]={t:Date.now(),v};return v;})();
   fcache[key]=Object.assign(c||{t:0,v:[]},{p});return p;
 };
-TK.cachedFacts=(sport,st)=>{const c=fcache[sport+":"+((st&&(st.c||st.s))||"")];return c?c.v:[];};
+TK.cachedFacts=(sport,st)=>{const c=fcache[fkey(sport,st)];return c?c.v:[];};
 
 /* ---------- elementi della striscia ---------- */
 function line(it){

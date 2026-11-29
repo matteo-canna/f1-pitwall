@@ -111,7 +111,7 @@ const flagImg=(f,alt)=>f?'<img class="flag" src="'+h(f)+'" alt="'+h(alt||"")+'" 
 const SRV='<i class="dsrv" title="al servizio" aria-label="al servizio"></i>';
 D.row=(m,selId)=>{const n=Math.max(...m.p.map(p=>p.sets.length),0),lose=i=>m.done&&!m.off&&!m.p[i].winner;
   return'<div role="button" tabindex="0" class="tmatch dcm'+(m.ita?" ita":"")+(m.id===selId?" sel":"")+(m.off?" off":"")+'" data-dcm="'+h(m.id)+'"><span class="hd">'+(m.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(m.lab||"")+'</span><span style="margin-left:auto">'+h(m.state==="pre"&&m.date?SL.fmtTime(m.date):m.status)+'</span></span>'+
-    m.p.map((p,i)=>'<span class="pl '+(lose(i)?"l":"w")+'">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<span>'+h(p.name)+(p.winner?" ✓":"")+'</span></span><span class="sets">'+
+    m.p.map((p,i)=>'<span class="pl '+(lose(i)?"l":"w")+'">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<span title="'+h(p.name)+'">'+h(m.type==="D"?p.short:p.name)+(p.winner?" ✓":"")+'</span></span><span class="sets">'+
       Array.from({length:n},(_,k)=>{const x=p.sets[k]||{};return'<b class="'+(x.w?"w":"l")+'">'+h(x.v)+(x.tb!=null?'<sup>'+h(x.tb)+'</sup>':"")+'</b>';}).join("")+(m.live?'<b class="dpt" title="punti nel game in corso">'+h(p.pt||"0")+'</b>':"")+'</span>').join("")+'</div>';};
 D.big=(m,tag,info,pre)=>{const n=Math.max(...m.p.map(p=>p.sets.length),1);
   let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag big">'+h(tag)+'</span><span class="muted">'+h(info||"")+'</span>'+(m.live?'<span class="tag live">LIVE</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';

@@ -76,6 +76,8 @@ SL.get=async function(url,opt){
   })();
   inflight.set(url,p);return p;
 };
+/* stemma o foto che non si carica: niente icona di immagine rotta (lo spazio resta, la scritta accanto basta) */
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.keep)t.style.visibility="hidden";},true);
 SL.tryGet=async(url,opt)=>{try{return await SL.get(url,opt);}catch(e){return null;}};
 const net={err:0,last:0};
 SL.netOk=()=>{net.err=0;};

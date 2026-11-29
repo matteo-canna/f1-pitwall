@@ -270,3 +270,34 @@ body.free .tvdock .tvd-m{display:none!important}
 /* diretta TV accesa: le icone che fluttuano nella home perdono l'alone (pesante da ridisegnare), così il video resta fluido */
 body.tv-playing .hf{filter:none;animation-play-state:paused}
 body.tv-playing .hdot{box-shadow:none;animation-play-state:paused}
+
+/* ===== Revisione UX 2 (linee guida Apple: testi minimi, bersagli, colore con un solo significato) ===== */
+/* testi: almeno 11 px sul telefono, 10,5 px su PC (accessibility.md › Text legibility) */
+:root .tbl .tag,:root .tn .tag{font-size:10.5px}
+@media (max-width:760px){
+  :root .hx.qt th,:root .hx th,:root .mvtag b{font-size:11px}
+  :root .trow .nm small{font-size:11px}
+  :root .gapstrip .dot,:root .gapstrip .ax{font-size:11px}
+  :root .tbl .tag,:root .tn .tag,:root .dtag{font-size:11px}
+}
+/* barra in basso: 8 sport, nomi sempre ad almeno 11 px (prima 10 px sotto i 380 px) */
+@media (max-width:380px){:root .bnav button{font-size:11px!important;letter-spacing:-.02em}}
+/* bersagli: 44 px sul telefono, almeno 28 px su PC (accessibility.md › Mobility) */
+@media (max-width:760px){
+  :root .seg2 button{min-width:44px}
+  :root .agone{min-width:44px}
+  :root .tk-x{min-width:44px;min-height:44px}
+  :root .top .logo{min-height:30px}
+}
+@media (min-width:761px){:root .daynav button{min-height:30px}:root .seg2 button{min-height:30px}}
+/* caselle degli sport in home: 7 sport su una riga su PC, 4 per riga sugli schermi medi; sul telefono l'ultima, se resta da sola, prende tutta la riga */
+@media (min-width:1280px){:root .sportsel{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}:root .sptile{padding:12px 12px 10px}}
+@media (min-width:761px) and (max-width:1279px){:root .sportsel{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){:root .sportsel>.sptile:last-child:nth-child(odd){grid-column:1/-1}}
+/* il rosso vuol dire "in diretta": anche in agenda e nella vista 2×2 i filtri scelti e il pulsante principale sono neutri (color.md › Best practices) */
+:root body:is([data-sport="agenda"],[data-sport="multi"]) .chip[aria-pressed="true"]{background:#eef2fa;border-color:#eef2fa;color:#0b101b}
+:root body:is([data-sport="agenda"],[data-sport="multi"]) .btn.pri{background:#eef2fa;border-color:#eef2fa;color:#0b101b}
+@media (max-width:760px){:root .agmain{min-height:44px}}
+/* 7 caselle su una riga: titoli un po' più piccoli, così "F1 e MotorSport" sta intero su due righe */
+@media (min-width:1280px){:root .sptile .spt-name{font-size:calc(21px*var(--fs))}:root .sptile.sp-moto .spt-name{font-size:calc(16.5px*var(--fs))}}
+@media (min-width:1700px){:root .sptile .spt-name{font-size:calc(24px*var(--fs))}:root .sptile.sp-moto .spt-name{font-size:calc(19.5px*var(--fs))}}
