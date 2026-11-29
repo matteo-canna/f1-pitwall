@@ -93,3 +93,14 @@
   :root .ticker{height:44px}
   :root .tk-it{min-height:44px;display:inline-flex;align-items:center}
 }
+
+/* app F1 a tutto schermo dentro Sport LIVE (stessa scheda): la Diretta TV resta il lettore unico, sopra l'app */
+body.f1full .f1wrap{position:fixed;inset:0;z-index:100;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);gap:8px}
+body.f1full .f1wrap .f1bar{padding:6px 10px}
+body.f1full .f1wrap .f1txt{display:none}
+body.f1full .f1frame{flex:1 1 auto;height:auto;min-height:0}
+body.f1full .tvdock{z-index:101}
+body.f1full .toast,body.f1full .alerts{z-index:102}
+.f1bar .f1tab{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.f1bar .f1tab:hover,.f1bar .f1tab:focus-visible{color:var(--text)}
+body.f1full .f1full-go{margin-left:auto}

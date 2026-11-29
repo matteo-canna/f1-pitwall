@@ -404,6 +404,21 @@ body.home .top .hostctl,body.home #liveBtn,body.home #apiBtn,body.home #msBtn,bo
 .p-tv .ms-alert{margin:10px 16px 0}.ms-alert.ok{border-color:var(--green);color:var(--green)}
 .tvstage{position:relative;margin:12px 16px 0;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .tvstage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* lettore della Diretta TV fuori dai pannelli: appoggiato sul riquadro, oppure piccolo in basso a destra se il riquadro non si vede */
+.tvdockf1{position:absolute;z-index:9;background:#000;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;contain:layout paint style}
+.tvdockf1[hidden]{display:none}
+.tvdockf1 .tvd-v{position:relative;flex:1 1 auto;min-height:0}
+.tvdockf1 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.tvdockf1 .tvd-bar{display:none}
+.tvdockf1.mini{position:fixed;right:16px;bottom:16px;width:min(420px,calc(100vw - 32px));border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+.tvdockf1.mini .tvd-bar{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;background:#0d1320;border-bottom:1px solid var(--line)}
+.tvdockf1.mini .tvd-n{flex:1;min-width:0;font:700 11px/1.2 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvdockf1.mini .tvd-bar button{font:700 12px/1 var(--f-mono);padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#111827;color:var(--text);cursor:pointer}
+.tvdockf1.mini .tvd-v{flex:none;aspect-ratio:16/9}
+.tvdockf1:fullscreen{border-radius:0}
+.tvdockf1:fullscreen .tvd-bar{display:none}
+.tvdockf1:fullscreen .tvd-v{flex:1 1 auto;aspect-ratio:auto}
+@media (max-width:760px){.tvdockf1.mini{left:12px;right:12px;width:auto;bottom:76px}}
 .tvidle{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;padding:18px;background:radial-gradient(70% 70% at 50% 45%,#141b2b 0%,#000 80%)}
 .tvidle b{font-size:34px;color:#f43f5e;line-height:1}.tvidle p{max-width:46ch;font-size:12.5px;color:#c4cbda}
 .tvemb{display:flex;gap:8px;align-items:center;padding:10px 16px 14px}
@@ -3297,9 +3312,28 @@ $("tvEmbed").addEventListener("change",e=>{TV.cfg.embed=e.target.checked;tvSave(
 $("tvGo").addEventListener("click",tvConnect);
 $("tvStop").addEventListener("click",()=>{const H=tvHost();if(H&&TV.hosted)H.SL.ui.tvArm($("tvStop"),tvClose,"■ CONFERMI?");else tvClose();});
 $("tvPop").addEventListener("click",()=>{tvClose();tvOpen();});
-$("tvFs").addEventListener("click",()=>{if(TV.hosted){const H=tvHost();if(H){H.SL.ui.tvFull();return;}}try{const p=$("tvStage").requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}});
+$("tvFs").addEventListener("click",()=>{if(TV.hosted){const H=tvHost();if(H){H.SL.ui.tvFull();return;}}if(TVD.el&&!TVD.el.hidden){tvFull();return;}try{const p=$("tvStage").requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}});
 $("tvFrame").addEventListener("load",()=>{if($("tvFrame").dataset.src){TV.gotLoad=true;clearTimeout(TV.chk);}});
 $("tvExtZip").href=EXT_ZIP;
+/* Diretta TV fuori dai pannelli: spostando o ridimensionando le sezioni (LIBERA, schermo singolo, cambio di vista)
+   il riquadro con il servizio non viene mai spostato nella pagina, quindi non si ricarica e NOW, Sky Go, DAZN… non chiedono di nuovo l'accesso.
+   Si appoggia sul riquadro Diretta TV; se il riquadro non si vede (altra vista), resta piccolo in basso a destra. */
+const TVD={el:null,k:"",n:0};
+(function(){const fr=$("tvFrame");if(!fr)return;const d=document.createElement("div");d.id="tvDock";d.className="tvdockf1";d.hidden=true;
+  d.innerHTML='<div class="tvd-bar"><span class="tvd-n">Diretta TV</span><button type="button" data-a="fs" title="Schermo intero">⛶</button><button type="button" data-a="x" title="Chiudi la diretta">✕</button></div><div class="tvd-v"></div>';
+  document.body.appendChild(d);d.querySelector(".tvd-v").appendChild(fr);TVD.el=d;
+  d.querySelector(".tvd-bar").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="fs")tvFull();
+    if(b.dataset.a==="x"){if(b.dataset.arm){b.dataset.arm="";tvClose();}else{b.dataset.arm="1";b.textContent="✕ ?";toast("Premi di nuovo per chiudere la diretta: il servizio potrebbe chiederti di nuovo l'accesso.");setTimeout(()=>{b.dataset.arm="";b.textContent="✕";},4000);}}});})();
+function tvFull(){const d=TVD.el;if(!d||d.hidden)return;try{const p=d.requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}}
+function tvDockPlace(force){const d=TVD.el,fr=$("tvFrame");if(!d||!fr)return;
+  if(fr.hidden||!fr.getAttribute("src")){if(!d.hidden){d.hidden=true;TVD.k="";}return;}
+  d.hidden=false;const st=$("tvStage"),r=st&&st.getClientRects().length?st.getBoundingClientRect():null;
+  if(r&&r.width>40&&r.height>40){const x=r.left+scrollX,y=r.top+scrollY,k="in|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(r.width)+"|"+Math.round(r.height);
+    if(k===TVD.k&&!force)return;TVD.k=k;d.classList.remove("mini");const s=d.style;s.left=x+"px";s.top=y+"px";s.width=r.width+"px";s.height=r.height+"px";return;}
+  if(TVD.k==="mini"&&!force)return;TVD.k="mini";d.classList.add("mini");const s=d.style;s.left=s.top=s.width=s.height="";
+  const n=d.querySelector(".tvd-n");if(n)n.textContent=tvSvc().n+" · Diretta TV";}
+(function tvDockLoop(){TVD.n++;if(TVD.n%3===0||document.body.classList.contains("fr-moving"))tvDockPlace(false);requestAnimationFrame(tvDockLoop);})();
+addEventListener("resize",()=>tvDockPlace(true));
 /* dentro Sport LIVE: se la diretta è già accesa (avviata da un'altra pagina) si appoggia anche su questo riquadro; se la fermano da fuori, qui si spegne */
 if(document.documentElement.classList.contains("embed"))setInterval(()=>{const H=tvHost();if(!H)return;let playing=false;try{playing=!!H.SL.TV.loaded;}catch(e){return;}
   if(playing&&!TV.hosted){TV.hosted=true;TV.loaded=true;TV.on=true;try{H.SL.ui.tvAnchor(tvAnchor);}catch(e){}tvRender();}
