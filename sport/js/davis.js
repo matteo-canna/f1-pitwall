@@ -6,8 +6,14 @@
 "use strict";
 const h=SL.h,UI=SL.ui;
 const LS="https://prod-public-api.livescore.com/v1/api/app/";
-const COMP="davis-cup";
-const D=SL.davis={name:"Coppa Davis"};
+/* competizioni a squadre con la stessa struttura su LiveScore: incontri tra nazioni (Davis, BJK Cup) o tra due squadre (Laver Cup) */
+const CUPS={
+  davis:{k:"davis",ccd:"davis-cup",name:"Coppa Davis",tag:"COPPA DAVIS",idp:"dc"},
+  bjk:{k:"bjk",ccd:"fed-cup",name:"Billie Jean King Cup",tag:"BJK CUP",idp:"bjk",women:true,last:{scd:"finals-play-offs",snm:"Finals: Play-Offs"}},
+  laver:{k:"laver",ccd:"atp-team-tournaments",snm:/^Laver Cup/i,name:"Laver Cup",tag:"LAVER CUP",idp:"lv",laver:true,last:{scd:"laver-cup",snm:"Laver Cup"}}};
+const cupOf=k=>CUPS[k]||CUPS.davis;
+const inCup=(s,c)=>s.Ccd===c.ccd&&(!c.snm||c.snm.test(s.Snm||""));
+const D=SL.davis={name:"Coppa Davis",CUPS};
 /* fuso orario: LiveScore restituisce gli orari già nell'ora del dispositivo */
 const tz=()=>Math.round(-new Date().getTimezoneOffset()/60);
 /* dati leggibili: estensione 1.2 (o più nuova) oppure proxy dati */
@@ -41,66 +47,89 @@ const stOf=e=>{const p=String(e.Eps||"").trim();
   if(/Canc|Postp|Del/i.test(p))return"off";
   return"pre";};
 
-function rubber(e,tie){
+function rubber(e,tie,cup){cup=cup||CUPS.davis;
   const st=stOf(e),n=[1,2,3,4,5].filter(i=>e["Tr1S"+i]!=null||e["Tr2S"+i]!=null).length,d=dt(e.Esd);
   const side=k=>{const T=e["T"+k]||[],nt=tie?(k===1?tie.a:tie.b):null,o=3-k,sets=[];
     for(let i=1;i<=n;i++){const v=num(e["Tr"+k+"S"+i]),w=num(e["Tr"+o+"S"+i]),tb=num(e["Tr"+k+"S"+i+"T"]);const closed=i<n||st==="post";
       sets.push({v:v==null?"":v,w:closed&&v!=null&&w!=null&&v>w,tb});}
+    const pn=!nt&&T[0]&&T[0].CoNm?nat(T[0].CoNm):null; /* Laver Cup, Challenger: bandiera del giocatore */
     return{id:T.map(x=>x.ID).join("-"),name:T.map(x=>x.Nm).join(" / ")||"—",short:T.map(x=>String(x.Nm||"").split(" ").slice(-1)[0]).join(" / "),
-      flag:nt?nt.flag:"",cc:nt?nt.name:"",ita:!!(nt&&nt.ita),sets,winner:e.Ewt===k,serve:st==="in"&&e.Esrv===k,pt:e["Tr"+k+"G"]!=null?String(e["Tr"+k+"G"]):""};};
+      flag:nt?nt.flag:pn?pn.flag:"",cc:nt?nt.name:pn?pn.name:"",ita:!!(nt?nt.ita:pn&&pn.ita),sets,winner:e.Ewt===k,serve:st==="in"&&e.Esrv===k,pt:e["Tr"+k+"G"]!=null?String(e["Tr"+k+"G"]):""};};
   const m={id:String(e.Eid),tid:tie?tie.id:"",type:(e.Et===11||e.Et===16)?"D":"S",state:st==="off"?"post":st,off:st==="off",live:st==="in",done:st==="post"||st==="off",
-    date:d?d.toISOString():"",timeValid:!!d,eps:String(e.Eps||""),period:n,p:[side(1),side(2)],tourn:"Coppa Davis",court:"",
-    round:tie?(tie.round?tie.round+" · ":"")+tie.a.name+"–"+tie.b.name:"Coppa Davis",cat:{k:"team",n:"COPPA DAVIS"},big:true,tour:"davis"};
+    date:d?d.toISOString():"",timeValid:!!d,eps:String(e.Eps||""),period:n,p:[side(1),side(2)],tourn:cup.name,court:"",
+    round:tie?(tie.round?tie.round+" · ":"")+tie.a.name+"–"+tie.b.name:cup.name,cat:{k:"team",n:cup.tag},big:true,tour:cup.k,cup:cup.k};
   m.ita=m.p.some(p=>p.ita);m.fav=false;m.important=m.ita;
   m.status=st==="in"?(/Int|Susp/i.test(m.eps)?"Sospesa":(n?n+"° set":"In corso")):st==="post"?(/Ret/i.test(m.eps)?"Ritiro":/W\.?\s*O|Walk/i.test(m.eps)?"Walkover":"Finita"):
     st==="off"?(/Postp/i.test(m.eps)?"Rinviata":"Non giocata"):(d?SL.when(d.toISOString()):"Da definire");
   return m;}
 
 /* da tutti gli eventi della Coppa Davis: incontri tra nazioni con le loro partite */
-function build(stages){
+/* Laver Cup: un solo incontro Team Europe – Team World; ogni partita vale 1 punto il primo giorno, 2 il secondo, 3 il terzo (vince chi arriva a 13) */
+function buildLaver(stages,cup){const E=[];stages.forEach(s=>(s.Events||[]).forEach(e=>E.push(e)));if(!E.length)return[];
+  const days=[...new Set(E.map(e=>String(e.Esd||"").slice(0,8)))].sort(),eu={name:"Team Europe",en:"Team Europe",flag:"",code:"eu",ita:false},wo={name:"Team World",en:"Team World",flag:"",code:"wo",ita:false};
+  const first=dt(E.map(e=>e.Esd).sort()[0]),t={id:"laver"+days[0],rk:"",round:"Laver Cup",stage:"Laver Cup",date:first,a:eu,b:wo,sa:0,sb:0,win:0,r:[],ita:false,points:true};
+  E.forEach(e=>{const m=rubber(e,null,cup),di=days.indexOf(String(e.Esd||"").slice(0,8))+1;m.tid=t.id;m.pts=Math.min(3,Math.max(1,di));
+    m.round="Laver Cup · giorno "+di;m.lab="Giorno "+di+" · "+(m.type==="D"?"doppio":"singolare")+" · "+m.pts+(m.pts>1?" punti":" punto");
+    if(m.done&&!m.off){if(e.Ewt===1)t.sa+=m.pts;else if(e.Ewt===2)t.sb+=m.pts;}
+    m.ita=m.p.some(p=>p.ita);m.important=m.ita;if(m.ita)t.ita=true;t.r.push(m);});
+  t.r.sort((x,y)=>(new Date(x.date)-new Date(y.date))||(+x.id-+y.id));
+  t.live=t.r.some(m=>m.live);t.cur=t.r.find(m=>m.live)||null;
+  t.win=t.sa>=13?1:t.sb>=13?2:0;const left=t.r.some(m=>m.state==="pre"||m.live);
+  t.done=!!t.win||!left;t.state=t.live?"in":t.done?"post":"pre";if(t.done&&!t.win&&t.sa!==t.sb)t.win=t.sa>t.sb?1:2;
+  return[t];}
+function build(stages,cup){cup=cup||CUPS.davis;if(cup.laver)return buildLaver(stages,cup);
   const ties=[],rubs=[];
   stages.forEach(s=>(s.Events||[]).forEach(e=>{e._sn=s.Snm;(e.Et===1?ties:rubs).push(e);}));
   const T=ties.map(e=>{const a=nat((e.T1||[])[0]&&e.T1[0].Nm),b=nat((e.T2||[])[0]&&e.T2[0].Nm),st=stOf(e),d=dt(e.Esd);
     return{id:String(e.Eid),rk:String(e.ErnInf||""),round:RND(e.ErnInf),stage:STAGE(e._sn),date:d,state:st==="off"?"post":st,live:st==="in",done:st==="post"||st==="off",
       a,b,sa:num(e.Tr1),sb:num(e.Tr2),win:e.Ewt||0,r:[],ita:a.ita||b.ita};});
-  rubs.forEach(e=>{let c=T.filter(x=>x.rk&&x.rk===String(e.ErnInf||""));
-    if(c.length!==1){const d=dt(e.Esd);c=T.filter(x=>x.date&&d&&SL.dayKey(x.date)===SL.dayKey(d));}
-    if(c.length===1)c[0].r.push(rubber(e,c[0]));});
+  /* ogni partita al suo incontro: stesso turno; se il turno indica un incontro di un altro giorno, conta il giorno */
+  rubs.forEach(e=>{const d=dt(e.Esd),sameDay=x=>x.date&&d&&SL.dayKey(x.date)===SL.dayKey(d);let c=T.filter(x=>x.rk&&x.rk===String(e.ErnInf||""));
+    if(c.length===1&&!sameDay(c[0])){const c2=T.filter(sameDay);if(c2.length===1)c=c2;}
+    if(c.length!==1)c=T.filter(sameDay);
+    if(c.length===1)c[0].r.push(rubber(e,c[0],cup));});
   T.forEach(t=>{t.r.sort((x,y)=>(new Date(x.date)-new Date(y.date))||(+x.id-+y.id));
     let si=0;t.r.forEach(m=>{m.lab=m.type==="D"?"Doppio":(++si===1?"1° singolare":si===2?"2° singolare":"Singolare decisivo");});
     t.cur=t.r.find(m=>m.live)||null;if(t.r.some(m=>m.live))t.live=true;});
   return T.sort((x,y)=>(x.date||0)-(y.date||0));}
 
 /* fase della Coppa Davis da mostrare: quella di oggi; altrimenti la più recente degli ultimi 7 giorni, o la prossima entro 7 giorni */
-const day=async(off,ttl)=>{const k=SL.dayKey(SL.addDays(Date.now(),off));const d=await SL.tryGet(LS+"date/tennis/"+k+"/"+tz()+"?MD=1",{ttl});
-  return((d&&d.Stages)||[]).filter(s=>s.Ccd===COMP);};
-const C={stage:undefined,t:0};
-D.find=async function(){
-  if(C.stage!==undefined&&Date.now()-C.t<(C.stage?6*36e5:36e5))return C.stage;
-  let S=await day(0,60000);
-  if(!S.length){const offs=[-1,-2,-3,-4,-5,-6,-7,1,2,3,4,5,6,7],R=await Promise.all(offs.map(o=>day(o,6*36e5)));for(let i=0;i<R.length&&!S.length;i++)S=R[i];}
-  C.stage=S.length?{scd:S[0].Scd,snm:S[0].Snm}:null;C.t=Date.now();return C.stage;};
-D.load=async function(ttl){
+const dayAll=async(off,ttl)=>{const k=SL.dayKey(SL.addDays(Date.now(),off));const d=await SL.tryGet(LS+"date/tennis/"+k+"/"+tz()+"?MD=1",{ttl});return(d&&d.Stages)||[];};
+const day=async(off,ttl,cup)=>(await dayAll(off,ttl)).filter(s=>inCup(s,cup||CUPS.davis));
+const C={};
+D.find=async function(cup){cup=cupOf(cup&&cup.k||cup);const c=C[cup.k]||(C[cup.k]={stage:undefined,t:0});
+  if(c.stage!==undefined&&Date.now()-c.t<(c.stage?6*36e5:36e5))return c.stage;
+  let S=await day(0,60000,cup);
+  if(!S.length){const offs=[-1,-2,-3,-4,-5,-6,-7,1,2,3,4,5,6,7],R=await Promise.all(offs.map(o=>day(o,6*36e5,cup)));for(let i=0;i<R.length&&!S.length;i++)S=R[i];}
+  /* più fasi nello stesso giorno (BJK Cup: gironi diversi): la prima che coinvolge l'Italia, altrimenti la più grande */
+  const best=S.slice().sort((a,b)=>(+((b.Events||[]).some(e=>[].concat(e.T1||[],e.T2||[]).some(t=>t.Nm==="Italy")))-+((a.Events||[]).some(e=>[].concat(e.T1||[],e.T2||[]).some(t=>t.Nm==="Italy"))))||((b.Events||[]).length-(a.Events||[]).length))[0];
+  /* niente in questi giorni: l'ultima edizione della fase finale (BJK Cup, Laver Cup si giocano una volta all'anno) */
+  c.stage=best?{scd:best.Scd,snm:best.Snm}:cup.last?Object.assign({old:true},cup.last):null;c.t=Date.now();return c.stage;};
+D.load=async function(ttl,cupK){const cup=cupOf(cupK);
   if(!D.ok())return{need:true,ties:[]};
-  const s=await D.find();if(!s)return{ties:[],none:true};
-  const d=await SL.tryGet(LS+"stage/tennis/"+COMP+"/"+s.scd+"/"+tz()+"?MD=1",{ttl:ttl||10000});
+  const s=await D.find(cup);if(!s)return{ties:[],none:true};
+  const d=await SL.tryGet(LS+"stage/tennis/"+cup.ccd+"/"+s.scd+"/"+tz()+"?MD=1",{ttl:ttl||10000});
   if(!d)return{ties:[],err:true,stage:s};
-  const ties=build(((d.Stages)||[]).filter(x=>x.Ccd===COMP));D.lastLive=ties.some(t=>t.live);return{ties,stage:s};};
+  const ties=build(((d.Stages)||[]).filter(x=>inCup(x,cup)),cup);D.lastLive=ties.some(t=>t.live);
+  if(s.old&&!ties.length)return{ties:[],none:true};return{ties,stage:s};};
 
 /* home, "Live ora" e avvisi: le partite della Coppa Davis del giorno, come quelle del tennis */
 const setsStr=m=>m.p.map(p=>p.sets.map(s=>s.v).join(" ")).join(" | ");
 D.item=m=>{const lose=i=>m.done&&!m.off&&!m.p[i].winner&&m.p[1-i]&&m.p[1-i].winner;
-  return{id:"tennis:dc"+m.id,sport:"tennis",comp:"Coppa Davis · "+m.round,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.status,tbd:false,important:m.important,m,
+  const cup=cupOf(m.cup);
+  return{id:"tennis:"+cup.idp+m.id,sport:"tennis",comp:(m.round.indexOf(cup.name)===0?"":cup.name+" · ")+m.round,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.status,tbd:false,important:m.important,m,
     sig:setsStr(m)+"|"+m.p.map(p=>p.pt).join("-")+"|"+m.state,
     lines:m.p.map((p,i)=>({n:p.name,img:p.flag,ita:p.ita,v:p.sets.map(s=>s.v).join(" ")+(m.live?" · "+(p.pt||"0"):""),lose:lose(i)})),
-    foot:"COPPA DAVIS · "+m.lab,go:{sport:"tennis",tour:"davis",t:m.tid,e:m.id}};};
+    foot:cup.tag+" · "+m.lab,go:{sport:"tennis",tour:cup.k,t:m.tid,e:m.id}};};
+/* tutte le competizioni a squadre del giorno (una sola richiesta) */
 D.day=async function(off,ttl){if(!D.ok())return[];
-  const S=await day(off,ttl==null?20000:ttl);if(!S.length)return[];
-  const out=[];build(S).forEach(t=>t.r.forEach(m=>{if(!m.off)out.push(D.item(m));}));return out;};
-D.facts=async function(){
-  if(!D.ok())return[{l:"Coppa Davis",v:"in tempo reale con l'estensione aggiornata o il proxy dati (⚙)"}];
-  const R=await D.load(60000);if(!R.ties.length)return[{l:"Coppa Davis",v:"nessun incontro in questi giorni"}];
-  const out=[{l:"Coppa Davis",v:STAGE(R.stage&&R.stage.snm)}];
+  const A=await dayAll(off,ttl==null?20000:ttl),out=[];
+  Object.values(CUPS).forEach(cup=>{const S=A.filter(s=>inCup(s,cup));if(S.length)build(S,cup).forEach(t=>t.r.forEach(m=>{if(!m.off)out.push(D.item(m));}));});return out;};
+D.facts=async function(cupK){const cup=cupOf(cupK);
+  if(!D.ok())return[{l:cup.name,v:"in tempo reale con l'estensione aggiornata o il proxy dati (⚙)"}];
+  const R=await D.load(60000,cup.k);if(!R.ties.length)return[{l:cup.name,v:"nessun incontro in questi giorni"}];
+  const d0=R.ties[0]&&R.ties[0].date,old=R.stage&&R.stage.old;
+  const out=[{l:cup.name+(old?" · ultima edizione":""),v:old&&d0?d0.toLocaleDateString("it-IT",{month:"long",year:"numeric"}):STAGE(R.stage&&R.stage.snm)}];
   const t=R.ties.find(x=>x.live)||R.ties.slice().reverse().find(x=>x.done)||R.ties[0];
   if(t)out.push({l:(t.live?"In corso":t.done?"Ultimo incontro":"Prossimo incontro")+(t.round?" · "+t.round:""),v:t.a.name+" "+(t.sa==null?"":t.sa)+"–"+(t.sb==null?"":t.sb)+" "+t.b.name});
   const m=t&&t.cur;if(m)out.push({l:"In campo",v:m.p.map(p=>p.short).join(" – ")+" · "+m.p[0].sets.map((s,i)=>s.v+"-"+((m.p[1].sets[i]||{}).v)).join(" ")});
@@ -126,11 +155,11 @@ D.big=(m,tag,info,pre)=>{const n=Math.max(...m.p.map(p=>p.sets.length),1);
 
 /* ---------- la pagina ---------- */
 D.mount=function(ctx){
-  const st=ctx.st;const S={ties:[],tie:st.t||"",sel:st.e||"",stage:null};
+  const st=ctx.st,cup=cupOf(st.tour);const S={ties:[],tie:st.t||"",sel:st.e||"",stage:null};
   if(!D.ok()){
-    const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"need",n:"Coppa Davis",sz:2}]);UI.tv(cards.tv,"tennis");
+    const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"need",n:cup.name,sz:2}]);UI.tv(cards.tv,"tennis");
     cards.need.sub("in tempo reale");
-    cards.need.body.innerHTML='<div class="nolive">'+SL.ico("tennis")+'<div><b>La Coppa Davis in tempo reale arriva da LiveScore</b>, che il browser fa leggere all\'app solo con l\'<b>estensione per PC aggiornata</b> (versione 1.2) oppure con il <b>proxy dati</b>.'+
+    cards.need.body.innerHTML='<div class="nolive">'+SL.ico("tennis")+'<div><b>'+h(cup.k==="davis"?"La Coppa Davis":cup.name)+' in tempo reale arriva da LiveScore</b>, che il browser fa leggere all\'app solo con l\'<b>estensione per PC aggiornata</b> (versione 1.2) oppure con il <b>proxy dati</b>.'+
       '<ol class="steps"><li>⚙ Impostazioni → Estensione per PC → <b>SCARICA ESTENSIONE</b>.</li><li>Estrai lo zip <b>nella stessa cartella</b> di prima (sostituisci i file).</li><li>Apri <b>chrome://extensions</b> e premi ↻ sull\'estensione «Pit Wall – Diretta TV».</li><li>Ricarica questa pagina.</li></ol>'+
       '<p class="row"><button type="button" class="btn pri dc-set">⚙ APRI LE IMPOSTAZIONI</button></p></div></div>';
     cards.need.body.querySelector(".dc-set").addEventListener("click",()=>{UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});
@@ -144,29 +173,31 @@ D.mount=function(ctx){
   ctx.main.addEventListener("click",e=>{if(e.target.closest(".star"))return;const r=e.target.closest("[data-dcm]");if(r){pick(r.dataset.dcm);return;}const t=e.target.closest("[data-dct]");if(t)pickTie(t.dataset.dct);});
   ctx.main.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest("[data-dcm],[data-dct]");if(!r)return;e.preventDefault();r.click();});
   async function load(){
-    const R=await D.load(S.ties.some(t=>t.live)?8000:30000);S.stage=R.stage;
-    if(R.none){S.ties=[];note.innerHTML='<span class="muted">Nessun incontro di Coppa Davis negli ultimi o nei prossimi 7 giorni.</span>';draw();return;}
+    const R=await D.load(S.ties.some(t=>t.live)?8000:30000,cup.k);S.stage=R.stage;
+    if(R.none){S.ties=[];note.innerHTML='<span class="tag big">'+h(cup.tag)+'</span><span class="muted">Nessun incontro negli ultimi o nei prossimi 7 giorni.'+(cup.laver?" La Laver Cup si gioca una volta all'anno, a settembre.":"")+'</span>';draw();return;}
     if(R.err&&!S.ties.length){note.innerHTML='<span class="muted">LiveScore non risponde. Riprovo da solo.</span>';draw();return;}
     if(!R.err)S.ties=R.ties;
     if(!S.tie||!T()){const t=S.ties.find(x=>x.live&&x.ita)||S.ties.find(x=>x.live)||S.ties.find(x=>x.ita&&!x.done)||S.ties.find(x=>!x.done)||S.ties.slice().reverse().find(x=>x.done)||S.ties[0];S.tie=t?t.id:"";}
     const t=T();if(t&&(!S.sel||!t.r.find(m=>m.id===S.sel)||(t.cur&&!t.r.find(m=>m.id===S.sel&&(m.live||m.done)))))S.sel=(t.cur||t.r.slice().reverse().find(m=>m.done&&!m.off)||t.r[0]||{}).id||"";
     const live=S.ties.some(x=>x.live);
-    note.innerHTML=(live?'<span class="tag live">LIVE</span> ':'')+'<span class="tag big">COPPA DAVIS</span><span class="muted">'+h(STAGE(S.stage&&S.stage.snm))+' · dati LiveScore, aggiornati ogni 10 secondi durante il gioco</span>';
+    const old=S.stage&&S.stage.old,d0=S.ties[0]&&S.ties[0].date;
+    note.innerHTML=(live?'<span class="tag live">LIVE</span> ':'')+'<span class="tag big">'+h(cup.tag)+'</span><span class="muted">'+h(STAGE(S.stage&&S.stage.snm))+
+      (old?' · ultima edizione'+(d0?", "+h(d0.toLocaleDateString("it-IT",{month:"long",year:"numeric"})):"")+' · nessun incontro in questi giorni':' · dati LiveScore, aggiornati ogni 10 secondi durante il gioco')+'</span>';
     draw();}
   const row=m=>D.row(m,S.sel);
   function drawTie(){const c=cards.tie,t=T();
-    if(!t){c.sub("");c.body.innerHTML=UI.empty(S.ties.length?"Scegli un incontro nel tabellone.":"Nessun incontro di Coppa Davis in questi giorni.");return;}
+    if(!t){c.sub("");c.body.innerHTML=UI.empty(S.ties.length?"Scegli un incontro nel tabellone.":"Nessun incontro di "+cup.name+" in questi giorni.");return;}
     const win=k=>t.done&&t.win===k;
     c.sub((t.round||t.stage)+(t.date?" · "+SL.fmtDay(t.date):""));
     c.body.innerHTML='<div class="dc-tie'+(t.ita?" ita":"")+'"><div class="dc-sc">'+
       '<div class="dc-n'+(win(2)?" l":"")+'">'+flagImg(t.a.flag,t.a.name)+'<b>'+h(t.a.name)+'</b></div>'+
-      '<div class="dc-res">'+(t.live?'<span class="tag live">LIVE</span>':t.done?'<span class="tag">FINALE</span>':'<span class="tag">'+h(t.date?SL.when(t.date.toISOString()):"")+'</span>')+'<b>'+h(t.sa==null?"–":t.sa)+'<i>–</i>'+h(t.sb==null?"–":t.sb)+'</b><small>partite vinte</small></div>'+
+      '<div class="dc-res">'+(t.live?'<span class="tag live">LIVE</span>':t.done?'<span class="tag">FINALE</span>':'<span class="tag">'+h(t.date?SL.when(t.date.toISOString()):"")+'</span>')+'<b>'+h(t.sa==null?"–":t.sa)+'<i>–</i>'+h(t.sb==null?"–":t.sb)+'</b><small>'+(t.points?"punti · vince chi arriva a 13":"partite vinte")+'</small></div>'+
       '<div class="dc-n r'+(win(1)?" l":"")+'"><b>'+h(t.b.name)+'</b>'+flagImg(t.b.flag,t.b.name)+'</div></div>'+
-      (t.done&&t.win?'<p class="dc-win">'+h((t.win===1?t.a:t.b).name)+' vince l\'incontro'+(t.round==="Finale"?" e la Coppa Davis":"")+'</p>':"")+
+      (t.done&&t.win?'<p class="dc-win">'+h((t.win===1?t.a:t.b).name)+(t.points?" vince la Laver Cup":' vince l\'incontro'+(t.round==="Finale"?" e la "+cup.name:""))+'</p>':"")+
       '<div class="dc-rubs">'+(t.r.length?t.r.map(row).join(""):UI.empty("Partite non ancora annunciate."))+'</div></div>';}
   function drawMatch(){const c=cards.match,t=T(),m=t&&t.r.find(x=>x.id===S.sel);
     if(!m){c.sub("");c.body.innerHTML=UI.empty("Scegli una partita dell'incontro.");return;}
-    c.body.innerHTML=D.big(m,"COPPA DAVIS",[m.lab,t.round].filter(Boolean).join(" · "),"In Coppa Davis l'orario dipende anche dalla partita precedente.")+(m.off?'<p class="note">L\'incontro era già deciso.</p>':"");c.sub(m.p.map(p=>p.short).join(" – "));}
+    c.body.innerHTML=D.big(m,cup.tag,[m.lab,t.points?"":t.round].filter(Boolean).join(" · "),"L'orario dipende anche dalla partita precedente.")+(m.off?'<p class="note">L\'incontro era già deciso.</p>':"");c.sub(m.p.map(p=>p.short).join(" – "));}
   function drawDraw(){const c=cards.draw;if(!c.shown)return;
     if(!S.ties.length){c.body.innerHTML=UI.empty("Tabellone non disponibile.");c.sub("");return;}
     const R={},order=[];S.ties.forEach(t=>{const k=t.round||t.stage||"Incontri";if(!R[k]){R[k]=[];order.push(k);}R[k].push(t);});

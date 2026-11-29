@@ -1,0 +1,25 @@
+{
+  "name": "Sport LIVE APP",
+  "short_name": "Sport LIVE",
+  "description": "Risultati in diretta di calcio, basket, tennis, rugby, motori, golf e hockey, con la Diretta TV.",
+  "lang": "it",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "categories": ["sports", "news"],
+  "icons": [
+    {"src": "img/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "img/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "img/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "img/icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ],
+  "shortcuts": [
+    {"name": "Calcio", "url": "./#/calcio", "icons": [{"src": "img/icona-192.png", "sizes": "192x192"}]},
+    {"name": "Tennis", "url": "./#/tennis", "icons": [{"src": "img/icona-192.png", "sizes": "192x192"}]},
+    {"name": "Motori", "url": "./#/moto", "icons": [{"src": "img/icona-192.png", "sizes": "192x192"}]},
+    {"name": "La mia settimana", "url": "./#/agenda", "icons": [{"src": "img/icona-192.png", "sizes": "192x192"}]}
+  ]
+}

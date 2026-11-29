@@ -30,7 +30,7 @@ const fiba=s=>{s=String(s||"");const g=(s.match(/Group\s+(\w+)/i)||[])[1];
 const itn=n=>SL.davis?SL.davis.natName(n):n;
 function lsItem(m,c){const sc=m.state!=="pre";
   return{id:"basket:ls"+m.id,sport:"basket",comp:c.n==="Serie A"?"Serie A basket":c.n==="Nazionale"?"Italbasket · "+fiba(m.comp):c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.done?m.status:"",important:c.k==="naz",
-    ev:{league:c.k,state:m.state,period:m.periods.length,home:{name:m.home.name,score:m.home.score},away:{name:m.away.name,score:m.away.score},comp:c.n,ita:c.k==="naz",important:c.k==="naz"},
+    ev:{league:c.k,state:m.state,period:m.periods.length,home:{id:"ls"+m.home.id,name:m.home.name,score:m.home.score,logo:m.home.logo},away:{id:"ls"+m.away.id,name:m.away.name,score:m.away.score,logo:m.away.logo},comp:c.n,ita:c.k==="naz",important:c.k==="naz"},
     sig:m.home.score+"-"+m.away.score+"|"+m.state+"|"+m.clock,
     lines:[{n:m.home.name,img:m.home.logo,v:sc?m.home.score:"",lose:m.done&&m.win===2},{n:m.away.name,img:m.away.logo,v:sc?m.away.score:"",lose:m.done&&m.win===1}],
     foot:m.live?m.clock:"",go:{sport:"basket",c:c.k,e:m.id,d:SL.dayOff(m.date)||""}};}

@@ -45,6 +45,11 @@ const ICONS={
   signal:'<path d="M4 20v-3M9 20v-7M14 20v-11M19 20V4"/>',
   /* striscia delle notizie */
   news:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.2"/><path d="M6.5 9h11M6.5 12.5h11M6.5 16h7"/>',
+  /* lente (ricerca), quattro punti (altro), scheda (pagina della squadra) */
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.3 5.3"/>',
+  more:'<circle cx="7" cy="7" r="2.3" fill="currentColor"/><circle cx="17" cy="7" r="2.3" fill="currentColor"/><circle cx="7" cy="17" r="2.3" fill="currentColor"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/>',
+  card2:'<rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="8.6" cy="10" r="2.4"/><path d="M5.6 16.2c.6-1.8 1.7-2.7 3-2.7s2.4.9 3 2.7M14 9h4.5M14 12.5h4.5"/>',
+  install:'<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15.5v3c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-3"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
   /* tricolore: colori fissi (le emoji bandiera su Windows diventano "IT") */
   ita:'<rect x="2" y="5.5" width="20" height="13" rx="2.2" fill="#ce2b37" stroke="none"/><rect x="2" y="5.5" width="13.4" height="13" rx="2.2" fill="#f1f2f1" stroke="none"/><rect x="2" y="5.5" width="6.7" height="13" rx="2.2" fill="#009246" stroke="none"/><rect x="6" y="5.5" width="2.7" height="13" fill="#009246" stroke="none"/>'
