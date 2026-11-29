@@ -3287,7 +3287,10 @@ const TV_SVC=[
 const EXT_ZIP="https://github.com/matteo-canna/f1-pitwall/raw/main/estensione-diretta-tv.zip";
 const TV={cfg:store.get("tvsvc",{svc:"now",url:"",embed:false}),win:null,on:false,at:null,ext:null};
 if(typeof TV.cfg!=="object"||!TV.cfg)TV.cfg={svc:"now",url:"",embed:false};
-function tvExt(){return document.documentElement.getAttribute("data-f1pw-tv");}
+/* l'estensione si segnala solo nella pagina principale, non nei riquadri: dentro Sport LIVE la leggo dalla pagina che contiene l'app
+   (senza questo, l'app F1 dentro Sport LIVE credeva che l'estensione mancasse e apriva il servizio in un'altra finestra) */
+function tvExt(){const own=document.documentElement.getAttribute("data-f1pw-tv");if(own)return own;
+  if(window.parent!==window)try{return window.parent.document.documentElement.getAttribute("data-f1pw-tv");}catch(e){}return null;}
 function tvSvc(){return TV_SVC.find(x=>x.k===TV.cfg.svc)||TV_SVC[0];}
 function tvUrl(){const s=tvSvc(),u=s.k==="custom"?TV.cfg.url:s.u;return/^https:\/\//i.test(u||"")?u:"";}
 /* nel riquadro: servizi supportati con l'estensione, oppure siti personalizzati se scelto */

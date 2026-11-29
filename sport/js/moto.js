@@ -309,7 +309,7 @@ function mountF1(ctx){
   w.innerHTML='<div class="f1bar"><span class="f1logo">F1</span><span class="f1txt"><b>App F1 completa</b> · pit wall, telemetria, 3D, replay e Diretta TV. Gran Premio e sessione si scelgono dalla sua barra.</span>'+
     '<button type="button" class="btn pri f1full-go" title="L\'app F1 occupa tutto lo schermo, in questa scheda: la Diretta TV continua senza rifare l\'accesso">⛶ A TUTTO SCHERMO</button>'+
     '<a class="f1tab" href="../" target="_blank" rel="noopener" title="Apre l\'app F1 in un\'altra scheda: lì la Diretta TV riparte da capo e il servizio può chiedere di nuovo l\'accesso">nuova scheda ↗</a></div>'+
-    '<iframe class="f1frame" src="../?embed=1" title="F1 Pit Wall" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>';
+    '<iframe class="f1frame" src="../?embed=1&v='+encodeURIComponent(((document.getElementById("appVer")||{}).textContent||"").trim().replace(/^v/,""))+'" title="F1 Pit Wall" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>';
   ctx.main.appendChild(w);
   /* A TUTTO SCHERMO nella stessa scheda (non in una nuova): il lettore della Diretta TV resta lo stesso, quindi la diretta continua
      e NOW, Sky Go, DAZN… non chiedono di nuovo l'accesso. Si esce con ✕, Esc o uscendo dallo schermo intero del browser. */
