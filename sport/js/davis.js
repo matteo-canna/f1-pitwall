@@ -22,12 +22,13 @@ const NAT={"Italy":["ita","Italia"],"Spain":["esp","Spagna"],"Czechia":["cze","R
   "Hungary":["hun","Ungheria"],"Poland":["pol","Polonia"],"Portugal":["por","Portogallo"],"Brazil":["bra","Brasile"],"Colombia":["col","Colombia"],"Kazakhstan":["kaz","Kazakistan"],
   "Slovakia":["svk","Slovacchia"],"Greece":["gre","Grecia"],"India":["ind","India"],"Ukraine":["ukr","Ucraina"],"China":["chn","Cina"],"Peru":["per","Perù"],"Ecuador":["ecu","Ecuador"],
   "Israel":["isr","Israele"],"Bosnia and Herzegovina":["bih","Bosnia"],"Bosnia & Herzegovina":["bih","Bosnia"],"Uruguay":["uru","Uruguay"],"Mexico":["mex","Messico"],"Bulgaria":["bul","Bulgaria"],
-  "Romania":["rou","Romania"],"Turkey":["tur","Turchia"],"Türkiye":["tur","Turchia"],"New Zealand":["nzl","Nuova Zelanda"],"South Africa":["rsa","Sudafrica"],"Egypt":["egy","Egitto"],
+  "Romania":["rou","Romania"],"Turkey":["tur","Turchia"],"Turkiye":["tur","Turchia"],"Türkiye":["tur","Turchia"],"New Zealand":["nzl","Nuova Zelanda"],"South Africa":["rsa","Sudafrica"],"Egypt":["egy","Egitto"],
   "Tunisia":["tun","Tunisia"],"Morocco":["mar","Marocco"],"Lebanon":["lbn","Libano"],"Estonia":["est","Estonia"],"Latvia":["lat","Lettonia"],"Lithuania":["ltu","Lituania"],
   "Slovenia":["slo","Slovenia"],"Bolivia":["bol","Bolivia"],"Paraguay":["par","Paraguay"],"Venezuela":["ven","Venezuela"],"Chinese Taipei":["tpe","Taipei Cinese"],
   "Philippines":["phi","Filippine"],"Thailand":["tha","Thailandia"],"Indonesia":["ina","Indonesia"],"Pakistan":["pak","Pakistan"],"Ireland":["irl","Irlanda"]};
 const nat=nm=>{nm=String(nm||"");const k=NAT[nm]||NAT[nm.replace(/^The /,"")];
   return{en:nm,name:k?k[1]:nm||"—",code:k?k[0]:"",flag:k?"https://a.espncdn.com/i/teamlogos/countries/500/"+k[0]+".png":"",ita:!!k&&k[0]==="ita"};};
+D.natName=en=>nat(en).name;
 /* turno: LiveScore lo indica con un codice (6xxx quarti, 7xxx semifinali, "final") */
 const RND=r=>{r=String(r||"");return/^final$/i.test(r)?"Finale":/^7\d{3}$/.test(r)?"Semifinale":/^6\d{3}$/.test(r)?"Quarti di finale":/^5\d{3}$/.test(r)?"Ottavi di finale":"";};
 const STAGE=s=>{s=String(s||"");return/play-?offs?|finals?/i.test(s)?"Fase finale":/qualif/i.test(s)?"Qualificazioni":/world group i\b/i.test(s)?"Gruppo Mondiale I":/world group ii/i.test(s)?"Gruppo Mondiale II":s;};
@@ -105,8 +106,25 @@ D.facts=async function(){
   const m=t&&t.cur;if(m)out.push({l:"In campo",v:m.p.map(p=>p.short).join(" – ")+" · "+m.p[0].sets.map((s,i)=>s.v+"-"+((m.p[1].sets[i]||{}).v)).join(" ")});
   return out;};
 
-/* ---------- la pagina ---------- */
+/* ---------- parti comuni: partita in riga e scheda grande (Coppa Davis, Challenger, ITF) ---------- */
 const flagImg=(f,alt)=>f?'<img class="flag" src="'+h(f)+'" alt="'+h(alt||"")+'" loading="lazy">':"";
+const SRV='<i class="dsrv" title="al servizio" aria-label="al servizio"></i>';
+D.row=(m,selId)=>{const n=Math.max(...m.p.map(p=>p.sets.length),0),lose=i=>m.done&&!m.off&&!m.p[i].winner;
+  return'<div role="button" tabindex="0" class="tmatch dcm'+(m.ita?" ita":"")+(m.id===selId?" sel":"")+(m.off?" off":"")+'" data-dcm="'+h(m.id)+'"><span class="hd">'+(m.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(m.lab||"")+'</span><span style="margin-left:auto">'+h(m.state==="pre"&&m.date?SL.fmtTime(m.date):m.status)+'</span></span>'+
+    m.p.map((p,i)=>'<span class="pl '+(lose(i)?"l":"w")+'">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<span>'+h(p.name)+(p.winner?" ✓":"")+'</span></span><span class="sets">'+
+      Array.from({length:n},(_,k)=>{const x=p.sets[k]||{};return'<b class="'+(x.w?"w":"l")+'">'+h(x.v)+(x.tb!=null?'<sup>'+h(x.tb)+'</sup>':"")+'</b>';}).join("")+(m.live?'<b class="dpt" title="punti nel game in corso">'+h(p.pt||"0")+'</b>':"")+'</span>').join("")+'</div>';};
+D.big=(m,tag,info,pre)=>{const n=Math.max(...m.p.map(p=>p.sets.length),1);
+  let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag big">'+h(tag)+'</span><span class="muted">'+h(info||"")+'</span>'+(m.live?'<span class="tag live">LIVE</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';
+  s+='<table class="tbl dc-big" style="font-size:1.2em"><thead><tr><th class="l">'+(m.type==="D"?"Coppia":"Giocatore")+'</th>'+Array.from({length:n},(_,i)=>'<th>SET '+(i+1)+'</th>').join("")+(m.live?'<th>GAME</th>':"")+'</tr></thead><tbody>'+
+    m.p.map(p=>'<tr class="'+(p.ita?"ita":"")+'"><td class="l"><span class="tn" style="max-width:none">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<b>'+h(p.name)+'</b>'+(p.winner?' <span class="tag ok">VINCE</span>':"")+'</span></td>'+
+      Array.from({length:n},(_,i)=>{const x=p.sets[i]||{};return'<td class="setnum" style="font-size:1.6em;line-height:1;'+(x.w||(m.live&&i===n-1)?"":"color:var(--muted)")+'">'+h(x.v)+(x.tb!=null?'<sup style="font-size:.5em">'+h(x.tb)+'</sup>':"")+'</td>';}).join("")+
+      (m.live?'<td class="setnum dpt" style="font-size:1.6em;line-height:1">'+h(p.pt||"0")+'</td>':"")+'</tr>').join("")+'</tbody></table>';
+  if(m.live){const sv=m.p.find(p=>p.serve);s+='<p class="note">'+(sv?'● al servizio: <b>'+h(sv.name)+'</b> · ':"")+'game e set in tempo reale (qualche secondo di ritardo rispetto alla TV è normale; TV SYNC lo allinea).</p>';}
+  else if(m.state==="pre")s+='<p class="note">'+(m.date?'Inizio previsto '+h(SL.when(m.date))+' · tra <b class="cdown">'+h(SL.countdown(new Date(m.date)-Date.now()))+'</b>.'+(pre?" "+pre:""):"Orario da definire.")+'</p>';
+  else if(m.off)s+='<p class="note">Partita non giocata.</p>';
+  return s;};
+
+/* ---------- la pagina ---------- */
 D.mount=function(ctx){
   const st=ctx.st;const S={ties:[],tie:st.t||"",sel:st.e||"",stage:null};
   if(!D.ok()){
@@ -135,11 +153,7 @@ D.mount=function(ctx){
     const live=S.ties.some(x=>x.live);
     note.innerHTML=(live?'<span class="tag live">LIVE</span> ':'')+'<span class="tag big">COPPA DAVIS</span><span class="muted">'+h(STAGE(S.stage&&S.stage.snm))+' · dati LiveScore, aggiornati ogni 10 secondi durante il gioco</span>';
     draw();}
-  /* una partita (singolare o doppio) in riga: set, game in corso e chi serve */
-  const row=m=>{const n=Math.max(...m.p.map(p=>p.sets.length),0),lose=i=>m.done&&!m.off&&!m.p[i].winner;
-    return'<div role="button" tabindex="0" class="tmatch dcm'+(m.ita?" ita":"")+(m.id===S.sel?" sel":"")+(m.off?" off":"")+'" data-dcm="'+h(m.id)+'"><span class="hd">'+(m.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(m.lab||"")+'</span><span style="margin-left:auto">'+h(m.live?m.status:m.done?m.status:m.status)+'</span></span>'+
-      m.p.map((p,i)=>'<span class="pl '+(lose(i)?"l":"w")+'">'+(p.serve?'<i class="dsrv" title="al servizio" aria-label="al servizio"></i>':"")+flagImg(p.flag,p.cc)+'<span>'+h(p.name)+(p.winner?" ✓":"")+'</span></span><span class="sets">'+
-        Array.from({length:n},(_,k)=>{const s=p.sets[k]||{};return'<b class="'+(s.w?"w":"l")+'">'+h(s.v)+(s.tb!=null?'<sup>'+h(s.tb)+'</sup>':"")+'</b>';}).join("")+(m.live?'<b class="dpt" title="punti nel game in corso">'+h(p.pt||"0")+'</b>':"")+'</span>').join("")+'</div>';};
+  const row=m=>D.row(m,S.sel);
   function drawTie(){const c=cards.tie,t=T();
     if(!t){c.sub("");c.body.innerHTML=UI.empty(S.ties.length?"Scegli un incontro nel tabellone.":"Nessun incontro di Coppa Davis in questi giorni.");return;}
     const win=k=>t.done&&t.win===k;
@@ -152,16 +166,7 @@ D.mount=function(ctx){
       '<div class="dc-rubs">'+(t.r.length?t.r.map(row).join(""):UI.empty("Partite non ancora annunciate."))+'</div></div>';}
   function drawMatch(){const c=cards.match,t=T(),m=t&&t.r.find(x=>x.id===S.sel);
     if(!m){c.sub("");c.body.innerHTML=UI.empty("Scegli una partita dell'incontro.");return;}
-    const n=Math.max(...m.p.map(p=>p.sets.length),1);
-    let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag big">COPPA DAVIS</span><span class="muted">'+h([m.lab,t.round].filter(Boolean).join(" · "))+'</span>'+(m.live?'<span class="tag live">LIVE</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';
-    s+='<table class="tbl dc-big" style="font-size:1.2em"><thead><tr><th class="l">'+(m.type==="D"?"Coppia":"Giocatore")+'</th>'+Array.from({length:n},(_,i)=>'<th>SET '+(i+1)+'</th>').join("")+(m.live?'<th>GAME</th>':"")+'</tr></thead><tbody>'+
-      m.p.map(p=>'<tr class="'+(p.ita?"ita":"")+'"><td class="l"><span class="tn" style="max-width:none">'+(p.serve?'<i class="dsrv" title="al servizio" aria-label="al servizio"></i>':"")+flagImg(p.flag,p.cc)+'<b>'+h(p.name)+'</b>'+(p.winner?' <span class="tag ok">VINCE</span>':"")+'</span></td>'+
-        Array.from({length:n},(_,i)=>{const s2=p.sets[i]||{};return'<td class="setnum" style="font-size:1.6em;line-height:1;'+(s2.w||(m.live&&i===n-1)?"":"color:var(--muted)")+'">'+h(s2.v)+(s2.tb!=null?'<sup style="font-size:.5em">'+h(s2.tb)+'</sup>':"")+'</td>';}).join("")+
-        (m.live?'<td class="setnum dpt" style="font-size:1.6em;line-height:1">'+h(p.pt||"0")+'</td>':"")+'</tr>').join("")+'</tbody></table>';
-    if(m.live){const sv=m.p.find(p=>p.serve);s+='<p class="note">'+(sv?'● al servizio: <b>'+h(sv.name)+'</b> · ':"")+'game e set in tempo reale (qualche secondo di ritardo rispetto alla TV è normale; TV SYNC lo allinea).</p>';}
-    else if(m.state==="pre")s+='<p class="note">'+(m.date?'Inizio previsto '+h(SL.when(m.date))+' · tra <b class="cdown">'+h(SL.countdown(new Date(m.date)-Date.now()))+'</b>. In Coppa Davis l\'orario dipende anche dalla partita precedente.':"Orario da definire.")+'</p>';
-    else if(m.off)s+='<p class="note">Partita non giocata: l\'incontro era già deciso.</p>';
-    c.body.innerHTML=s;c.sub(m.p.map(p=>p.short).join(" – "));}
+    c.body.innerHTML=D.big(m,"COPPA DAVIS",[m.lab,t.round].filter(Boolean).join(" · "),"In Coppa Davis l'orario dipende anche dalla partita precedente.")+(m.off?'<p class="note">L\'incontro era già deciso.</p>':"");c.sub(m.p.map(p=>p.short).join(" – "));}
   function drawDraw(){const c=cards.draw;if(!c.shown)return;
     if(!S.ties.length){c.body.innerHTML=UI.empty("Tabellone non disponibile.");c.sub("");return;}
     const R={},order=[];S.ties.forEach(t=>{const k=t.round||t.stage||"Incontri";if(!R[k]){R[k]=[];order.push(k);}R[k].push(t);});
@@ -171,5 +176,45 @@ D.mount=function(ctx){
     c.sub(STAGE(S.stage&&S.stage.snm));}
   function draw(){drawTie();drawMatch();drawDraw();}
   SL.every(load,()=>S.ties.some(t=>t.live)?10000:60000);
+};
+
+/* ---------- Challenger e ITF (LiveScore): i tornei che ESPN non ha ---------- */
+const TOUR=/challenger|itf/i;
+const RNDT=r=>{r=String(r||"");return/^final$/i.test(r)?"Finale":/^7\d{3}$/.test(r)?"Semifinale":/^6\d{3}$/.test(r)?"Quarti":/^5\d{3}$/.test(r)?"Ottavi":"";};
+const PAESI={"Italy":"Italia","Spain":"Spagna","France":"Francia","Germany":"Germania","Turkey":"Turchia","Brazil":"Brasile","Greece":"Grecia","Australia":"Australia","Japan":"Giappone","Tunisia":"Tunisia","Argentina":"Argentina","El Salvador":"El Salvador","USA":"Stati Uniti","China":"Cina","Portugal":"Portogallo","Egypt":"Egitto","Mexico":"Messico","Chile":"Cile","Peru":"Perù","Colombia":"Colombia","Czech Republic":"Rep. Ceca","Czechia":"Rep. Ceca","Austria":"Austria","Switzerland":"Svizzera","Belgium":"Belgio","Netherlands":"Paesi Bassi","Great Britain":"Gran Bretagna","India":"India","Korea":"Corea","South Korea":"Corea","Thailand":"Thailandia","Morocco":"Marocco","Croatia":"Croazia","Serbia":"Serbia","Slovakia":"Slovacchia","Poland":"Polonia","Romania":"Romania","Bulgaria":"Bulgaria","Hungary":"Ungheria","Canada":"Canada","Uruguay":"Uruguay","Bolivia":"Bolivia","Ecuador":"Ecuador","Kazakhstan":"Kazakistan","Israel":"Israele","Indonesia":"Indonesia","Philippines":"Filippine","Taiwan":"Taiwan","Vietnam":"Vietnam","Dominican Republic":"Rep. Dominicana","Guatemala":"Guatemala","Paraguay":"Paraguay","Sweden":"Svezia","Denmark":"Danimarca","Norway":"Norvegia","Finland":"Finlandia","Slovenia":"Slovenia","Bosnia and Herzegovina":"Bosnia","South Africa":"Sudafrica","Cyprus":"Cipro","Estonia":"Estonia","Latvia":"Lettonia","Lithuania":"Lituania","Ukraine":"Ucraina","Georgia":"Georgia","Armenia":"Armenia","Uzbekistan":"Uzbekistan","Nigeria":"Nigeria","Kenya":"Kenya","Qatar":"Qatar","UAE":"Emirati Arabi","Saudi Arabia":"Arabia Saudita","Hong Kong":"Hong Kong","Singapore":"Singapore","New Zealand":"Nuova Zelanda","Ireland":"Irlanda","Luxembourg":"Lussemburgo","Monaco":"Monaco"};
+const tname=s=>{const [city,...rest]=String(s.Snm||"").split(",");const c=rest.join(",").trim();const kind=/wta/i.test(s.Ccd)?"WTA Challenger":/atp/i.test(s.Ccd)?"Challenger":/women|-w\b/i.test(s.Ccd+" "+s.Cnm)?"ITF donne":/itf/i.test(s.Ccd)?"ITF":(s.Cnm||"");
+  return{short:city.replace(/\s+\d+$/,m=>m),kind,full:kind+" "+city+(c?" ("+(PAESI[c]||c)+")":"")};};
+D.tourDay=async function(day,ttl){if(!D.ok())return[];const S=(await SL.ls.date("tennis",day,ttl==null?20000:ttl)).filter(s=>TOUR.test(s.Ccd||""));
+  const out=[];S.forEach(s=>{const t=tname(s);(s.Events||[]).forEach(e=>{const m=rubber(e,null);m.tourn=t.full;m.tk=s.Scd;m.round=t.full+(RNDT(e.ErnInf)?" · "+RNDT(e.ErnInf):"");
+    m.lab=[RNDT(e.ErnInf),m.type==="D"?"Doppio":""].filter(Boolean).join(" · ");m.cat={k:"chal",n:t.kind.toUpperCase()};m.big=false;m.tour="chal";out.push(m);});});
+  return out;};
+D.mountTour=function(ctx){
+  const st=ctx.st,day=+st.d||0;
+  if(!D.ok()){const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"need",n:"Challenger e ITF",sz:2}]);UI.tv(cards.tv,"tennis");
+    cards.need.body.innerHTML=SL.lsNeedHtml("Challenger e ITF in tempo reale");SL.lsNeedWire(cards.need.body);return;}
+  const S={ms:[],sel:st.e||"",t:st.t||"all",type:"S"};
+  const r1=document.createElement("div");r1.className="row";const r2=document.createElement("div");r2.className="row";r2.appendChild(UI.daynav(day,v=>SL.go({d:v||"",e:""})));
+  ctx.sub.append(r1,r2);
+  const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"match",n:"Partita",sz:2,hero:true},{k:"today",n:"Partite",sz:2}]);
+  UI.tv(cards.tv,"tennis");UI.pageSrc=[SL.ls.HOST];
+  UI.seg(cards.today,[["S","Singolare"],["D","Doppio"]],"S",v=>{S.type=v;drawList();});
+  ctx.main.addEventListener("click",e=>{const r=e.target.closest("[data-dcm]");if(r){S.sel=r.dataset.dcm;SL.setQuiet({e:S.sel});drawList();drawMatch();}});
+  ctx.main.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest("[data-dcm]");if(!r)return;e.preventDefault();r.click();});
+  async function load(){S.ms=await D.tourDay(day,day===0?10000:day<0?6*36e5:120000);
+    const T={};S.ms.forEach(m=>{if(!T[m.tk])T[m.tk]={k:m.tk,n:m.tourn,live:false};if(m.live)T[m.tk].live=true;});
+    if(S.t!=="all"&&!T[S.t])S.t="all";
+    r1.innerHTML="";r1.appendChild(UI.chips([{k:"all",n:"Tutti i tornei",live:S.ms.some(m=>m.live)}].concat(Object.values(T)),S.t,v=>{S.t=v;SL.setQuiet({t:v==="all"?"":v,e:""});S.sel="";load();}));
+    const vis=S.ms.filter(m=>S.t==="all"||m.tk===S.t);
+    if(!S.sel||!vis.find(m=>m.id===S.sel)){const p=vis.find(m=>m.live&&m.type==="S")||vis.find(m=>m.live)||vis.find(m=>m.state==="pre"&&m.type==="S")||vis.filter(m=>m.done&&!m.off).slice(-1)[0]||vis[0];S.sel=p?p.id:"";}
+    drawList();drawMatch();}
+  function drawList(){const c=cards.today;let L=S.ms.filter(m=>(S.t==="all"||m.tk===S.t)&&m.type===S.type);
+    L.sort((a,b)=>(b.live-a.live)||(a.done-b.done)||(new Date(a.date)-new Date(b.date)));c.sub((L.filter(m=>m.live).length?L.filter(m=>m.live).length+" in corso · ":"")+L.length+" partite");
+    if(!L.length){c.body.innerHTML=UI.empty("Nessuna partita "+(S.type==="D"?"di doppio ":"")+"in questo giorno.");return;}
+    const G={};L.forEach(m=>{(G[m.tourn]=G[m.tourn]||[]).push(m);});const many=Object.keys(G).length>1;
+    c.body.innerHTML='<div class="scroll" style="display:flex;flex-direction:column;gap:6px">'+Object.keys(G).map(k=>(many?'<div class="grp-h">'+h(k)+'</div>':"")+G[k].map(m=>D.row(m,S.sel)).join("")).join("")+'</div>';}
+  function drawMatch(){const c=cards.match,m=S.ms.find(x=>x.id===S.sel);
+    if(!m){c.sub("");c.body.innerHTML=UI.empty(S.ms.length?"Scegli una partita.":"Nessun torneo Challenger o ITF in questo giorno.");return;}
+    c.body.innerHTML=D.big(m,m.cat.n,m.round,"L'orario dipende dalle partite precedenti sullo stesso campo.")+'<p class="note">Dati LiveScore: set, game in corso e chi serve, aggiornati ogni 10 secondi durante il gioco.</p>';c.sub(m.p.map(p=>p.short).join(" – "));}
+  SL.every(load,()=>S.ms.some(m=>m.live)?10000:120000);
 };
 })();

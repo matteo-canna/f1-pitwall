@@ -7,7 +7,7 @@
 const h=SL.h,$=id=>document.getElementById(id);
 const RM=SL.remote={};
 const BASE=()=>SL.store.get("remoteBase","https://ntfy.sh");
-const SPORTS=["home","calcio","basket","tennis","rugby","moto","golf"];
+const SPORTS=["home","calcio","basket","tennis","rugby","moto","golf","hockey"];
 const newKey=()=>{const A="abcdefghijkmnpqrstuvwxyz23456789";let s="slr-";const r=new Uint8Array(18);crypto.getRandomValues(r);r.forEach(x=>s+=A[x%A.length]);return s;};
 const link=k=>location.origin+location.pathname+"#/remote?k="+k;
 /* invio: testo semplice (niente richiesta preliminare del browser), messaggi non conservati */
@@ -50,7 +50,7 @@ RM.openQr=async function(){if(!RM.on())RM.start();const d=$("dlgRemote");$("rmLi
 /* =====================================================================
    TELEFONO: pagina #/remote?k=canale
    ===================================================================== */
-const SPN={home:"Live ora",calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"Motori",golf:"Golf"};
+const SPN={home:"Live ora",calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"Motori",golf:"Golf",hockey:"Hockey"};
 SL.sports.remote={name:"Telecomando",page:true,noHead:true,tickerAs:"home",mount(ctx){
   const main=ctx.main,k=String(ctx.st.k||"").replace(/[^\w-]/g,""),$=id=>main.querySelector("#"+id);
   if(!/^slr-\w{10,}$/.test(k)){main.innerHTML='<div class="vpage"><div class="empty">Questo telecomando non ha un canale valido. Inquadra di nuovo il QR mostrato sullo schermo grande (⚙ Impostazioni → Telecomando dal telefono).</div></div>';return;}
@@ -71,7 +71,7 @@ SL.sports.remote={name:"Telecomando",page:true,noHead:true,tickerAs:"home",mount
     main.querySelectorAll("[data-sp]").forEach(b=>b.setAttribute("aria-pressed",String(!!tv&&b.dataset.sp===tv.sport)));};
   const sub=listen(k+"-tv",c=>{if(c.c==="state"){tv=c;drawTv();}});SL.onCleanup(()=>sub.close());
   send({c:"ping"});SL.every(()=>{if(!tv)send({c:"ping"});},8000,{delay:8000});
-  const drawLive=()=>{const L=[].concat(...["calcio","basket","tennis","rugby","moto","golf"].map(s=>SL.live.bySport[s]||[])).filter(x=>x.live).sort((a,b)=>b.important-a.important).slice(0,10);
+  const drawLive=()=>{const L=[].concat(...["calcio","basket","tennis","rugby","moto","golf","hockey"].map(s=>SL.live.bySport[s]||[])).filter(x=>x.live).sort((a,b)=>b.important-a.important).slice(0,10);
     $("rmLive").innerHTML=L.length?L.map(it=>{const l=it.lines||[];const t=l.length>=2&&l.every(x=>x.pos==null)?l.slice(0,2).map(x=>x.n+(x.v!=null&&x.v!==""?" "+x.v:"")).join(" – "):(it.comp||"");
       return'<button type="button" class="rmev sp-'+it.sport+'" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'">'+SL.ico(it.sport)+'<span><b>'+h(t)+'</b><small>'+h(it.comp||"")+' · '+h(it.status||"LIVE")+(it.sport==="calcio"&&it.ev&&SL.espn.lastGoal(it.ev)?' · ⚽ '+h(SL.espn.lastGoal(it.ev)):"")+'</small></span></button>';}).join(""):
       '<p class="muted">'+(["calcio","basket","tennis"].some(s=>SL.live.loaded[s])?"Nessun evento in diretta adesso.":"Carico…")+'</p>';};

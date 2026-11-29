@@ -5,6 +5,9 @@
 "use strict";
 const h=SL.h,E=SL.espn,V=SL.viz,UI=SL.ui;
 const COMPS=SL.cfg.soccer;
+/* MAIN: competizioni seguite ("Tutte", home); EXTRA: altri campionati ESPN; LSC: campionati italiani da LiveScore (Serie C, D, Primavera) */
+const MAIN=COMPS.filter(c=>!c.x),EXTRA=COMPS.filter(c=>c.x),LSC=SL.cfg.soccerLS||[];
+const lsOf=k=>LSC.find(c=>c.k===k);
 const M=SL.sports.calcio={name:"Calcio",tab:"Calcio",icon:"⚽",color:"#2fbf71"};
 
 SL.dayOff=d=>{const k=SL.dayKey(d),t=SL.dayKey(Date.now());const u=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8));return Math.round((u(k)-u(t))/864e5);};
@@ -22,7 +25,7 @@ function item(ev){
 M.homeFeed=async function(day,ttl){
   const key=SL.dayKey(SL.addDays(Date.now(),day)),out=[],seen=new Set();
   const evs=[];
-  await Promise.all(COMPS.map(async c=>{const l=await E.soccerDay(c,key,ttl);l.forEach(ev=>{if(seen.has(ev.id))return;seen.add(ev.id);evs.push(ev);});}));
+  await Promise.all(MAIN.map(async c=>{const l=await E.soccerDay(c,key,ttl);l.forEach(ev=>{if(seen.has(ev.id))return;seen.add(ev.id);evs.push(ev);});}));
   /* posizione e punti in classifica (campionati e coppe con il girone unico) */
   try{await E.attachTable(evs);}catch(e){}
   evs.forEach(ev=>out.push(item(ev)));
@@ -44,8 +47,15 @@ M.onChange=function(p,it){
   return null;
 };
 
+/* Serie C, Serie D, Primavera (LiveScore): capolista del girone */
+async function lsFacts(st){const c=lsOf(st.c),g=c.groups.find(x=>x.k===st.g)||c.groups[0],L=SL.ls,out=[{l:c.n,v:(c.groups.length>1?g.n+" · ":"")+"dati LiveScore"}];
+  if(!L||!L.ok())return[{l:c.n,v:"con l'estensione aggiornata o il proxy dati (⚙)"}];
+  const sp=await L.findStage("soccer",{k:"calcio-"+c.k+":"+g.k,ccd:g.ccd,snm:g.snm});if(!sp)return out;
+  const T=L.table(await L.stage("soccer",sp.ccd,sp.scd,6e5));const r=T[0]&&T[0].rows[0];if(r)out.push({l:"Capolista "+(c.groups.length>1?g.n.toLowerCase():c.n),v:r.name+" · "+r.pts+" pt"});
+  return out;}
 /* ---------- fatti per testata e striscia: capolista, ultimo risultato, prossima partita ---------- */
 M.facts=async function(st){
+  if(st&&lsOf(st.c))return lsFacts(st);
   const ck=st&&st.c;const comp=compOf(ck&&ck!=="all"&&ck!=="live"?ck:"ita.1")||compOf("ita.1");
   const span=comp.multi?[-1,0,1,2]:[-3,-2,-1,0,1,2,3];
   const get=days=>Promise.all(days.map(d=>E.soccerDay(comp,SL.dayKey(SL.addDays(Date.now(),d)),d===0?60000:900000)));
@@ -86,15 +96,18 @@ const isHub=st=>!st.c&&!st.e&&!st.d;
 const HUBDAYS=[-1,0,1,2,3,4,5];
 function mountHub(ctx){
   const st=ctx.st,main=ctx.main,rid=SL.routeId;
-  const S={f:COMPS.some(c=>c.k===st.f)?st.f:"all",only:["ita","fav"].indexOf(SL.store.get("calcio.only",""))>=0?SL.store.get("calcio.only",""):""};
+  const S={f:MAIN.some(c=>c.k===st.f)?st.f:"all",only:["ita","fav"].indexOf(SL.store.get("calcio.only",""))>=0?SL.store.get("calcio.only",""):""};
   const C={}; /* giorno → partite (oggi: dal raccoglitore della home, se pronto) */
   /* sottobarra: competizioni (filtrano questa pagina), Italia e Preferiti, pagina completa */
   const r1=document.createElement("div");r1.className="row";
   const r2=document.createElement("div");r2.className="row chub-acts";
   ctx.sub.append(r1,r2);
   const drawChips=()=>{r1.innerHTML="";const liveBy={};(SL.live.bySport.calcio||[]).forEach(x=>{if(x.live)liveBy[x.ev.compK]=(liveBy[x.ev.compK]||0)+1;});
-    r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(COMPS.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]}))),S.f,v=>{
-      if(v==="live"){SL.go({c:"live"});return;}S.f=v;SL.setQuiet({f:v==="all"?"":v});drawChips();draw();}));};
+    r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(MAIN.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]})),LSC.map(c=>({k:c.k,n:c.n+" ↗"})),[{k:"more",n:"Esteri ↗"}]),S.f,v=>{
+      if(v==="live"){SL.go({c:"live"});return;}
+      /* Serie C, Serie D, Primavera ed esteri hanno la loro pagina */
+      if(lsOf(v)){SL.go({c:v});return;}if(v==="more"){SL.store.set("calcio.more",true);SL.go({c:EXTRA[0].k});return;}
+      S.f=v;SL.setQuiet({f:v==="all"?"":v});drawChips();draw();}));};
   drawChips();
   r2.innerHTML='<div class="chips onlyf" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'">★ Preferiti</button></div>'+
     '<button type="button" class="btn pri" id="chubAll">TUTTE LE SEZIONI E DIRETTA TV →</button>';
@@ -109,7 +122,7 @@ function mountHub(ctx){
   const $=id=>main.querySelector("#"+id);
   const keep=x=>(S.f==="all"||x.ev.compK===S.f)&&(!S.only||(S.only==="ita"?SL.homeIta(x):SL.homeFav(x)));
   const dayList=d=>{const r=d===0&&SL.live.loaded.calcio?SL.live.bySport.calcio:C[d];return r?r.filter(keep):null;};
-  const cname=()=>S.f==="all"?"":" in "+(COMPS.find(c=>c.k===S.f)||{}).n;
+  const cname=()=>S.f==="all"?"":" in "+(MAIN.find(c=>c.k===S.f)||{}).n;
   const dw=d=>d===0?"oggi":d<0?"ieri":d===1?"domani":"dopodomani";
   /* poche caselle per giorno (le più vicine e le dirette), il resto con "Mostra altri": così le liste sotto restano a portata */
   const deck=SL.dayDeck({box:$("cDeck"),id:"c",items:dayList,icon:()=>"calcio",max:()=>matchMedia("(max-width:760px)").matches?4:8,
@@ -148,9 +161,12 @@ function mountHub(ctx){
   SL.every(async()=>{if(SL.live.loaded.calcio)return;try{C[0]=await M.homeFeed(0,15000);draw();}catch(e){}},60000,{delay:60000});
 }
 
+/* competizioni da LiveScore senza estensione aggiornata né proxy: spiega come fare */
+function lsNeed(ctx,name){const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"need",n:name,sz:2}]);UI.tv(cards.tv,"calcio");
+  cards.need.body.innerHTML=SL.lsNeedHtml(name);SL.lsNeedWire(cards.need.body);}
 M.mount=function(ctx){
   if(isHub(ctx.st)){UI.defs=[];mountHub(ctx);return;}
-  const st=ctx.st;let compK=st.c||"ita.1";if(compK!=="all"&&compK!=="live"&&!compOf(compK))compK="ita.1";
+  const st=ctx.st;let compK=st.c||"ita.1";if(compK!=="all"&&compK!=="live"&&!compOf(compK)&&!lsOf(compK))compK="ita.1";
   const liveMode=compK==="live",day=liveMode?0:(+st.d||0);
   const dayKey=SL.dayKey(SL.addDays(Date.now(),day));
   /* sottobarra */
@@ -158,13 +174,22 @@ M.mount=function(ctx){
   const liveBy={};(SL.live.bySport.calcio||[]).forEach(x=>{if(x.live)liveBy[x.ev.compK]=(liveBy[x.ev.compK]||0)+1;});
   const back=document.createElement("button");back.type="button";back.className="chip chub-back";back.innerHTML="‹ "+SL.ico("calcio")+"Home calcio";back.title="Torna alla home del calcio: giorni, dirette e prossime partite";
   back.addEventListener("click",()=>SL.go({c:"",e:"",d:""}));r1.appendChild(back);
-  r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(COMPS.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]}))),compK,v=>SL.go({c:v,e:"",d:""})));
+  /* competizioni: seguite (ESPN), Serie C / Serie D / Primavera (LiveScore), "Esteri" apre la fila degli altri campionati (ESPN) */
+  const moreOpen=!!compOf(compK)&&!!compOf(compK).x||SL.store.get("calcio.more",false);
+  r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(MAIN.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]})),LSC.map(c=>({k:c.k,n:c.n})),[{k:"more",n:"Esteri "+(moreOpen?"▴":"▾")}]),compOf(compK)&&compOf(compK).x?"more":compK,v=>{
+    if(v==="more"){SL.store.set("calcio.more",!moreOpen);if(compOf(compK)&&compOf(compK).x){SL.store.set("calcio.more",true);}SL.route();return;}SL.go({c:v,e:"",d:"",g:""});}));
+  let rx=null;if(moreOpen){rx=document.createElement("div");rx.className="row";rx.appendChild(UI.chips(EXTRA.map(c=>({k:c.k,n:c.n})),compK,v=>SL.go({c:v,e:"",d:"",g:""})));}
+  /* Serie C, Serie D, Primavera: pagina della competizione da LiveScore */
+  if(lsOf(compK)){const c=lsOf(compK);ctx.sub.append(r1);if(rx)ctx.sub.append(rx);
+    if(!SL.ls||!SL.ls.ok()){lsNeed(ctx,c.n);return;}
+    SL.lsview.mount(ctx,{sport:"soccer",key:"calcio-"+c.k,tv:"calcio",name:c.n,groups:c.groups,compName:s=>c.n+(c.groups.length>1?" · "+String(s.Snm||"").replace(/^.*Group\s*/i,"Girone "):""),
+      note:"Dati LiveScore (non ufficiale): partite, eventi, formazioni, statistiche con xG e classifica."});return;}
   const r2=document.createElement("div");r2.className="row";
   if(liveMode)r2.appendChild(UI.liveNote("Solo le partite in corso adesso, in tutte le competizioni. Si aggiorna da sola."));
   else r2.appendChild(UI.daynav(day,v=>SL.go({d:v||"",e:""})));
   const nextBox=document.createElement("span");nextBox.className="muted";r2.appendChild(nextBox);
   const strip=document.createElement("div");strip.className="strip";strip.setAttribute("aria-label","Partite");
-  ctx.sub.append(r1,r2,strip);
+  ctx.sub.append(r1);if(rx)ctx.sub.append(rx);ctx.sub.append(r2,strip);
   const cards=UI.mount(ctx.main,liveMode?DEFS_LIVE:DEFS);
   UI.tv(cards.tv,"calcio");
 
@@ -180,11 +205,11 @@ M.mount=function(ctx){
   SL.onPage("resize",()=>{drawMomentum();drawShots();});
 
   const sel=()=>S.evs.find(x=>x.id===S.sel);
-  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawStrip();drawMulti();S.sum=null;["match","stats","momentum","pitch","shots","events","cronaca"].forEach(k=>cards[k].body.innerHTML='<div class="loading">Carico</div>');loadMatch(true);loadTable();}
+  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawStrip();drawMulti();S.sum=null;S.ls=null;["match","stats","momentum","pitch","shots","events","cronaca"].forEach(k=>cards[k].body.innerHTML='<div class="loading">Carico</div>');loadMatch(true);loadTable();}
 
   /* tabellone del giorno */
   async function loadBoard(){
-    const list=compK==="all"||liveMode?COMPS:[compOf(compK)],all=[],seen=new Set();
+    const list=compK==="all"||liveMode?MAIN:[compOf(compK)],all=[],seen=new Set();
     await Promise.all(list.map(async c=>{const l=await E.soccerDay(c,dayKey,15000);l.forEach(ev=>{if(!seen.has(ev.id)){seen.add(ev.id);all.push(ev);}});}));
     S.day=all;
     /* "Live ora": solo le partite in corso; quella che stai guardando resta finché non ne scegli un'altra */
@@ -196,7 +221,7 @@ M.mount=function(ctx){
     if(S.table)drawTable();
   }
   async function nextDate(){
-    const c=compK==="all"?COMPS[0]:compOf(compK);const lg=(c.multi||[c.k])[0];
+    const c=compK==="all"?MAIN[0]:compOf(compK);const lg=(c.multi||[c.k])[0];
     const d=await SL.tryGet(SL.ESPN+"soccer/"+lg+"/scoreboard?dates="+dayKey,{ttl:36e5});
     const cal=(d&&d.leagues&&d.leagues[0]&&d.leagues[0].calendar)||[];
     const now=SL.addDays(Date.now(),day).getTime();const nx=cal.map(x=>typeof x==="string"?x:x.startDate).filter(Boolean).find(x=>new Date(x).getTime()>now-6*36e5&&SL.dayOff(x)>day);
@@ -228,6 +253,19 @@ M.mount=function(ctx){
     try{S.sum=await E.summary("soccer",ev.league,ev.id,ev.live?8000:600000);}catch(e){if(first)cards.match.body.innerHTML=UI.empty("Dati della partita non disponibili ora. Riprovo tra poco.");return;}
     S.xg=null;
     drawMatch();drawStats();drawMomentum();drawPitch(first);drawShots();drawEvents();drawCronaca();
+    loadLs(ev);
+  }
+  /* xG ufficiale (LiveScore): ESPN non lo ha. Trovo la stessa partita su LiveScore (stesso giorno, stesse squadre) */
+  async function loadLs(ev){const L=SL.ls;if(!L||!L.ok()||ev.state==="pre"){if(S.ls){S.ls=null;S.xg=null;drawStats();drawShots();}return;}
+    try{const off=SL.dayOff(ev.date),ttl=ev.live?15000:6e5;
+      const p=L.pair(await L.date("soccer",off,ev.live?15000:off<0?6*36e5:120000),ev.home.name,ev.away.name);
+      const stt=p&&await L.detail("statistics","soccer",p.e.Eid,ttl);const St=stt&&stt.Stat||[];
+      const a=St.find(x=>x.Tnb===1),b=St.find(x=>x.Tnb===2);
+      if(!a||!b||a.Xg==null||sel()!==ev){if(sel()===ev&&S.ls){S.ls=null;S.xg=null;drawStats();drawShots();}return;}
+      const sw=(x,y)=>p.swap?[y,x]:[x,y];const [xh,xa]=sw(+a.Xg,+b.Xg);
+      const per=(stt.PStat||[]).map(q=>{const [ph,pa]=sw(q[1]&&q[1].Xg,q[2]&&q[2].Xg);return{h:ph,a:pa};});
+      const was=S.ls&&S.ls.xg.h===xh&&S.ls.xg.a===xa;S.ls={eid:p.e.Eid,xg:{h:xh,a:xa},per};
+      if(!was){S.xg=null;drawStats();drawShots();}}catch(e){}
   }
   function teamsOf(){const ev=sel(),sum=S.sum||{},hc=((sum.header||{}).competitions||[{}])[0],cs=hc.competitors||[];
     const H=cs.find(c=>c.homeAway==="home")||{},A=cs.find(c=>c.homeAway==="away")||{};
@@ -269,14 +307,14 @@ M.mount=function(ctx){
   function drawStats(){
     const c=cards.stats,T=teamsOf();
     if(!((S.sum||{}).boxscore||{}).teams||!statOf("totalShots")){c.body.innerHTML=UI.empty(T.ev.state==="pre"?"Le statistiche arrivano con il calcio d'inizio.":"Statistiche non disponibili per questa partita.");c.sub("");return;}
-    const xg=shotsData().xg;
+    const xg=shotsData().xg,off=!!(S.ls&&S.ls.xg);
     let s="";STATS.forEach(([k,lab])=>{let o;
-      if(k==="xg")o={h:xg.h.toFixed(2),a:xg.a.toFixed(2)};else o=statOf(k);if(!o)return;
+      if(k==="xg"){o=off?{h:S.ls.xg.h.toFixed(2),a:S.ls.xg.a.toFixed(2)}:{h:xg.h.toFixed(2),a:xg.a.toFixed(2)};if(off)lab="xG (gol attesi)";}else o=statOf(k);if(!o)return;
       let a=parseFloat(o.h)||0,b=parseFloat(o.a)||0,da=o.h,db=o.a;
       if(k==="passPct"){if(a<=1&&b<=1){a*=100;b*=100;}da=Math.round(a)+"%";db=Math.round(b)+"%";}
       const tot=a+b||1;
-      s+='<div class="stat"><span class="v">'+h(da)+'</span><span class="lab">'+h(lab)+(k==="xg"?" *":"")+'</span><span class="v r">'+h(db)+'</span><div class="bar"><i style="width:'+(a/tot*100).toFixed(1)+'%;background:'+T.ch+'"></i><i style="width:'+(b/tot*100).toFixed(1)+'%;background:'+T.ca+'"></i></div></div>';});
-    c.body.innerHTML='<div class="legend" style="margin:0 0 10px"><span><i style="background:'+T.ch+'"></i>'+h(T.hn)+'</span><span><i style="background:'+T.ca+'"></i>'+h(T.an)+'</span></div><div class="stats2">'+s+'</div><p class="note">* xG stimato: calcolato da noi su posizione e angolo dei tiri, non è il dato ufficiale.</p>';
+      s+='<div class="stat"><span class="v">'+h(da)+'</span><span class="lab">'+h(lab)+(k==="xg"&&!off?" *":"")+'</span><span class="v r">'+h(db)+'</span><div class="bar"><i style="width:'+(a/tot*100).toFixed(1)+'%;background:'+T.ch+'"></i><i style="width:'+(b/tot*100).toFixed(1)+'%;background:'+T.ca+'"></i></div></div>';});
+    c.body.innerHTML='<div class="legend" style="margin:0 0 10px"><span><i style="background:'+T.ch+'"></i>'+h(T.hn)+'</span><span><i style="background:'+T.ca+'"></i>'+h(T.an)+'</span></div><div class="stats2">'+s+'</div>'+(off?'<p class="note">xG ufficiale (LiveScore)'+(S.ls.per.length>1?' · per tempo: '+S.ls.per.map((q,i)=>(i+1)+'° '+(q.h==null?"–":(+q.h).toFixed(2))+'–'+(q.a==null?"–":(+q.a).toFixed(2))).join(", "):"")+'.</p>':'<p class="note">* xG stimato: calcolato da noi su posizione e angolo dei tiri, non è il dato ufficiale.</p>');
     c.sub(T.hn+" – "+T.an);
     c.tag("est",s.indexOf(" *<")>=0?["IN PARTE STIMATO","Statistiche ufficiali, tranne l'xG (*) che è stimato dall'app su posizione e angolo dei tiri."]:null);
   }
@@ -299,7 +337,10 @@ M.mount=function(ctx){
       out.shots.push({w,X:+p.fieldPositionX,Y:+p.fieldPositionY,goal,kind:goal?"goal":t,xg,min:(p.clock&&p.clock.displayValue)||"",who:((p.participants||[])[0]||{}).athlete?p.participants[0].athlete.displayName:"",text:p.text});});
     S.xg=out;return out;}
   function drawShots(){
-    const c=cards.shots;if(!c.shown)return;const T=teamsOf(),D=shotsData();
+    const c=cards.shots;if(!c.shown)return;const T=teamsOf(),D=shotsData(),off=!!(S.ls&&S.ls.xg);
+    if(off&&!D.scaled){const f={h:D.xg.h>0?S.ls.xg.h/D.xg.h:1,a:D.xg.a>0?S.ls.xg.a/D.xg.a:1};D.shots.forEach(s=>{s.xg*=f[s.w];});D.xg={h:S.ls.xg.h,a:S.ls.xg.a};D.scaled=true;}
+    c.tag("est",off?["xG PER TIRO STIMATO","L'xG di squadra è quello ufficiale (LiveScore). Il valore di ogni singolo tiro è stimato dall'app su distanza e angolo e riproporzionato sul totale ufficiale."]:
+      ["xG STIMATO","Le posizioni dei tiri sono quelle ufficiali; l'xG (quanto era facile segnare) è stimato dall'app su distanza e angolo dalla porta, non è il dato ufficiale."]);
     if(!D.shots.length){c.body.innerHTML=UI.empty(T.ev.state==="pre"?"I tiri compaiono qui durante la partita.":"Nessun tiro con posizione disponibile.");c.sub("");return;}
     let dots="";
     D.shots.sort((a,b)=>a.goal-b.goal).forEach(s=>{if(!(s.X>=0))return;let x=s.X*1.05,y=s.Y*.68;if(s.w==="a"){x=105-x;y=68-y;}
@@ -310,7 +351,7 @@ M.mount=function(ctx){
     const lab='<text x="2" y="66" font-size="2.6" fill="#fff" opacity=".8" class="svgtxt">← '+h(T.an)+'</text><text x="103" y="66" font-size="2.6" fill="#fff" opacity=".8" text-anchor="end" class="svgtxt">'+h(T.hn)+' →</text>';
     c.body.innerHTML=V.pitch(dots+lab,{label:"Mappa dei tiri"})+
       '<div class="legend"><span><i style="background:'+T.ch+'"></i>'+h(T.hn)+': '+D.n.h+' tiri, '+D.on.h+' in porta, xG '+D.xg.h.toFixed(2)+'</span><span><i style="background:'+T.ca+'"></i>'+h(T.an)+': '+D.n.a+' tiri, '+D.on.a+' in porta, xG '+D.xg.a.toFixed(2)+'</span></div>'+
-      '<p class="note">Cerchio pieno = in porta, vuoto = fuori, chiaro = respinto, bordo bianco = gol. Più grande = occasione migliore (xG stimato da noi, non ufficiale).</p>';
+      '<p class="note">Cerchio pieno = in porta, vuoto = fuori, chiaro = respinto, bordo bianco = gol. Più grande = occasione migliore. '+(off?'xG totale ufficiale (LiveScore); per singolo tiro stimato e riproporzionato.':'xG stimato da noi, non ufficiale.')+'</p>';
     c.sub("xG "+D.xg.h.toFixed(2)+" – "+D.xg.a.toFixed(2));
   }
 

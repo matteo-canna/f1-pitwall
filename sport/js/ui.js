@@ -306,7 +306,7 @@ const SVC={
   hbomax:{n:"HBO Max (Eurosport)",u:"https://play.hbomax.com/",frame:true},
   custom:{n:"Altro sito…",u:"",frame:false}
 };
-const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8","f1tv"],golf:["skygo","now"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
+const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8","f1tv"],golf:["skygo","now"],hockey:["skygo","now","dazn","prime"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
 const TV=SL.TV={win:null,at:null,card:null,
   /* lettore unico (diretta nel riquadro, con l'estensione): sta fuori dalle pagine, così cambiando pagina o sport
      non si ricarica, non chiede di nuovo l'accesso e continua a trasmettere lo stesso canale */

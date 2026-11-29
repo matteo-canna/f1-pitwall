@@ -1,7 +1,7 @@
 /* Sport LIVE APP — nucleo: dati, orari, preferiti, avvisi, navigazione */
 (function(){
 "use strict";
-const SL=window.SL={sports:{},order:["home","calcio","basket","tennis","rugby","moto","golf"],timers:[],state:{}};
+const SL=window.SL={sports:{},order:["home","calcio","basket","tennis","rugby","moto","golf","hockey"],timers:[],state:{}};
 const $=id=>document.getElementById(id);
 SL.$=$;
 /* bandiere ESPN: a volte {href,alt}, a volte l'indirizzo come testo (con flagAltText a parte) */
@@ -274,7 +274,12 @@ SL.renderTabs=function(){
   t.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===SL.state.sport)));
   if(bn)bn.querySelectorAll("button").forEach(b=>{const on=b.dataset.s===SL.state.sport;b.setAttribute("aria-pressed",String(on));if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   Object.keys(SL.liveCount).forEach(k=>SL.setLive(k,SL.liveCount[k]));
+  requestAnimationFrame(SL.fitTabs);
 };
+/* barra degli sport: se i nomi non ci stanno tutti, gli sport non scelti mostrano solo l'icona (il nome compare passandoci sopra) */
+SL.fitTabs=function(){const t=$("tabs");if(!t||!t.offsetParent)return;t.classList.remove("compact");if(t.scrollWidth>t.clientWidth+2)t.classList.add("compact");
+  const a=t.querySelector('[aria-pressed="true"]');if(a&&t.scrollWidth>t.clientWidth+2)a.scrollIntoView({block:"nearest",inline:"nearest"});};
+{let ft=0;addEventListener("resize",()=>{clearTimeout(ft);ft=setTimeout(SL.fitTabs,150);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>SL.fitTabs());}
 
 SL.start=function(){
   SL.icons.init();

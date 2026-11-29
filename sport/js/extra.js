@@ -126,7 +126,8 @@ X.favIndex=function(){if(IDX)return Promise.resolve(IDX);if(idxP)return idxP;
    5. STATO DELLE FONTI
    ===================================================================== */
 const SRC=[
-  {n:"ESPN",d:"calcio, NBA, tennis, rugby, golf, IndyCar",h:["site.api.espn.com","sports.core.api.espn.com"],t:()=>SL.ESPN+"basketball/nba/scoreboard"},
+  {n:"ESPN",d:"calcio, NBA, NHL, tennis, rugby, golf, IndyCar",h:["site.api.espn.com","sports.core.api.espn.com"],t:()=>SL.ESPN+"basketball/nba/scoreboard"},
+  {n:"LiveScore",d:"xG, punti del game, Coppa Davis, Challenger, Serie C/D, basket italiano, hockey europeo (estensione 1.2 o proxy)",h:["prod-public-api.livescore.com"],t:()=>"https://prod-public-api.livescore.com/v1/api/app/live/tennis/1?MD=1"},
   {n:"EuroLega / EuroCup",d:"basket europeo",h:["feeds.incrowdsports.com","live.euroleague.net"],t:()=>"https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons"},
   {n:"OpenF1",d:"Formula 1: sessioni e tempi",h:["api.openf1.org"],t:()=>"https://api.openf1.org/v1/sessions?session_key=latest"},
   {n:"Jolpica",d:"Formula 1: classifiche",h:["api.jolpi.ca"],t:()=>"https://api.jolpi.ca/ergast/f1/current/driverStandings.json"},

@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 const h=SL.h;
-const SPORTS=["calcio","basket","tennis","rugby","moto","golf"];
+const SPORTS=["calcio","basket","tennis","rugby","moto","golf","hockey"];
 const LIVE=SL.live={items:new Map(),bySport:{},tomorrow:{},updated:0,lastLive:{},loaded:{},failed:{}};
 
 /* ---------- raccoglitore: ogni sport fornisce homeFeed(giorno, ttl) ----------
@@ -46,7 +46,7 @@ SL.homeIta=x=>!!((x.ev&&(x.ev.ita||(x.sport==="calcio"&&/^ita\./.test(x.ev.leagu
 SL.homeFav=x=>!!((x.ev&&x.ev.fav)||(x.m&&x.m.fav)||(x.T&&x.T.P&&x.T.P.some(p=>p.fav))||(x.lines||[]).some(l=>l.n&&SL.fav.hasName(x.sport,String(l.n).replace(/^\(\d+\)\s*/,""))));
 
 /* ---------- casella di un evento: stessa struttura, ma ogni sport ha colore, forma, trama e impaginazione sue ---------- */
-const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a"};
+const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a",hockey:"#5bc0eb"};
 const stTxt=it=>it.live?(it.status||"LIVE"):it.done?(it.status||"FINALE"):it.allDay?(it.status||"in giornata"):it.tbd?"da definire":SL.fmtTime(it.date);
 /* informazioni in più per la casella grande (scheda Oggi) */
 const FORM={W:"V",D:"N",L:"P"};
@@ -134,7 +134,7 @@ SL.homeTile=function(it,opt){
 
 /* ---------- sfondo della home: icone degli sport che fluttuano piano e puntini di luce che salgono ----------
    Disposizione casuale ma sempre uguale (seme fisso); su TV meno elementi; ferme se il sistema chiede meno movimento. */
-const FLOAT=[["calcio","#2fbf71"],["basket","#f5803e"],["tennis","#c9dc3c"],["rugby","#3fa7d6"],["moto","#e5383b"],["golf","#d8b45a"],
+const FLOAT=[["calcio","#2fbf71"],["basket","#f5803e"],["tennis","#c9dc3c"],["rugby","#3fa7d6"],["moto","#e5383b"],["golf","#d8b45a"],["hockey","#5bc0eb"],
   ["golfball","#d8b45a"],["trophy","#ffd166"],["racket","#c9dc3c"],["wheel","#e5383b"],["whistle","#2fbf71"],["star","#ffd166"]];
 function floatLayer(){
   const old=document.getElementById("hfloat");if(old)old.remove();

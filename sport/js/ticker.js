@@ -5,8 +5,8 @@
 (function(){
 "use strict";
 const h=SL.h,TK=SL.ticker={};
-const SPORTS=["calcio","basket","tennis","rugby","moto","golf"];
-const NAMES={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"F1 e MotorSport",golf:"Golf"};
+const SPORTS=["calcio","basket","tennis","rugby","moto","golf","hockey"];
+const NAMES={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"F1 e MotorSport",golf:"Golf",hockey:"Hockey"};
 
 /* ---------- "fatti" di ogni sport (capolista, ultimo risultato, prossimo evento…) ---------- */
 const fcache={};

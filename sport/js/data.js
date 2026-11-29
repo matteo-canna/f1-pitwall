@@ -10,10 +10,39 @@ SL.cfg={
     {k:"uefa.europa.conf",n:"Conference League",s:"UECL"},
     {k:"ita",n:"Nazionale",s:"ITALIA",multi:["uefa.nations","fifa.worldq.uefa","fifa.friendly","uefa.euroq","fifa.world","uefa.euro"],only:"Italy"},
     {k:"ita.coppa_italia",n:"Coppa Italia",s:"COPPA ITA"},
+    {k:"ita.2",n:"Serie B",s:"SERIE B"},
     {k:"eng.1",n:"Premier League",s:"PREMIER"},
     {k:"esp.1",n:"LaLiga",s:"LALIGA"},
     {k:"ger.1",n:"Bundesliga",s:"BUNDES"},
-    {k:"fra.1",n:"Ligue 1",s:"LIGUE 1"}
+    {k:"fra.1",n:"Ligue 1",s:"LIGUE 1"},
+    /* altri campionati (ESPN): solo dalla loro pagina, non in "Tutte" né in home */
+    {k:"eng.2",n:"Championship",s:"CHAMPIONSHIP",x:true},
+    {k:"esp.2",n:"LaLiga 2",s:"LALIGA 2",x:true},
+    {k:"ger.2",n:"2. Bundesliga",s:"2.BUNDES",x:true},
+    {k:"ned.1",n:"Eredivisie",s:"EREDIVISIE",x:true},
+    {k:"por.1",n:"Primeira Liga",s:"PORTOGALLO",x:true},
+    {k:"tur.1",n:"Süper Lig",s:"TURCHIA",x:true},
+    {k:"bel.1",n:"Pro League (Belgio)",s:"BELGIO",x:true},
+    {k:"sco.1",n:"Premiership (Scozia)",s:"SCOZIA",x:true},
+    {k:"sui.1",n:"Super League (Svizzera)",s:"SVIZZERA",x:true},
+    {k:"aut.1",n:"Bundesliga (Austria)",s:"AUSTRIA",x:true},
+    {k:"usa.1",n:"MLS",s:"MLS",x:true},
+    {k:"bra.1",n:"Brasileirão",s:"BRASILE",x:true},
+    {k:"arg.1",n:"Liga Profesional (Argentina)",s:"ARGENTINA",x:true},
+    {k:"mex.1",n:"Liga MX",s:"MESSICO",x:true}
+  ],
+  /* basket italiano e Nazionale: ESPN non li ha, arrivano da LiveScore */
+  basketLS:[
+    {k:"lba",n:"Serie A",groups:[{k:"x",n:"Serie A",ccd:"italy",snm:/^Lega Basket Serie A\b/i}]},
+    {k:"a2",n:"Serie A2",groups:[{k:"x",n:"Serie A2",ccd:"italy",snm:/^Serie A2\b/i}]},
+    {k:"a1w",n:"A1 femminile",groups:[{k:"x",n:"Serie A1 femminile",ccd:"italy",snm:/Serie A1.*Women|Women.*Serie A1/i}]},
+    {k:"naz",n:"Nazionale",groups:[{k:"x",n:"Nazionale",ccd:/^(world-cup|eurobasket|olympic|olympics|olympic-games|friendly|friendlies)$/,team:"Italy"}]}
+  ],
+  /* campionati italiani che ESPN non ha: da LiveScore (gironi = fasi della competizione) */
+  soccerLS:[
+    {k:"ls-c",n:"Serie C",groups:["A","B","C"].map(x=>({k:x.toLowerCase(),n:"Girone "+x,ccd:"italy",snm:new RegExp("^Serie C:? Group "+x+"\\b","i")}))},
+    {k:"ls-d",n:"Serie D",groups:["A","B","C","D","E","F","G","H","I"].map(x=>({k:x.toLowerCase(),n:"Girone "+x,ccd:"italy",snm:new RegExp("^Serie D:? Group "+x+"\\b","i")}))},
+    {k:"ls-p",n:"Primavera",groups:[{k:"1",n:"Primavera 1",ccd:"italy",snm:/Primavera 1\b/i}]}
   ],
   soccerNames:{"uefa.nations":"Nations League","fifa.worldq.uefa":"Qualificazioni Mondiali","fifa.friendly":"Amichevole","uefa.euroq":"Qualificazioni Europei","fifa.world":"Mondiali","uefa.euro":"Europei"},
   rugby:[

@@ -1905,3 +1905,16 @@ html[data-couch="1"] .sptile.sp-moto .spt-name{font-size:calc(24px*var(--fs))}
 .tvdock:fullscreen .tvd-bar{display:none}
 .tvdock:fullscreen .tvd-v{flex:1 1 auto;aspect-ratio:auto;height:auto}
 @media (max-width:760px){.tvdock.mini{right:12px;left:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* ---------- HOCKEY su ghiaccio: azzurro ghiaccio, caratteri squadrati da tabellone, fondo di pista disegnato ---------- */
+body[data-sport="hockey"]{--sa:#5bc0eb}
+.sp-hockey,body[data-sport="hockey"]{--f-sport:"Teko","Archivo Narrow",sans-serif;--f-score:"Teko","Archivo Narrow",sans-serif;--fw:600;--fw2:600;--fst:normal;--fs:1.36;--fs2:1.24;--ls:.06em;--stretch:100%;--sa:#5bc0eb;--sa-ink:#04121a;--ic:var(--ic-hockey);--icload:var(--ic-puck);--load:spin .9s linear infinite;
+  --f-ui:"Archivo",system-ui,sans-serif;--ui-w:800;--ui-st:normal;--ui-tt:uppercase;--ui-ls:.06em;--ui-stretch:118%}
+body[data-sport="hockey"]{--photo:none;--bgl:
+  repeating-linear-gradient(90deg,transparent 0 calc(33.3% - 3px),rgba(229,56,59,.10) calc(33.3% - 3px) 33.3%),
+  linear-gradient(90deg,transparent calc(50% - 2px),rgba(229,56,59,.16) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),
+  radial-gradient(1100px 700px at 50% 0%,rgba(91,192,235,.22),transparent 70%),
+  linear-gradient(180deg,#0b1724,#060b12)}
+body[data-sport="hockey"]::after{-webkit-mask-image:var(--ic-puck);mask-image:var(--ic-puck)}
+.sp-hockey.sptile{--sp-photo:linear-gradient(160deg,#cfe9f6 0%,#8fc7e3 38%,#2a5f7d 100%)}
+body[data-sport="hockey"] .chip[aria-pressed="true"],body[data-sport="hockey"] .btn.pri{color:#04121a}

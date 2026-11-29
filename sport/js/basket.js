@@ -22,7 +22,23 @@ function item(ev){const sc=ev.state!=="pre";
     sig:E.score(ev)+"|"+ev.state+"|"+ev.period,
     lines:[{n:ev.away.name,img:ev.away.logo,v:sc?ev.away.score:"",lose:ev.done&&ev.home.winner},{n:ev.home.name,img:ev.home.logo,v:sc?ev.home.score:"",lose:ev.done&&ev.away.winner}],
     foot:ev.state==="pre"?ev.venue:(ev.away.rec&&ev.home.rec?ev.away.rec+" · "+ev.home.rec:""),go:{sport:"basket",e:ev.id,d:SL.dayOff(ev.date)||""}};}
-M.homeFeed=async(day,ttl)=>{const [a,b]=await Promise.all([dayGames(day,ttl),EU.day(day,ttl).catch(()=>[])]);return a.map(item).concat(b.map(EU.item));};
+/* basket italiano (Serie A) e Nazionale da LiveScore: anche in home e in "Live ora" */
+const BLS=SL.cfg.basketLS||[],blsOf=k=>BLS.find(c=>c.k===k);
+/* nome della fase FIBA in italiano: "Qualification: Europe: 2nd Round: Group J" → "Qualificazioni Mondiali · Europa · 2° turno · girone J" */
+const fiba=s=>String(s||"").replace(/^Qualification:?\s*/i,"Qualificazioni · ").replace(/Europe/i,"Europa").replace(/(\d)(st|nd|rd|th) Round/i,"$1° turno").replace(/Group/i,"girone").replace(/:\s*/g," · ").replace(/·\s*·/g,"·");
+function lsItem(m,c){const sc=m.state!=="pre";
+  return{id:"basket:ls"+m.id,sport:"basket",comp:c.n==="Serie A"?"Serie A basket":c.n==="Nazionale"?"Italbasket · "+fiba(m.comp):c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.done?m.status:"",important:c.k==="naz",
+    ev:{league:c.k,state:m.state,period:m.periods.length,home:{name:m.home.name,score:m.home.score},away:{name:m.away.name,score:m.away.score},comp:c.n,ita:c.k==="naz",important:c.k==="naz"},
+    sig:m.home.score+"-"+m.away.score+"|"+m.state+"|"+m.clock,
+    lines:[{n:m.home.name,img:m.home.logo,v:sc?m.home.score:"",lose:m.done&&m.win===2},{n:m.away.name,img:m.away.logo,v:sc?m.away.score:"",lose:m.done&&m.win===1}],
+    foot:m.live?m.clock:"",go:{sport:"basket",c:c.k,e:m.id,d:SL.dayOff(m.date)||""}};}
+async function lsDay(day,ttl){const L=SL.ls;if(!L||!L.ok())return[];
+  const S=await L.date("basketball",day,ttl);const out=[];
+  [blsOf("lba"),blsOf("naz")].filter(Boolean).forEach(c=>{const g=c.groups[0];
+    S.filter(s=>(g.ccd instanceof RegExp?g.ccd.test(s.Ccd||""):s.Ccd===g.ccd)&&(!g.snm||g.snm.test(s.Snm||""))).forEach(s=>(s.Events||[]).forEach(e=>{
+      if(g.team&&![].concat(e.T1||[],e.T2||[]).some(t=>t.Nm===g.team))return;out.push(lsItem(L.norm(e,"basketball",{comp:s.Snm,tr:c.k==="naz"&&SL.davis?SL.davis.natName:null}),c));}));});
+  return out;}
+M.homeFeed=async(day,ttl)=>{const [a,b,c]=await Promise.all([dayGames(day,ttl),EU.day(day,ttl).catch(()=>[]),lsDay(day,ttl).catch(()=>[])]);return a.map(item).concat(b.map(EU.item),c);};
 M.onChange=function(p,it){const a=p.ev,b=it.ev,eu=b.league!=="nba";
   const t=eu?b.home.name+" "+b.home.score+" – "+b.away.score+" "+b.away.name:b.away.name+" "+b.away.score+" – "+b.home.score+" "+b.home.name;
   if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"FINALE",title:t,text:b.comp||"NBA",color:"var(--orange)",icon:eu&&b.ita?"ita":undefined};
@@ -35,6 +51,16 @@ M.onChange=function(p,it){const a=p.ev,b=it.ev,eu=b.league!=="nba";
 
 /* fatti: ultima partita finita, prime della classe a Est e Ovest, prossima palla a due */
 M.facts=async function(st){
+  /* basket italiano e Nazionale: capolista o ultimo risultato da LiveScore */
+  if(st&&blsOf(st.c)){const c=blsOf(st.c),g=c.groups[0],L=SL.ls;if(!L||!L.ok())return[{l:c.n,v:"con l'estensione aggiornata o il proxy dati (⚙)"}];
+    const sp=await L.findStage("basketball",{k:"basket-"+c.k+":"+g.k,ccd:g.ccd,snm:g.snm,team:g.team});if(!sp)return[{l:c.n,v:"dati LiveScore"}];
+    const stg=await L.stage("basketball",sp.ccd,sp.scd,6e5),T=L.table(stg),out=[{l:c.n,v:c.k==="naz"?fiba(sp.snm):"dati LiveScore"}];
+    const r=T[0]&&T[0].rows[0];if(r&&c.k!=="naz")out.push({l:"Capolista",v:r.name+" · "+r.pts+" pt"});
+    if(c.k==="naz"){const ev=((stg&&stg.Events)||[]).filter(e=>[].concat(e.T1||[],e.T2||[]).some(t=>t.Nm==="Italy"));const now=Date.now();
+      const last=ev.filter(e=>L.state(e).done).sort((a,b)=>L.dt(b.Esd)-L.dt(a.Esd))[0],next=ev.filter(e=>L.state(e).state==="pre").sort((a,b)=>L.dt(a.Esd)-L.dt(b.Esd))[0];
+      if(last)out.push({l:"Ultimo risultato",v:last.T1[0].Nm.replace("Italy","Italia")+" "+last.Tr1+"–"+last.Tr2+" "+last.T2[0].Nm.replace("Italy","Italia")});
+      if(next)out.push({l:"Prossima",v:next.T1[0].Nm.replace("Italy","Italia")+" – "+next.T2[0].Nm.replace("Italy","Italia")+" · "+SL.when(L.dt(next.Esd).toISOString())});}
+    return out;}
   if(st&&EU.comps[st.c])return EU.facts(st.c);
   const [a,b,c]=await Promise.all([dayGames(0,60000),dayGames(-1,900000),dayGames(1,900000)]);const all=a.concat(b,c);
   const done=all.filter(x=>x.done).sort((x,y)=>new Date(y.date)-new Date(x.date))[0],next=all.filter(x=>x.state==="pre").sort((x,y)=>new Date(x.date)-new Date(y.date))[0];
@@ -60,10 +86,16 @@ const DEFS=[
   {k:"games",n:"Tutte le partite",sz:2}
 ];
 M.mount=function(ctx){
-  const st=ctx.st,liveMode=st.f==="live",comp=EU.comps[st.c]?st.c:"nba";
+  const st=ctx.st,liveMode=st.f==="live",comp=EU.comps[st.c]||blsOf(st.c)?st.c:"nba";
   const r0=document.createElement("div");r0.className="row";
-  r0.appendChild(UI.chips([UI.liveChip("basket"),{k:"nba",n:"NBA"},{k:"el",n:"EuroLega"},{k:"ec",n:"EuroCup"}],liveMode?"live":comp,v=>SL.go({f:v==="live"?"live":"",c:v==="live"||v==="nba"?"":v,e:"",d:"",r:""})));
+  r0.appendChild(UI.chips([UI.liveChip("basket"),{k:"nba",n:"NBA"},{k:"el",n:"EuroLega"},{k:"ec",n:"EuroCup"}].concat(BLS.map(c=>({k:c.k,n:c.n}))),liveMode?"live":comp,v=>SL.go({f:v==="live"?"live":"",c:v==="live"||v==="nba"?"":v,e:"",d:"",r:"",g:""})));
   ctx.sub.appendChild(r0);
+  /* basket italiano e Nazionale (LiveScore) */
+  if(blsOf(comp)&&!liveMode){const c=blsOf(comp);
+    if(!SL.ls||!SL.ls.ok()){const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"need",n:c.n,sz:2}]);UI.tv(cards.tv,"basket");cards.need.body.innerHTML=SL.lsNeedHtml(c.n==="Nazionale"?"La Nazionale di basket":"Il basket italiano ("+c.n+")");SL.lsNeedWire(cards.need.body);return;}
+    SL.lsview.mount(ctx,{sport:"basketball",key:"basket-"+c.k,tv:"basket",name:c.n,groups:c.groups,compName:s=>c.k==="naz"?fiba(s.Snm):c.n,
+      tr:c.k==="naz"&&SL.davis?SL.davis.natName:null,ita:c.k==="naz"?n=>n==="Italy":null,
+      note:"Dati LiveScore (non ufficiale): partite, punteggio per quarto, quintetti e classifica."+(c.k==="naz"?" Partite dell'Italia nelle qualificazioni e nei tornei FIBA.":"")});return;}
   if(liveMode){mountLive(ctx);return;}
   if(comp!=="nba"){EU.mount(ctx,comp,false);return;}
   mountNBA(ctx,false);
