@@ -39,6 +39,8 @@ X.checkUpdate=async function(manual){
 function showUpd(v){if(follower()||SL.inFrame)return;if(updShown===v&&!$("updBar").hidden)return;updShown=v;
   $("updTxt").innerHTML='È disponibile la versione <b>v'+h(v)+'</b> (hai la v'+h(X.ver())+')';$("updBar").hidden=false;}
 X.reload=async function(){
+  /* con una diretta accesa nel riquadro: aggiornare ricarica anche la diretta (il servizio potrebbe chiedere di nuovo l'accesso) */
+  const T=SL.TV;if(T&&T.loaded&&!confirm("La Diretta TV ("+(T.name||"servizio")+") è accesa: aggiornando la pagina si ricarica anche lei e potrebbe chiederti di nuovo l'accesso.\n\nAggiornare adesso? (Puoi farlo anche più tardi, a fine partita.)"))return;
   /* chiedo la pagina nuova al server, poi ricarico: i file con ?v= nuovi arrivano da soli */
   try{await fetch(X.base(),{cache:"reload",credentials:"omit"});}catch(e){}
   location.reload();};

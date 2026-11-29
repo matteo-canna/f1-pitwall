@@ -311,7 +311,7 @@ function mountF1(ctx){
     '<iframe class="f1frame" src="../?embed=1" title="F1 Pit Wall" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>';
   ctx.main.appendChild(w);
   /* l'app F1 occupa la pagina: il credito della foto (che resta nelle Impostazioni) le finirebbe sopra */
-  document.body.classList.add("f1page");SL.onCleanup(()=>document.body.classList.remove("f1page"));
+  document.body.classList.add("f1page");SL.onCleanup(()=>{document.body.classList.remove("f1page");if(UI.tvAnchor)UI.tvAnchor(null);});
   /* SCHERMI in alto: apre gli Schermi dell'app F1 qui dentro (schermo singolo, più schermi, disposizione libera) */
   UI.scrTip="apre gli Schermi dell'app F1";
   UI.scrAlt=()=>{const f=w.querySelector(".f1frame");

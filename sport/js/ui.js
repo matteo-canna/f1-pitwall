@@ -275,46 +275,131 @@ const SVC={
   infinity:{n:"Mediaset Infinity",u:"https://mediasetinfinity.mediaset.it/",frame:true},
   raiplay:{n:"RaiPlay",u:"https://www.raiplay.it/dirette",frame:true},
   tv8:{n:"TV8",u:"https://www.tv8.it/streaming",frame:true},
+  f1tv:{n:"F1 TV",u:"https://f1tv.formula1.com/",frame:true},
   nba:{n:"NBA League Pass",u:"https://www.nba.com/watch/league-pass-stream",frame:true},
   elt:{n:"EuroLeague TV",u:"https://euroleague.tv/",frame:true},
   supertennis:{n:"SuperTennis",u:"https://www.supertennis.tv/",frame:true},
   hbomax:{n:"HBO Max (Eurosport)",u:"https://play.hbomax.com/",frame:true},
   custom:{n:"Altro sito…",u:"",frame:false}
 };
-const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8"],golf:["skygo","now"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
-const TV=SL.TV={win:null,at:null,card:null};
+const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8","f1tv"],golf:["skygo","now"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
+const TV=SL.TV={win:null,at:null,card:null,
+  /* lettore unico (diretta nel riquadro, con l'estensione): sta fuori dalle pagine, così cambiando pagina o sport
+     non si ricarica, non chiede di nuovo l'accesso e continua a trasmettere lo stesso canale */
+  dock:null,frame:null,loaded:false,svc:null,name:"",url:"",from:null,small:false,got:false,
+  /* anchor: riquadro della Diretta TV dell'app F1 aperta dentro la pagina Motori (il lettore si appoggia lì) */
+  anchor:null};
+/* finestra appoggiata aperta in questa sessione: dopo un ricaricamento della pagina si riaggancia senza ricaricarla */
+const winMark=()=>{try{return JSON.parse(sessionStorage.getItem("sl.tvwin")||"null");}catch(e){return null;}};
+const setWinMark=v=>{try{if(v)sessionStorage.setItem("sl.tvwin",JSON.stringify(v));else sessionStorage.removeItem("sl.tvwin");}catch(e){}};
+/* conferma in due tocchi per le azioni che chiudono la diretta (per riprenderla il servizio potrebbe chiedere di nuovo l'accesso) */
+UI.tvArm=function(btn,fn,again){if(!btn){fn();return;}
+  if(btn.dataset.arm==="1"){clearTimeout(btn._armT);btn.dataset.arm="";if(btn._armTxt!=null)btn.textContent=btn._armTxt;fn();return;}
+  btn.dataset.arm="1";btn._armTxt=btn.textContent;btn.textContent=again||"CONFERMI?";
+  SL.toast("Premi di nuovo per confermare: chiudendo la diretta "+(TV.name||"il servizio")+" potrebbe chiederti di nuovo l'accesso.");
+  btn._armT=setTimeout(()=>{btn.dataset.arm="";if(btn._armTxt!=null)btn.textContent=btn._armTxt;},4000);};
+const SANDBOX='allow="autoplay; encrypted-media; fullscreen; picture-in-picture; storage-access" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-storage-access-by-user-activation"';
 /* Diretta TV accesa (nel riquadro o nella finestra appoggiata): la pagina toglie gli effetti che pesano sul video
    (inclinazione 3D, riflesso, sfocature, viste 3D che girano) così la diretta resta fluida come nell'app F1 */
-UI.tvState=function(){const on=!!document.querySelector("#main .card.tv-on")||!!(TV.win&&!TV.win.closed);
+UI.tvState=function(){const on=TV.loaded||!!(TV.win&&!TV.win.closed);
   if(document.body.classList.contains("tv-playing")!==on){document.body.classList.toggle("tv-playing",on);SL.emit("tvplaying",on);}};
+const sportName=s=>SL.sports[s]?SL.sports[s].name:s;
+function tvDock(){
+  if(TV.dock)return TV.dock;
+  const d=document.createElement("div");d.id="tvDock";d.className="tvdock";d.hidden=true;d.setAttribute("role","region");d.setAttribute("aria-label","Diretta TV");
+  d.innerHTML='<div class="tvd-bar"><span class="tvd-n"></span><button type="button" data-a="go" title="Torna alla pagina da cui guardavi">↩ TORNA</button>'+
+    '<button type="button" data-a="min" title="Nascondi o mostra il video: l\'audio continua">▁</button><button type="button" data-a="fs" title="Schermo intero">⛶</button>'+
+    '<button type="button" data-a="x" title="Ferma la diretta">✕</button></div><div class="tvd-v"><iframe title="Diretta TV" '+SANDBOX+'></iframe></div>';
+  document.body.appendChild(d);TV.dock=d;TV.frame=d.querySelector("iframe");
+  d.querySelector(".tvd-bar").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+    if(a==="go"&&TV.from)SL.go(TV.from);
+    if(a==="min"){TV.small=!TV.small;d.classList.toggle("small",TV.small);b.textContent=TV.small?"▢":"▁";}
+    if(a==="fs")UI.tvFull();
+    if(a==="x")UI.tvArm(b,UI.tvStop,"✕ ?");});
+  return d;
+}
+/* dove sta il lettore: sopra il riquadro della Diretta TV della pagina; se la pagina non ce l'ha, piccolo in basso a destra */
+let dockK="",noStage=0,loopR=0,loopN=0;
+function dockPlace(force){
+  const d=TV.dock;if(!d)return;if(!TV.loaded){d.hidden=true;dockK="";return;}
+  d.hidden=false;
+  const card=document.querySelector('#main .card[data-k="tv"].tv-on'),st=card&&!card.hidden?card.querySelector(".tvstage"):null,r=st?st.getBoundingClientRect():null;
+  if(r&&r.width>40&&r.height>40){noStage=0;
+    const full=card.classList.contains("full"),x=full?r.left:r.left+scrollX,y=full?r.top:r.top+scrollY;
+    const k="in|"+(full?1:0)+"|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(r.width)+"|"+Math.round(r.height);
+    if(k===dockK&&!force)return;dockK=k;
+    d.classList.remove("mini");d.classList.add("docked");d.classList.toggle("onfull",full);
+    const s=d.style;s.position=full?"fixed":"absolute";s.left=x+"px";s.top=y+"px";s.width=r.width+"px";s.height=r.height+"px";s.clipPath="";s.visibility="";return;}
+  /* app F1 nella pagina Motori: il lettore si appoggia sul riquadro della sua Diretta TV (tagliato ai bordi dell'app) */
+  let a=null;if(TV.anchor)try{a=TV.anchor();}catch(e){a=null;}
+  /* se il riquadro F1 è fuori vista (scorrendo dentro l'app), il lettore resta piccolo in basso a destra: si continua a vedere */
+  let ci="",vis=false;
+  if(a&&a.w>40&&a.h>40){const c=a.clip;vis=true;
+    if(c){const l=Math.max(0,c.x-a.x),t=Math.max(0,c.y-a.y),rr=Math.max(0,a.x+a.w-(c.x+c.w)),b=Math.max(0,a.y+a.h-(c.y+c.h));
+      /* visibile per meno di un terzo: meglio piccolo */
+      vis=(a.w-l-rr)*(a.h-t-b)>a.w*a.h/3&&l+rr<a.w&&t+b<a.h;if(l||t||rr||b)ci="inset("+Math.round(t)+"px "+Math.round(rr)+"px "+Math.round(b)+"px "+Math.round(l)+"px)";}}
+  if(vis){noStage=0;
+    const x=a.x+scrollX,y=a.y+scrollY;
+    const k="an|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(a.w)+"|"+Math.round(a.h)+"|"+ci;
+    if(k===dockK&&!force)return;dockK=k;
+    d.classList.remove("mini","onfull");d.classList.add("docked");
+    const s=d.style;s.position="absolute";s.left=x+"px";s.top=y+"px";s.width=a.w+"px";s.height=a.h+"px";s.clipPath=ci;s.visibility="";return;}
+  /* cambio pagina: lascio qualche istante alla pagina nuova per disegnare il suo riquadro */
+  if(!noStage)noStage=performance.now();
+  if(!force&&performance.now()-noStage<400&&dockK.indexOf("in|")===0)return;
+  if(dockK==="mini"&&!force)return;dockK="mini";
+  d.classList.remove("docked","onfull");d.classList.add("mini");
+  const s=d.style;s.position="fixed";s.left=s.top=s.width=s.height="";s.clipPath="";s.visibility="";
+  const n=d.querySelector(".tvd-n");if(n)n.textContent=TV.name+(TV.from&&TV.from.sport?" · "+sportName(TV.from.sport):"");
+}
+/* controllo leggero: ogni 3 fotogrammi (a ogni fotogramma mentre sposti le sezioni) */
+function dockLoop(){loopR=0;if(!TV.loaded)return;loopN++;if(loopN%3===0||TV.anchor||document.body.classList.contains("fr-moving"))dockPlace(false);loopR=requestAnimationFrame(dockLoop);}
+UI.tvAnchor=function(fn){TV.anchor=fn||null;dockK="";if(TV.loaded)dockPlace(true);};
+UI.tvPlay=function(o){const d=tvDock();
+  if(o.anchor!==undefined)TV.anchor=o.anchor||null;
+  TV.loaded=true;TV.svc=o.svc;TV.name=o.name;TV.url=o.url;TV.from=o.from||null;TV.got=false;TV.frame.onload=()=>{TV.got=true;};
+  TV.frame.src=o.url;TV.small=false;d.classList.remove("small");const mb=d.querySelector('[data-a="min"]');if(mb)mb.textContent="▁";
+  dockK="";dockPlace(true);if(!loopR)loopR=requestAnimationFrame(dockLoop);UI.tvState();SL.emit("tvchange");};
+UI.tvStop=function(){if(TV.frame)TV.frame.removeAttribute("src");TV.loaded=false;TV.svc=null;TV.from=null;if(TV.dock)TV.dock.hidden=true;dockK="";
+  try{TV.win&&!TV.win.closed&&TV.win.close();}catch(e){}TV.win=null;TV.card=null;setWinMark(null);UI.tvState();SL.emit("tvchange");};
+UI.tvFull=function(){const d=TV.dock;if(!d||!TV.loaded)return;try{const p=d.requestFullscreen();p&&p.catch&&p.catch(()=>{});}catch(e){}};
+addEventListener("resize",()=>{if(TV.loaded)dockPlace(true);});
+
 UI.tv=function(c,sport,variant){
   /* variant: stessa pagina ma servizi diversi (es. basket europeo: prima EuroLeague TV), scelta ricordata a parte */
-  const list=(SVC_BY[variant?sport+"-"+variant:sport]||SVC_BY[sport]||SVC_BY.home).concat("custom"),skey="tv."+sport+(variant?"-"+variant:"");
-  let cfg=SL.store.get(skey,{svc:list[0],url:"",embed:false});if(list.indexOf(cfg.svc)<0)cfg.svc=list[0];
+  const list0=(SVC_BY[variant?sport+"-"+variant:sport]||SVC_BY[sport]||SVC_BY.home).concat("custom"),skey="tv."+sport+(variant?"-"+variant:"");
+  let cfg=SL.store.get(skey,{svc:list0[0],url:"",embed:false});if(list0.indexOf(cfg.svc)<0)cfg.svc=list0[0];
   const save=()=>SL.store.set(skey,cfg);
-  const svc=()=>SVC[cfg.svc]||SVC[list[0]];
+  const svc=()=>SVC[cfg.svc]||SVC[list0[0]];
   const url=()=>{const u=cfg.svc==="custom"?cfg.url:svc().u;return/^https:\/\//i.test(u||"")?u:"";};
   const inline=()=>!!url()&&!SL.inFrame&&((svc().frame&&!!SL.ext())||(cfg.svc==="custom"&&cfg.embed));
   const phone=SL.isPhone(),tvLike=SL.isTVLike()||phone;
-  /* due stati: spenta = riquadro compatto e utile (servizi + partite in diretta); accesa = schermo 16:9 */
-  c.body.innerHTML='<div class="tvbar"><div class="tvsvc" role="group" aria-label="Servizio">'+list.map(k=>'<button type="button" class="chip" data-svc="'+k+'" aria-pressed="'+(k===cfg.svc)+'">'+h(SVC[k].n)+'</button>').join("")+'</div>'+
+  const alive=()=>!!(TV.win&&!TV.win.closed);
+  const on=()=>TV.loaded||alive();
+  /* il servizio in onda (anche se avviato da un altro sport) resta selezionato; lo cambi tu */
+  const cur=()=>on()&&TV.svc?TV.svc:cfg.svc;
+  const list=()=>{const L=list0.slice();const k=cur();if(L.indexOf(k)<0&&SVC[k])L.unshift(k);return L;};
+  /* due stati: spenta = riquadro compatto e utile (servizi + partite in diretta); accesa = schermo 16:9 (il video è il lettore unico, appoggiato qui) */
+  c.body.innerHTML='<div class="tvbar"><div class="tvsvc" role="group" aria-label="Servizio"></div>'+
     '<div class="tvcustom"><input type="url" placeholder="https://…" aria-label="Indirizzo del sito" value="'+h(cfg.url)+'"><label class="chk emb"><input type="checkbox"'+(cfg.embed?" checked":"")+'> nel riquadro</label></div>'+
     '<div class="tvacts"><button type="button" class="btn pri go"></button><button type="button" class="btn stop">■ STOP</button><button type="button" class="btn fs" aria-label="Schermo intero">⛶</button></div></div>'+
-    '<div class="tvstage"><iframe title="Diretta TV" hidden allow="autoplay; encrypted-media; fullscreen; picture-in-picture; storage-access" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-storage-access-by-user-activation"></iframe>'+
-    '<div class="tvidle"><div class="tvtxt"></div><div class="tvlive"></div></div></div><div class="note msg" hidden></div>';
-  const q=s=>c.body.querySelector(s),fr=q("iframe"),inp=q(".tvcustom input[type=url]"),emb=q(".emb input");
-  let loaded=false;
-  const on=()=>(inline()&&loaded)||!!(TV.win&&!TV.win.closed&&TV.card===c.el);
-  const render=()=>{const s=svc(),alive=!!(TV.win&&!TV.win.closed&&TV.card===c.el),show=inline()&&loaded,nm=cfg.svc==="custom"?"SITO":s.n.toUpperCase();
-    c.el.classList.toggle("tv-on",show||alive);UI.tvState();
-    q(".tvcustom").hidden=cfg.svc!=="custom";
-    c.body.querySelectorAll("[data-svc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.svc===cfg.svc)));
-    q(".go").textContent=show?"↻ RICARICA":alive?"↻ RIPOSIZIONA":(tvLike?"▶ APRI ":"▶ COLLEGA ")+nm;
-    q(".stop").hidden=!(alive||show);q(".fs").hidden=!show;fr.hidden=!show;q(".tvidle").hidden=show;
-    c.sub(show?s.n+" nel riquadro":alive?s.n+" in finestra agganciata":"spenta");
+    '<div class="tvstage"><div class="tvidle"><div class="tvtxt"></div><div class="tvlive"></div></div></div><div class="note msg" hidden></div>';
+  const q=s=>c.body.querySelector(s),inp=q(".tvcustom input[type=url]"),emb=q(".emb input");
+  /* finestra appoggiata già aperta da un'altra pagina: la adotto e la sposto sopra questo riquadro */
+  if(alive()){TV.card=c.el;TV.at=null;}
+  const render=()=>{const playing=TV.loaded,win=alive(),k=cur(),s=SVC[k]||svc(),nm=k==="custom"?"SITO":s.n.toUpperCase(),name=(playing||win)&&TV.name?TV.name:s.n;
+    const mk=!playing&&!win&&!inline()&&!tvLike?winMark():null,re=!!(mk&&mk.svc===cfg.svc);
+    const other=(playing||win)&&TV.from&&TV.from.sport&&TV.from.sport!==sport;
+    c.el.classList.toggle("tv-on",playing||win);UI.tvState();
+    q(".tvsvc").innerHTML=list().map(x=>'<button type="button" class="chip" data-svc="'+x+'" aria-pressed="'+(x===k)+'">'+h(SVC[x].n)+'</button>').join("");
+    q(".tvcustom").hidden=cfg.svc!=="custom"||playing||win;
+    q(".go").textContent=playing?"↻ RICARICA":win?"↻ RIPOSIZIONA":re?"▶ RIAGGANCIA "+nm:(tvLike?"▶ APRI ":"▶ COLLEGA ")+nm;
+    q(".stop").hidden=!(win||playing);q(".fs").hidden=!playing;q(".tvidle").hidden=playing;
+    c.sub(playing?name+" nel riquadro"+(other?" · da "+sportName(TV.from.sport):""):win?name+" in finestra agganciata"+(other?" · da "+sportName(TV.from.sport):""):"spenta");
     q(".tvtxt").textContent=tvLike?(phone?"Sul telefono":"Su Smart TV e tablet")+" il video si apre nell'app o nel sito di "+s.n+": torna qui con il tasto indietro.":
-      alive?"La diretta è nella finestra di "+s.n+" sopra questo riquadro. Se hai spostato la pagina, premi RIPOSIZIONA.":
-      inline()?"Scegli il servizio e premi COLLEGA: "+s.n+" si carica qui dentro, con il tuo abbonamento.":
+      win?"La diretta è nella finestra di "+name+" sopra questo riquadro. Se hai spostato la pagina, premi RIPOSIZIONA.":
+      re?"La finestra di "+s.n+" aperta prima è ancora lì: premi RIAGGANCIA per rimetterla sopra il riquadro, senza ricaricarla né rifare l'accesso.":
+      inline()?"Scegli il servizio e premi COLLEGA: "+s.n+" si carica qui dentro, con il tuo abbonamento. Cambiando pagina continua a trasmettere.":
       s.frame?"Premi COLLEGA: "+s.n+" si apre in una finestra appoggiata qui sopra. Con l'estensione per PC (⚙) si vede dentro il riquadro.":
       "Premi COLLEGA: il sito si apre in una finestra appoggiata qui sopra.";
     liveList();};
@@ -327,41 +412,54 @@ UI.tv=function(c,sport,variant){
     const nx=L.filter(x=>x.state==="pre").sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
     box.innerHTML=nx?'<h4>Nessuna partita in diretta · la prossima</h4><button type="button" class="tvl" data-go="'+h(JSON.stringify(nx.go||{sport}))+'">'+SL.ico(nx.sport)+'<span class="tvl-t">'+fmt(nx)+'</span><span class="tvl-s">'+h(SL.when(nx.date))+'</span></button>':'<h4>Nessuna partita in diretta in questo momento</h4>';};
   c.body.addEventListener("click",e=>{const g=e.target.closest(".tvl[data-go]");if(g){try{SL.go(JSON.parse(g.dataset.go));}catch(x){}return;}
-    const b=e.target.closest("[data-svc]");if(b&&b.dataset.svc!==cfg.svc){stop();cfg.svc=b.dataset.svc;save();render();if(cfg.svc==="custom")inp.focus();}});
+    /* un altro servizio: fermo quello in onda e preparo il nuovo (poi COLLEGA) */
+    const b=e.target.closest("[data-svc]");if(b&&b.dataset.svc!==cur()){if(on())stop();if(list0.indexOf(b.dataset.svc)>=0){cfg.svc=b.dataset.svc;save();}render();if(cfg.svc==="custom")inp.focus();}});
   SL.onPage("live",liveList);
+  SL.onPage("tvchange",render);
   const msg=(t)=>{const m=q(".msg");m.hidden=!t;m.textContent=t||"";};
   const rect=()=>{const r=q(".tvstage").getBoundingClientRect();if(!r.width)return null;const bx=Math.max(0,(window.outerWidth-window.innerWidth)/2),by=Math.max(0,window.outerHeight-window.innerHeight-bx);
     return{x:Math.round(window.screenX+bx+r.left),y:Math.round(window.screenY+by+r.top),w:Math.round(r.width),h:Math.round(r.height)};};
+  const here=()=>Object.assign({},SL.state);
   const openWin=()=>{const u=url();if(!u){msg("Scrivi l'indirizzo del sito (deve iniziare con https://).");return;}
     if(tvLike){window.open(u,"_blank");return;}
     if(SL.inFrame){msg("Dentro un riquadro non si possono aprire finestre: apri il sito direttamente.");return;}
     c.el.classList.add("tv-on"); /* prima allarga lo schermo, poi ci appoggia sopra la finestra */
     const R=rect()||{x:screenX+40,y:screenY+40,w:960,h:540};try{TV.win&&!TV.win.closed&&TV.win.close();}catch(e){}
-    let w=null;try{w=window.open("about:blank","sl_tv","popup=yes,left="+R.x+",top="+R.y+",width="+R.w+",height="+R.h);}catch(e){}
+    /* stesso nome di finestra: se quella del servizio è ancora aperta (es. dopo un ricaricamento della pagina) la riprendo così com'è */
+    let w=null;try{w=window.open("","sl_tv","popup=yes,left="+R.x+",top="+R.y+",width="+R.w+",height="+R.h);}catch(e){}
     if(!w){c.el.classList.remove("tv-on");msg("Il browser ha bloccato la finestra: consenti i popup per questo sito e riprova.");return;}
-    try{w.moveTo(R.x,R.y);w.resizeTo(R.w,R.h);w.location.href=u;}catch(e){}
-    TV.win=w;TV.at=R;TV.card=c.el;msg("");render();};
+    let fresh=true;try{fresh=!w.location.href||w.location.href==="about:blank";}catch(e){fresh=false;}
+    const mk=winMark(),keep=!fresh&&mk&&mk.svc===cfg.svc;
+    try{w.moveTo(R.x,R.y);w.resizeTo(R.w,R.h);if(!keep)w.location.href=u;}catch(e){}
+    TV.win=w;TV.at=R;TV.card=c.el;TV.svc=cfg.svc;TV.name=svc().n;TV.from=keep&&mk.from?mk.from:here();
+    setWinMark({svc:TV.svc,name:TV.name,from:TV.from});msg(keep?"Finestra di "+TV.name+" riagganciata: niente da ricaricare.":"");SL.emit("tvchange");};
   /* più schermi: la finestra del servizio si apre sullo schermo scelto e resta lì (non segue il riquadro) */
   UI.tvOpenAt=R=>{const u=url();if(!u)return false;let w=null;
+    if(alive()){try{if(R){TV.win.moveTo(R.x,R.y);TV.win.resizeTo(R.w,R.h);}}catch(e){}TV.card=null;return true;}
     try{w=window.open("about:blank","sl_tv","popup=yes"+(R?",left="+R.x+",top="+R.y+",width="+R.w+",height="+R.h:",width=1280,height=720"));}catch(e){}
-    if(!w)return false;try{if(R){w.moveTo(R.x,R.y);w.resizeTo(R.w,R.h);}w.location.href=u;}catch(e){}TV.win=w;TV.card=null;return true;};
-  const connect=()=>{if(inline()){loaded=true;fr.src=url();msg("");render();
-      let got=false;fr.onload=()=>{got=true;};setTimeout(()=>{if(loaded&&!got)msg("Il sito non risponde nel riquadro. Se resta nero, premi ■ STOP e poi apri in finestra togliendo l'estensione.");},12000);return;}
+    if(!w)return false;try{if(R){w.moveTo(R.x,R.y);w.resizeTo(R.w,R.h);}w.location.href=u;}catch(e){}TV.win=w;TV.card=null;TV.svc=cfg.svc;TV.name=svc().n;TV.from=here();
+    setWinMark({svc:TV.svc,name:TV.name,from:TV.from});return true;};
+  const connect=()=>{
+    if(TV.loaded){UI.tvArm(q(".go"),()=>UI.tvPlay({svc:TV.svc,name:TV.name,url:TV.url,from:TV.from}),"↻ CONFERMI?");return;} /* ↻ RICARICA */
+    if(alive()){TV.card=c.el;TV.at=null;place();return;}                               /* ↻ RIPOSIZIONA */
+    if(inline()){UI.tvPlay({svc:cfg.svc,name:svc().n,url:url(),from:here()});msg("");
+      setTimeout(()=>{if(TV.loaded&&!TV.got)msg("Il sito non risponde nel riquadro. Se resta nero, premi ■ STOP e poi apri in finestra togliendo l'estensione.");},12000);return;}
     openWin();};
-  const stop=()=>{try{TV.win&&TV.card===c.el&&TV.win.close();}catch(e){}if(TV.card===c.el)TV.win=null;loaded=false;fr.removeAttribute("src");render();};
+  const stop=()=>{UI.tvStop();render();};
   inp.onchange=()=>{cfg.url=inp.value.trim();save();render();};
   emb.onchange=()=>{cfg.embed=emb.checked;save();render();};
-  q(".go").onclick=connect;q(".stop").onclick=stop;
-  q(".fs").onclick=()=>{try{const p=q(".tvstage").requestFullscreen();p&&p.catch&&p.catch(()=>{});}catch(e){}};
+  q(".go").onclick=connect;q(".stop").onclick=()=>{if(on())UI.tvArm(q(".stop"),stop,"■ CONFERMI?");else stop();};
+  q(".fs").onclick=()=>UI.tvFull();
   /* la finestra agganciata segue il riquadro; se l'hai chiusa a mano il riquadro torna compatto */
-  const place=()=>{if(!TV.win||TV.win.closed||TV.card!==c.el)return;const r=rect();if(!r)return;const a=TV.at||{};
+  const place=()=>{if(!alive()||TV.card!==c.el)return;const r=rect();if(!r)return;const a=TV.at||{};
     const mv=Math.abs(a.x-r.x)>2||Math.abs(a.y-r.y)>2,rs=Math.abs(a.w-r.w)>2||Math.abs(a.h-r.h)>2;
     try{if(mv)TV.win.moveTo(r.x,r.y);if(rs)TV.win.resizeTo(r.w,r.h);if(mv||rs)TV.at=r;}catch(e){}};
-  const follow=setInterval(()=>{if(TV.card===c.el&&TV.win&&TV.win.closed){TV.win=null;render();return;}place();},400);
-  let pr=0;const soon=()=>{if(!TV.win||TV.card!==c.el||pr)return;pr=requestAnimationFrame(()=>{pr=0;place();});};
+  const follow=setInterval(()=>{if(TV.win&&TV.win.closed){TV.win=null;TV.card=null;setWinMark(null);UI.tvState();render();return;}place();},400);
+  let pr=0;const soon=()=>{if(!alive()||TV.card!==c.el||pr)return;pr=requestAnimationFrame(()=>{pr=0;place();});};
   addEventListener("scroll",soon,{passive:true});addEventListener("resize",soon);
   SL.onCleanup(()=>{clearInterval(follow);removeEventListener("scroll",soon);removeEventListener("resize",soon);cancelAnimationFrame(pr);});
   render();
+  if(TV.loaded)requestAnimationFrame(()=>dockPlace(true));
 };
 
 /* ---------- riquadri 3D: inclinazione e riflesso seguono il mouse (solo con mouse, non su TV/touch) ---------- */
