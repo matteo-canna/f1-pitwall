@@ -168,7 +168,7 @@ async function mountLive(ctx){
 }
 
 function mountGP(ctx){
-  const cards=UI.mount(ctx.main,DEFS_GP);UI.tv(cards.tv,"moto");
+  const cards=UI.mount(ctx.main,DEFS_GP);UI.tv(cards.tv,"moto");UI.pageSrc=["api.motogp.pulselive.com"];
   const S={prevPos:{},evs:[],ev:null,cat:null,ses:[],resSel:"",lt:null};
   async function tick(){
     let d;try{d=await live(2500);}catch(e){cards.timing.body.innerHTML=UI.empty("Live timing non raggiungibile. Controlla che l'estensione sia attiva e ricarica.");return;}
@@ -233,7 +233,7 @@ function mountGP(ctx){
 
 /* ---------- WorldSBK ---------- */
 function mountSBK(ctx){
-  const cards=UI.mount(ctx.main,DEFS_SBK);UI.tv(cards.tv,"moto");
+  const cards=UI.mount(ctx.main,DEFS_SBK);UI.tv(cards.tv,"moto");UI.pageSrc=["api.pulselive.worldsbk.com"];
   const y=new Date().getFullYear(),S={rounds:[],round:null,ses:"",cat:"SBK"};
   const inc=d=>{const o={};(d.included||[]).forEach(i=>{o[i.type+":"+i.id]=i.attributes||{};});return o;};
   const fmtMs=ms=>{if(!ms&&ms!==0)return"";const m=Math.floor(ms/60000),s=(ms%60000)/1000;return(m?m+"'":"")+s.toFixed(3).padStart(m?6:1,"0");};

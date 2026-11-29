@@ -5,7 +5,7 @@ const $=SL.$,h=SL.h;
 const SZN={1:"S",2:"M",3:"L"};
 const UI=SL.ui={sport:null,defs:[],cards:{}};
 
-UI.reset=function(sport){UI.sport=sport;UI.defs=[];UI.cards={};document.body.classList.remove("has-full");if(UI._ro){UI._ro.disconnect();UI._ro=null;}};
+UI.reset=function(sport){UI.sport=sport;UI.defs=[];UI.cards={};document.body.classList.remove("has-full");if(UI._ro){UI._ro.disconnect();UI._ro=null;}if(UI.tvState)UI.tvState();};
 UI.sizes=()=>{const q=SL.qs.get("sz");if(q&&window.isFollower()){const o={};q.split(",").forEach(p=>{const [k,v]=p.split(":");o[k]=+v;});return o;}return SL.store.get("sz2."+UI.sport,{});};
 UI.setSize=(k,v)=>{const s=SL.store.get("sz2."+UI.sport,{});s[k]=v;SL.store.set("sz2."+UI.sport,s);};
 UI.hidden=()=>SL.store.get("hid."+UI.sport,[]);
@@ -24,12 +24,14 @@ UI.mount=function(main,defs){
     else if(hid.indexOf(d.k)>=0){show=false;hiddenUser.push(d);}
     else if(couch&&d.couch===false&&!all){show=false;hiddenCouch++;}
     const el=document.createElement("article");el.className="card";el.dataset.k=d.k;el.dataset.sz=String(d.fixed?d.sz:(sz[d.k]||d.sz||2));if(d.fixed)el.classList.add("fixed");if(d.hero)el.classList.add("hero");
-    el.innerHTML='<header><h2>'+h(d.n)+'</h2><span class="sub"></span><div class="tools"></div><button type="button" class="mbtn" aria-label="Opzioni sezione '+h(d.n)+'" title="Misura e schermo intero">⋯</button></header><div class="body'+(d.flush?" flush":"")+'"><div class="loading">Carico</div></div>';
+    el.innerHTML='<header><h2>'+h(d.n)+'</h2><span class="dtags"></span><span class="sub"></span><div class="tools"></div><button type="button" class="mbtn" aria-label="Opzioni sezione '+h(d.n)+'" title="Misura e schermo intero">⋯</button></header><div class="body'+(d.flush?" flush":"")+'"><div class="loading">Carico</div></div>';
     if(!show)el.hidden=true;
     main.appendChild(el);
     const c={el,def:d,body:el.querySelector(".body"),tools:el.querySelector(".tools"),shown:show,
       sub(t){el.querySelector(".sub").textContent=t||"";},
-      title(t){el.querySelector("h2").textContent=t;}};
+      title(t){el.querySelector("h2").textContent=t;},
+      tag(slot,v){UI.tagSet(this,slot,v);}};
+    if(d.est)c.tag("est",d.est);
     el.querySelector(".mbtn").addEventListener("click",ev=>{ev.stopPropagation();UI.menu(c);});
     out[d.k]=c;UI.cards[d.k]=c;
   });
@@ -59,9 +61,43 @@ UI.mount=function(main,defs){
   UI.fitHeads(Object.values(out).map(c=>c.el));
   UI.pack(main);
   UI.watchEmpty(out,!!solo);
+  /* etichette NON AGGIORNATO e IN RITARDO: si ricontrollano da sole */
+  UI.pageSrc=ESPNH;SL.every(UI.tagsTick,5000,{delay:400});
   /* pagine che montano le sezioni dopo (Live ora): applico di nuovo la disposizione degli schermi */
   if(SL.screens)SL.screens.refreshSoon();
   return out;
+};
+
+/* ---------- etichette sui dati, accanto al titolo della sezione (come SIMULATO nell'app F1) ----------
+   STIMATO (giallo): numeri calcolati dall'app o da un modello, non dati ufficiali
+   NON AGGIORNATO (rosso): la fonte non risponde e la sezione mostra gli ultimi dati ricevuti
+   IN RITARDO (azzurro): TV SYNC acceso, i dati arrivano N secondi dopo per allinearli alla diretta
+   Passando sopra col mouse (o toccandola) l'etichetta spiega cosa vuol dire. */
+const ESPNH=["site.api.espn.com","sports.core.api.espn.com"];
+UI.ESPN_HOSTS=ESPNH;UI.pageSrc=ESPNH;
+const SRCN={"site.api.espn.com":"ESPN","sports.core.api.espn.com":"ESPN","feeds.incrowdsports.com":"EuroLega","live.euroleague.net":"EuroLega",
+  "api.motogp.pulselive.com":"MotoGP","api.pulselive.worldsbk.com":"Superbike","api.openf1.org":"OpenF1","api.jolpi.ca":"Jolpica"};
+const TAGO=["est","stale","sync"];
+const agoT=t=>{const s=Math.max(1,Math.round((Date.now()-t)/1000));return s<60?s+" s":s<3600?Math.round(s/60)+" min":Math.round(s/3600)+" h";};
+UI.tagSet=function(c,slot,v){
+  const box=c.el.querySelector(":scope>header>.dtags");if(!box)return;
+  let t=box.querySelector('[data-slot="'+slot+'"]');
+  if(!v){if(t)t.remove();return;}
+  if(!t){t=document.createElement("span");t.className="dtag t-"+slot;t.dataset.slot=slot;t.setAttribute("role","note");t.tabIndex=0;
+    const after=TAGO.indexOf(slot),nx=[...box.children].find(x=>TAGO.indexOf(x.dataset.slot)>after);box.insertBefore(t,nx||null);}
+  if(t.textContent!==v[0])t.textContent=v[0];if(t.title!==v[1]){t.title=v[1];t.setAttribute("aria-label",v[0]+": "+v[1]);}
+};
+/* tocco o Invio sull'etichetta: la spiegazione in un avviso (sul telefono il title non si vede) */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".dtag");if(!t)return;e.stopPropagation();SL.toast(t.textContent+" · "+t.title);},true);
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target.closest&&e.target.closest(".dtag");if(t){e.preventDefault();SL.toast(t.textContent+" · "+t.title);}});
+UI.tagsTick=function(){
+  const now=Date.now(),sync=Math.round(SL.syncMs()/1000);
+  Object.values(UI.cards).forEach(c=>{if(c.def.fixed||c.def.nodata||KEEP.indexOf(c.def.k)>=0)return;
+    /* fonte ferma: c'era una risposta buona, l'ultima richiesta è fallita e sono passati più di 45 s */
+    const hosts=c.def.src||UI.pageSrc||[];let worst=null;
+    hosts.forEach(hs=>{const S=SL.src&&SL.src[hs];if(S&&S.ok===false&&S.okT&&now-S.okT>45000&&(!worst||S.okT<worst.S.okT))worst={hs,S};});
+    c.tag("stale",worst?["NON AGGIORNATO · "+agoT(worst.S.okT),(SRCN[worst.hs]||worst.hs)+" non risponde ("+(worst.S.msg||"errore")+"): qui vedi gli ultimi dati ricevuti alle "+SL.fmtTime(new Date(worst.S.okT).toISOString())+". Riprovo da solo; lo stato delle fonti è in ⚙ Impostazioni."]:null);
+    c.tag("sync",sync?["IN RITARDO "+sync+" s","TV SYNC acceso: i dati arrivano "+sync+" secondi dopo, per non anticiparti quello che vedi in TV. Si cambia dal pulsante TV SYNC."]:null);});
 };
 
 /* ---------- sezioni senza dati: si nascondono da sole e finiscono, raggruppate, in una fila di pulsanti
@@ -93,16 +129,17 @@ UI.watchEmpty=function(cards,solo){
 /* intestazioni delle sezioni: titolo sempre intero. Se titolo, sottotitolo e comandi (Singolare/Doppio, Tutto/Azioni…)
    non stanno su una riga, i comandi vanno sotto, a sinistra, e ⋯ resta accanto al titolo */
 UI.fitHeads=function(cards){
-  const fit=hd=>{const t=hd.querySelector(":scope>.tools");if(!t)return;
-    if(!t.children.length){hd.classList.remove("hwrap");return;}
-    const h2=hd.querySelector(":scope>h2"),mb=hd.querySelector(":scope>.mbtn");let tw=0;
+  const fit=hd=>{const t=hd.querySelector(":scope>.tools");if(!t)return;const dg=hd.querySelector(":scope>.dtags");
+    if(!t.children.length&&!(dg&&dg.children.length)){hd.classList.remove("hwrap");return;}
+    const h2=hd.querySelector(":scope>h2"),mb=hd.querySelector(":scope>.mbtn"),dt=hd.querySelector(":scope>.dtags");let tw=dt&&dt.children.length?dt.offsetWidth+8:0;
     [...t.children].forEach(x=>{if(x.getClientRects().length)tw+=x.getBoundingClientRect().width+4;});
     const cs=getComputedStyle(hd),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),gap=(parseFloat(cs.columnGap)||8)*3;
     const need=(h2?h2.scrollWidth:0)+110+tw+(mb?mb.offsetWidth:0)+pad+gap;
     hd.classList.toggle("hwrap",need>hd.clientWidth);};
   const heads=cards.map(el=>el.querySelector(":scope>header")).filter(Boolean);
   if(window.ResizeObserver){const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));heads.forEach(hd=>ro.observe(hd));SL.onCleanup(()=>ro.disconnect());}
-  heads.forEach(hd=>{const t=hd.querySelector(":scope>.tools");if(!t)return;const mo=new MutationObserver(()=>requestAnimationFrame(()=>fit(hd)));mo.observe(t,{childList:true,subtree:true,characterData:true});SL.onCleanup(()=>mo.disconnect());fit(hd);});
+  heads.forEach(hd=>{const t=hd.querySelector(":scope>.tools");if(!t)return;const mo=new MutationObserver(()=>requestAnimationFrame(()=>fit(hd)));mo.observe(t,{childList:true,subtree:true,characterData:true});
+    const dt=hd.querySelector(":scope>.dtags");if(dt)mo.observe(dt,{childList:true,subtree:true,characterData:true});SL.onCleanup(()=>mo.disconnect());fit(hd);});
 };
 UI.drawTray=function(){
   const tr=document.getElementById("etray");if(!tr)return;
@@ -137,8 +174,10 @@ UI.menu=function(c){
   const cur=sgl?SCR.sglCardCur(c.def.k):solo?SCR.soloCur(c.def.k):+c.el.dataset.sz,m=document.createElement("div");m.className="menu";m.setAttribute("role","menu");
   m.innerHTML=c.def.fixed&&!sgl&&!solo?'<button type="button" data-a="full">⛶ SCHERMO INTERO</button>':[1,2,3].map(v=>'<button type="button" data-sz="'+v+'" aria-pressed="'+(cur===v)+'">'+SZN[v]+'</button>').join("")+
     '<button type="button" data-a="full">⛶ INTERO</button>'+(SL.solo||sgl||solo?"":'<button type="button" data-a="hide">NASCONDI</button>');
+  if(SL.free)SL.free.menuPrep(c,m);
   c.el.appendChild(m);m.querySelector("button").focus();
   m.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();
+    if(b.dataset.fr){m.remove();SL.free.act(b.dataset.fr,c);return;}
     if(b.dataset.sz&&sgl){SCR.sglCardSet(c.def.k,+b.dataset.sz);m.remove();return;}
     if(b.dataset.sz&&solo){SCR.soloSet(c.def.k,+b.dataset.sz);m.remove();return;}
     if(b.dataset.sz){c.el.dataset.sz=b.dataset.sz;if(!SL.solo)UI.setSize(c.def.k,+b.dataset.sz);SL.emit("resize");}
@@ -244,6 +283,10 @@ const SVC={
 };
 const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8"],golf:["skygo","now"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
 const TV=SL.TV={win:null,at:null,card:null};
+/* Diretta TV accesa (nel riquadro o nella finestra appoggiata): la pagina toglie gli effetti che pesano sul video
+   (inclinazione 3D, riflesso, sfocature, viste 3D che girano) così la diretta resta fluida come nell'app F1 */
+UI.tvState=function(){const on=!!document.querySelector("#main .card.tv-on")||!!(TV.win&&!TV.win.closed);
+  if(document.body.classList.contains("tv-playing")!==on){document.body.classList.toggle("tv-playing",on);SL.emit("tvplaying",on);}};
 UI.tv=function(c,sport,variant){
   /* variant: stessa pagina ma servizi diversi (es. basket europeo: prima EuroLeague TV), scelta ricordata a parte */
   const list=(SVC_BY[variant?sport+"-"+variant:sport]||SVC_BY[sport]||SVC_BY.home).concat("custom"),skey="tv."+sport+(variant?"-"+variant:"");
@@ -263,7 +306,7 @@ UI.tv=function(c,sport,variant){
   let loaded=false;
   const on=()=>(inline()&&loaded)||!!(TV.win&&!TV.win.closed&&TV.card===c.el);
   const render=()=>{const s=svc(),alive=!!(TV.win&&!TV.win.closed&&TV.card===c.el),show=inline()&&loaded,nm=cfg.svc==="custom"?"SITO":s.n.toUpperCase();
-    c.el.classList.toggle("tv-on",show||alive);
+    c.el.classList.toggle("tv-on",show||alive);UI.tvState();
     q(".tvcustom").hidden=cfg.svc!=="custom";
     c.body.querySelectorAll("[data-svc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.svc===cfg.svc)));
     q(".go").textContent=show?"↻ RICARICA":alive?"↻ RIPOSIZIONA":(tvLike?"▶ APRI ":"▶ COLLEGA ")+nm;
@@ -311,10 +354,13 @@ UI.tv=function(c,sport,variant){
   q(".go").onclick=connect;q(".stop").onclick=stop;
   q(".fs").onclick=()=>{try{const p=q(".tvstage").requestFullscreen();p&&p.catch&&p.catch(()=>{});}catch(e){}};
   /* la finestra agganciata segue il riquadro; se l'hai chiusa a mano il riquadro torna compatto */
-  const follow=setInterval(()=>{if(TV.card===c.el&&TV.win&&TV.win.closed){TV.win=null;render();return;}
-    if(!TV.win||TV.win.closed||TV.card!==c.el)return;const r=rect();if(!r)return;const a=TV.at||{};
-    if(Math.abs(a.x-r.x)>2||Math.abs(a.y-r.y)>2||Math.abs(a.w-r.w)>2||Math.abs(a.h-r.h)>2){try{TV.win.moveTo(r.x,r.y);TV.win.resizeTo(r.w,r.h);TV.at=r;}catch(e){}}},1200);
-  SL.onCleanup(()=>clearInterval(follow));
+  const place=()=>{if(!TV.win||TV.win.closed||TV.card!==c.el)return;const r=rect();if(!r)return;const a=TV.at||{};
+    const mv=Math.abs(a.x-r.x)>2||Math.abs(a.y-r.y)>2,rs=Math.abs(a.w-r.w)>2||Math.abs(a.h-r.h)>2;
+    try{if(mv)TV.win.moveTo(r.x,r.y);if(rs)TV.win.resizeTo(r.w,r.h);if(mv||rs)TV.at=r;}catch(e){}};
+  const follow=setInterval(()=>{if(TV.card===c.el&&TV.win&&TV.win.closed){TV.win=null;render();return;}place();},400);
+  let pr=0;const soon=()=>{if(!TV.win||TV.card!==c.el||pr)return;pr=requestAnimationFrame(()=>{pr=0;place();});};
+  addEventListener("scroll",soon,{passive:true});addEventListener("resize",soon);
+  SL.onCleanup(()=>{clearInterval(follow);removeEventListener("scroll",soon);removeEventListener("resize",soon);cancelAnimationFrame(pr);});
   render();
 };
 
@@ -324,7 +370,8 @@ UI.tilt=function(){
   const reset=c=>{if(!c)return;c.classList.remove("tilting");c.style.removeProperty("--rx");c.style.removeProperty("--ry");c.style.removeProperty("--gx");c.style.removeProperty("--gy");};
   document.addEventListener("pointermove",e=>{
     if(SL.settings.tilt===false||e.pointerType!=="mouse"||SL.couch()||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const c=e.target.closest&&e.target.closest(".card:not(.full)");
+    let c=e.target.closest&&e.target.closest(".card:not(.full)");
+    if(c&&(c.dataset.k==="tv"||document.body.classList.contains("tv-playing")||c.classList.contains("fr-it")))c=null;
     if(c!==cur){reset(cur);cur=c;}
     if(!c)return;ev=e;if(raf)return;
     raf=requestAnimationFrame(()=>{raf=0;const r=c.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;

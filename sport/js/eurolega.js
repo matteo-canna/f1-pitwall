@@ -91,7 +91,7 @@ const PT={"2FGM":"Canestro da 2","2FGA":"Errore da 2","3FGM":"Tripla","3FGA":"Tr
 EU.mount=function(ctx,k,liveOnly){
   const st=ctx.st,C=COMPS[k];
   const r=document.createElement("div");r.className="row";const strip=document.createElement("div");strip.className="strip";ctx.sub.append(r,strip);
-  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"basket","eu");
+  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"basket","eu");UI.pageSrc=["feeds.incrowdsports.com","live.euroleague.net"];
   const S={R:[],round:+st.r||0,evs:[],sel:st.e||"",hdr:null,box:null,pts:null,pbp:null,team:"all",boxT:"h",stand:null};
   const sel=()=>S.evs.find(x=>x.id===S.sel);
   UI.seg(cards.shots,[["all","Tutti"],["h","Casa"],["a","Ospiti"]],"all",v=>{S.team=v;drawShots();});

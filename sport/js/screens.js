@@ -244,6 +244,8 @@ function subNat(H){
 function sglLayout(){
   if(!document.body.classList.contains("sgl"))return;
   const c=sglCfg(),main=$("main"),hd=c.hd!==false;
+  /* disposizione libera nello schermo singolo: conta solo l'altezza dell'area, le sezioni le mette lei */
+  if(SL.free&&SL.free.sglOn()){$("top").hidden=!hd;main.style.height=sglArea(hd,false).H+"px";SL.free.relayout();return;}
   $("top").hidden=!hd;
   const a=sglArea(hd,false),g=sglGeom(a.W,a.H,c,SG.chrome,SG.padW);SG.geom=g;
   main.style.gridTemplateAreas='"L T R" "L V R" "L B R"';
@@ -262,6 +264,7 @@ function sglLayout(){
         if((Math.abs(ch-SG.chrome)>2||Math.abs(pw-SG.padW)>2)&&SG.it<4){SG.it++;SG.itT=Date.now();SG.chrome=ch;SG.padW=pw;sglLayout();return;}}}
     SL.emit("resize");});
 }
+SC.relayout=()=>{SG.it=0;sglLayout();};
 function sglEnter(cfg){cfg=sglNorm(cfg);SL.store.set(cfgKey(),cfg);SL.store.set("sglOn",true);SL.store.sset(leadKey(),null);SL.route();}
 function sglExit(){SL.store.set("sglOn",false);$("top").hidden=isF();SL.route();}
 /* misura dal menu ⋯ in schermo singolo: peso della sezione nella sua zona, o grandezza della TV */
