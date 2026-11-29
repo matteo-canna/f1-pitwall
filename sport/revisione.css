@@ -1,0 +1,106 @@
+/* Sport LIVE APP — REVISIONE DI DESIGN (v1.44), dalle linee guida Apple: accessibilità, colore, tipografia, layout, materiali.
+   1 testi mai sotto gli 11 px · 2 LIVE e finestra Schermi leggibili · 3 comandi da 44 px sul telefono · 4 sfocatura solo sulle barre
+   5 rosso solo per "in diretta" · 6 carattere dello sport solo per titoli e punteggi · 7 cornice più calma · 8 testata corta sul telefono,
+   più contrasto e meno trasparenza quando il sistema lo chiede.
+   Colori: testo principale, secondario (#a6b0c6, 8,3:1) e terziario (#7f8aa5, 5,2:1) dello stile attivo restano;
+   LIVE #e0262b con testo bianco 4,7:1; "spento" nella finestra Schermi #7f8aa5 5,2:1; filtro scelto in home #0b101b su #eef2fa 16,9:1.
+   Caricato dopo app.css e screens.css; ":root" al posto di una classe tiene la stessa forza delle regole. */
+
+:root .sdlg,:root .soloBar{--dim:#7f8aa5}
+
+/* 1. Materiali: la sfocatura solo sui livelli che galleggiano (barra in alto, barra in basso); il contenuto è pieno e leggibile */
+:root .card,:root .dcol,:root .dtoday,:root .chub-l,:root .agday,
+:root .grid>.subbar.ingrid,:root body:not([data-sport="home"]) .subbar:not(.ingrid){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root .card{background:var(--panel)!important}
+:root .grid>.subbar.ingrid,:root body:not([data-sport="home"]) .subbar:not(.ingrid){background:rgba(13,18,30,.94)!important}
+:root .chub-l,:root .agday{background:rgba(13,18,30,.94)}
+:root .top{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+@media (max-width:760px){:root .bnav{background:color-mix(in srgb,#070a12 74%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}}
+
+/* 2. Cornice più calma: niente inclinazione 3D, riflesso e bulloni; un solo bordo sottile del colore dello sport */
+:root[data-frame] .grid{perspective:none}
+:root[data-frame] .card{transform:none!important;transition:box-shadow .2s;border-radius:16px;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--sa) 30%,var(--line)),0 20px 44px -24px rgba(0,0,0,.85)!important}
+:root[data-frame] .card:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--sa) 60%,var(--line)),0 20px 44px -24px rgba(0,0,0,.85)!important}
+:root[data-frame] .card::before,:root[data-frame] .card::after{display:none!important}
+/* la fascia colorata del titolo resta solo sulla sezione principale (la partita, la classifica del torneo…): una sola cosa forte per pagina */
+:root[data-frame] .card:not(.hero)>header{background:none;margin:14px 16px 2px;border-radius:0}
+:root[data-frame] .card:not(.hero)>header h2{background:none;color:var(--text);padding:0;clip-path:none}
+:root[data-frame] .card:not(.hero)>header h2::before{background:var(--sa)}
+:root[data-frame] .card .body{padding-top:8px}
+
+/* 3. Tipografia: il carattere dello sport per titoli, punteggi e nome dello sport; nomi delle squadre e testi nel carattere dell'interfaccia */
+:root .ht-body .n{font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-style:normal;font-stretch:100%;letter-spacing:0;text-transform:none;font-size:15px}
+:root .htile.big .n{font-size:17px}
+/* filtri: maiuscolo e spaziatura larga solo per le etichette brevi, non per i pulsanti */
+:root .chip{text-transform:none;letter-spacing:0;font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-style:normal;font-stretch:100%}
+:root .dswitch button{text-transform:none;letter-spacing:0}
+
+/* 4. Testi mai sotto gli 11 px (telefono) — prima 9–10,5 px */
+:root .hx>small,:root .nsub>.fm,:root .nsub>.rk,:root .spt-info small,:root .dtag,:root .agclash,:root .et-l>b{font-size:11px!important}
+:root .fact small{font-size:11px}
+@media (max-width:760px){
+  :root .bnav button{font:700 11px/1 "Archivo",system-ui,sans-serif;letter-spacing:0;text-transform:none;min-height:56px}
+  :root .bnav .ln{font-size:11px;line-height:16px;min-width:18px}
+  :root .sptile .spt-info small{font-size:11px;letter-spacing:.02em}
+}
+
+/* 5. Bersagli da 44 px sul telefono (prima 40–42 px; "Mostra altri" 32 px; giorno e frecce 34 px) */
+@media (max-width:760px){
+  :root .chip,:root .tvsvc .chip{min-height:44px!important}
+  :root .daynav button{min-height:44px}
+  :root .daynav button:not(.cur){min-width:44px}
+  :root .seg2 button{min-height:44px}
+  :root .fact{min-height:44px;justify-content:center}
+  :root .photocredit{padding-block:14px}
+  :root .star{min-width:44px;min-height:44px}
+  :root .mbtn{min-width:44px;min-height:44px}
+  :root .dmore{min-height:44px}
+}
+
+/* 6. Telefono: la testata dello sport occupa una riga di notizie invece di tre, così la partita arriva prima */
+@media (max-width:760px){
+  :root .facts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:2px}
+  :root .facts::-webkit-scrollbar{display:none}
+  :root .fact{flex:0 0 auto;max-width:78%;scroll-snap-align:start}
+  :root .sporthead h1{font-size:calc(var(--shsize)*var(--fs)*.82)}
+}
+
+/* 7. Colore: il rosso vuol dire "in diretta". In home la scelta di un filtro è neutra (non rossa) */
+:root body[data-sport="home"] .chip[aria-pressed="true"]{background:#eef2fa;border-color:#eef2fa;color:#0b101b}
+:root body[data-sport="home"] .chip[aria-pressed="true"] .ico{color:#0b101b}
+:root .tag.live,:root .spt-live{background:#e0262b}
+
+/* 8. Preferenze del sistema: più contrasto e meno trasparenza */
+@media (prefers-contrast:more){
+  :root{--muted:#c3cad8;--dim:#a3adc2;--line:#46506a}
+  :root .card{box-shadow:0 0 0 2px var(--line)!important}
+}
+@media (prefers-reduced-transparency:reduce){
+  :root .top,:root .bnav,:root .ticker{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#0b101b!important}
+}
+
+/* filtri e pulsanti di scelta: testo normale (prima tutto maiuscolo spaziato), più facile da leggere a colpo d'occhio */
+:root[data-style] body .chip,:root body .chip{text-transform:none!important;letter-spacing:0!important;font-family:"Archivo",system-ui,sans-serif!important;font-style:normal!important;font-stretch:100%!important;font-weight:700!important}
+:root[data-style] body .dswitch button{text-transform:none!important;letter-spacing:0!important}
+/* casella sport della home sul telefono: "LIVE" e conteggio su due righe pulite, nome dello sport intero */
+@media (max-width:760px){
+  :root .sptile .spt-count{flex-wrap:wrap;gap:4px 8px;white-space:nowrap;letter-spacing:.02em}
+  :root .sptile.sp-moto .spt-name{font-size:calc(14px*var(--fs))}
+}
+/* striscia delle notizie sul telefono: alta 44 px, così le voci (che scorrono) si toccano meglio */
+@media (max-width:760px){
+  :root .ticker{height:44px}
+  :root .tk-it{min-height:44px;display:inline-flex;align-items:center}
+}
+
+/* app F1 a tutto schermo dentro Sport LIVE (stessa scheda): la Diretta TV resta il lettore unico, sopra l'app */
+body.f1full .f1wrap{position:fixed;inset:0;z-index:100;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);gap:8px}
+body.f1full .f1wrap .f1bar{padding:6px 10px}
+body.f1full .f1wrap .f1txt{display:none}
+body.f1full .f1frame{flex:1 1 auto;height:auto;min-height:0}
+body.f1full .tvdock{z-index:101}
+body.f1full .toast,body.f1full .alerts{z-index:102}
+.f1bar .f1tab{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.f1bar .f1tab:hover,.f1bar .f1tab:focus-visible{color:var(--text)}
+body.f1full .f1full-go{margin-left:auto}

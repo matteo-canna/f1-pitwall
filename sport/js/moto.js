@@ -307,9 +307,22 @@ function mountIndy(ctx,docked){
 function mountF1(ctx){
   const w=document.createElement("section");w.className="f1wrap";
   w.innerHTML='<div class="f1bar"><span class="f1logo">F1</span><span class="f1txt"><b>App F1 completa</b> · pit wall, telemetria, 3D, replay e Diretta TV. Gran Premio e sessione si scelgono dalla sua barra.</span>'+
-    '<a class="btn" href="../" target="_blank" rel="noopener" title="Apri l\'app F1 da sola, a tutto schermo">APRI A TUTTO SCHERMO ↗</a></div>'+
+    '<button type="button" class="btn pri f1full-go" title="L\'app F1 occupa tutto lo schermo, in questa scheda: la Diretta TV continua senza rifare l\'accesso">⛶ A TUTTO SCHERMO</button>'+
+    '<a class="f1tab" href="../" target="_blank" rel="noopener" title="Apre l\'app F1 in un\'altra scheda: lì la Diretta TV riparte da capo e il servizio può chiedere di nuovo l\'accesso">nuova scheda ↗</a></div>'+
     '<iframe class="f1frame" src="../?embed=1" title="F1 Pit Wall" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>';
   ctx.main.appendChild(w);
+  /* A TUTTO SCHERMO nella stessa scheda (non in una nuova): il lettore della Diretta TV resta lo stesso, quindi la diretta continua
+     e NOW, Sky Go, DAZN… non chiedono di nuovo l'accesso. Si esce con ✕, Esc o uscendo dallo schermo intero del browser. */
+  const gb=w.querySelector(".f1full-go");let fsByUs=false;
+  const setFull=on=>{document.body.classList.toggle("f1full",on);gb.textContent=on?"✕ ESCI DA TUTTO SCHERMO":"⛶ A TUTTO SCHERMO";
+    if(on&&!document.fullscreenElement){try{const pr=document.documentElement.requestFullscreen();fsByUs=true;pr&&pr.catch&&pr.catch(()=>{fsByUs=false;});}catch(e){fsByUs=false;}}
+    if(!on&&fsByUs&&document.fullscreenElement){fsByUs=false;try{document.exitFullscreen();}catch(e){}}
+    SL.emit("resize");};
+  gb.addEventListener("click",()=>setFull(!document.body.classList.contains("f1full")));
+  const onFs=()=>{if(!document.fullscreenElement&&fsByUs){fsByUs=false;setFull(false);}};
+  const onKey=e=>{if(e.key==="Escape"&&document.body.classList.contains("f1full")){e.preventDefault();e.stopPropagation();setFull(false);}};
+  document.addEventListener("fullscreenchange",onFs);document.addEventListener("keydown",onKey,true);
+  SL.onCleanup(()=>{document.removeEventListener("fullscreenchange",onFs);document.removeEventListener("keydown",onKey,true);if(document.body.classList.contains("f1full"))setFull(false);});
   /* l'app F1 occupa la pagina: il credito della foto (che resta nelle Impostazioni) le finirebbe sopra */
   document.body.classList.add("f1page");SL.onCleanup(()=>{document.body.classList.remove("f1page");if(UI.tvAnchor)UI.tvAnchor(null);});
   /* SCHERMI in alto: apre gli Schermi dell'app F1 qui dentro (schermo singolo, più schermi, disposizione libera) */
