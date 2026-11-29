@@ -4,8 +4,8 @@
 (function(){
 "use strict";
 const h=SL.h,$=id=>document.getElementById(id);
-const SPN={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"F1 e MotorSport",golf:"Golf"};
-const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a"};
+const SPN={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"F1 e MotorSport",golf:"Golf",hockey:"Hockey"};
+const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a",hockey:"#5bc0eb"};
 
 /* tutti gli eventi conosciuti: oggi (raccoglitore in background) + gli altri giorni della home */
 function allItems(){const L=SL.live,out=[];

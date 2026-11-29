@@ -4,11 +4,11 @@
 (function(){
 "use strict";
 const h=SL.h,UI=SL.ui;
-const SPORTS=["calcio","basket","tennis","rugby","moto","golf"];
-const SPN={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"Motori",golf:"Golf"};
+const SPORTS=["calcio","basket","tennis","rugby","moto","golf","hockey"];
+const SPN={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"Motori",golf:"Golf",hockey:"Hockey"};
 /* durata indicativa per trovare le sovrapposizioni e per il calendario (minuti) */
-const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a"};
-const DUR={calcio:115,basket:150,tennis:120,rugby:110,moto:120,golf:300};
+const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a",hockey:"#5bc0eb"};
+const DUR={calcio:115,basket:150,tennis:120,rugby:110,moto:120,golf:300,hockey:150};
 
 /* titolo leggibile di un evento: squadre o atleti, altrimenti torneo/gara */
 const titleOf=it=>{const L=it.lines||[];if(L.length>=2&&L.every(l=>l.pos==null))return L.slice(0,2).map(l=>String(l.n||"").replace(/^\(\d+\)\s*/,"")).join(" – ");

@@ -1,7 +1,7 @@
 /* Sport LIVE APP — nucleo: dati, orari, preferiti, avvisi, navigazione */
 (function(){
 "use strict";
-const SL=window.SL={sports:{},order:["home","calcio","basket","tennis","rugby","moto","golf"],timers:[],state:{}};
+const SL=window.SL={sports:{},order:["home","calcio","basket","tennis","rugby","moto","golf","hockey"],timers:[],state:{}};
 const $=id=>document.getElementById(id);
 SL.$=$;
 /* bandiere ESPN: a volte {href,alt}, a volte l'indirizzo come testo (con flagAltText a parte) */
@@ -38,11 +38,13 @@ const cache=new Map(),inflight=new Map();
 SL.src={};
 const hostOf=u=>{try{return new URL(u).host;}catch(e){return"";}};
 /* proxy dati (Cloudflare Worker, facoltativo): MotoGP e Superbike senza estensione, su ogni dispositivo */
-SL.PROXIED=["api.motogp.pulselive.com","api.pulselive.worldsbk.com"];
+SL.PROXIED=["api.motogp.pulselive.com","api.pulselive.worldsbk.com","prod-public-api.livescore.com"];
+/* versione dei permessi dati dell'estensione: 1 = MotoGP e Superbike, 2 = anche LiveScore (Coppa Davis) */
+const EXT_NEED={"prod-public-api.livescore.com":2};
 /* indirizzo predefinito del proxy, valido su tutti i dispositivi (vuoto: ognuno lo imposta in ⚙). Istruzioni: proxy/LEGGIMI.md */
 SL.DEFAULT_PROXY="";
 SL.proxyUrl=()=>{const p=String(SL.settings&&SL.settings.proxy||SL.DEFAULT_PROXY||"").trim();return/^https:\/\//i.test(p)?p.replace(/\/+$/,""):"";};
-SL.viaProxy=url=>{const p=SL.proxyUrl();return p&&!SL.extData()&&SL.PROXIED.indexOf(hostOf(url))>=0?p+"/?u="+encodeURIComponent(url):url;};
+SL.viaProxy=url=>{const p=SL.proxyUrl(),host=hostOf(url);if(!p||SL.PROXIED.indexOf(host)<0)return url;return(+SL.extData()||0)>=(EXT_NEED[host]||1)?url:p+"/?u="+encodeURIComponent(url);};
 /* dati di MotoGP e Superbike disponibili: estensione per PC oppure proxy impostato */
 SL.motoData=()=>!!(SL.extData()||SL.proxyUrl());
 /* TV SYNC (anti-spoiler): la pagina mostra i dati com'erano N secondi fa, allineati alla diretta in TV.
@@ -272,7 +274,12 @@ SL.renderTabs=function(){
   t.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===SL.state.sport)));
   if(bn)bn.querySelectorAll("button").forEach(b=>{const on=b.dataset.s===SL.state.sport;b.setAttribute("aria-pressed",String(on));if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   Object.keys(SL.liveCount).forEach(k=>SL.setLive(k,SL.liveCount[k]));
+  requestAnimationFrame(SL.fitTabs);
 };
+/* barra degli sport: se i nomi non ci stanno tutti, gli sport non scelti mostrano solo l'icona (il nome compare passandoci sopra) */
+SL.fitTabs=function(){const t=$("tabs");if(!t||!t.offsetParent)return;t.classList.remove("compact");if(t.scrollWidth>t.clientWidth+2)t.classList.add("compact");
+  const a=t.querySelector('[aria-pressed="true"]');if(a&&t.scrollWidth>t.clientWidth+2)a.scrollIntoView({block:"nearest",inline:"nearest"});};
+{let ft=0;addEventListener("resize",()=>{clearTimeout(ft);ft=setTimeout(SL.fitTabs,150);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>SL.fitTabs());}
 
 SL.start=function(){
   SL.icons.init();

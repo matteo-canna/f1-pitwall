@@ -7,9 +7,9 @@
 /* il sito dell'app: se lo pubblichi altrove aggiungi qui il suo indirizzo (senza / finale) */
 const ALLOWED_ORIGINS = ["https://matteo-canna.github.io"];
 /* gli unici server che il proxy può leggere */
-const ALLOWED_HOSTS = ["api.motogp.pulselive.com", "api.pulselive.worldsbk.com"];
+const ALLOWED_HOSTS = ["api.motogp.pulselive.com", "api.pulselive.worldsbk.com", "prod-public-api.livescore.com"];
 /* secondi di cache: dati freschi per il live timing, ma poche richieste ai server originali */
-const TTL = 15;
+const TTL = 10;
 
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, "Content-Type": "application/json; charset=utf-8" } });
 

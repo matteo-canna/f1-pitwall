@@ -5,13 +5,35 @@
     "action": {
       "type": "modifyHeaders",
       "responseHeaders": [
-        { "header": "x-frame-options", "operation": "remove" },
-        { "header": "content-security-policy", "operation": "remove" }
+        {
+          "header": "x-frame-options",
+          "operation": "remove"
+        },
+        {
+          "header": "content-security-policy",
+          "operation": "remove"
+        }
       ]
     },
     "condition": {
-      "requestDomains": ["nowtv.it", "sky.it", "formula1.com", "dazn.com", "tv8.it", "primevideo.com", "amazon.it", "mediaset.it", "raiplay.it", "rai.it", "nba.com", "supertennis.tv", "hbomax.com"],
-      "resourceTypes": ["sub_frame"]
+      "requestDomains": [
+        "nowtv.it",
+        "sky.it",
+        "formula1.com",
+        "dazn.com",
+        "tv8.it",
+        "primevideo.com",
+        "amazon.it",
+        "mediaset.it",
+        "raiplay.it",
+        "rai.it",
+        "nba.com",
+        "supertennis.tv",
+        "hbomax.com"
+      ],
+      "resourceTypes": [
+        "sub_frame"
+      ]
     }
   },
   {
@@ -20,17 +42,69 @@
     "action": {
       "type": "modifyHeaders",
       "requestHeaders": [
-        { "header": "origin", "operation": "remove" }
+        {
+          "header": "origin",
+          "operation": "remove"
+        }
       ],
       "responseHeaders": [
-        { "header": "access-control-allow-origin", "operation": "set", "value": "*" }
+        {
+          "header": "access-control-allow-origin",
+          "operation": "set",
+          "value": "*"
+        }
       ]
     },
     "condition": {
-      "requestDomains": ["api.motogp.pulselive.com", "api.pulselive.worldsbk.com"],
-      "initiatorDomains": ["matteo-canna.github.io", "localhost"],
-      "requestMethods": ["get"],
-      "resourceTypes": ["xmlhttprequest"]
+      "requestDomains": [
+        "api.motogp.pulselive.com",
+        "api.pulselive.worldsbk.com"
+      ],
+      "initiatorDomains": [
+        "matteo-canna.github.io",
+        "localhost"
+      ],
+      "requestMethods": [
+        "get"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "origin",
+          "operation": "remove"
+        }
+      ],
+      "responseHeaders": [
+        {
+          "header": "access-control-allow-origin",
+          "operation": "set",
+          "value": "*"
+        }
+      ]
+    },
+    "condition": {
+      "requestDomains": [
+        "prod-public-api.livescore.com"
+      ],
+      "initiatorDomains": [
+        "matteo-canna.github.io",
+        "localhost"
+      ],
+      "requestMethods": [
+        "get"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
     }
   }
 ]

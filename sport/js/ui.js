@@ -270,7 +270,9 @@ UI.openSettings=function(){
   $("setSound").checked=!!S.sound;$("setSound").onchange=e=>{S.sound=e.target.checked;SL.saveSettings();};
   couchNow();favRender();
   const ext=SL.ext(),dat=SL.extData();
-  $("extState").innerHTML=ext?(dat?'<span class="tag ok">ESTENSIONE ATTIVA '+h(ext)+'</span> Diretta TV nel riquadro e dati moto disponibili.':'<span class="tag big">ESTENSIONE VECCHIA '+h(ext)+'</span> Funziona la Diretta TV, ma per i dati moto aggiornala con lo zip qui sotto.'):'<span class="tag">ESTENSIONE NON INSTALLATA</span>';
+  $("extState").innerHTML=ext?((+dat||0)>=2?'<span class="tag ok">ESTENSIONE ATTIVA '+h(ext)+'</span> Diretta TV nel riquadro, dati moto e Coppa Davis in tempo reale.':
+    dat?'<span class="tag big">ESTENSIONE DA AGGIORNARE '+h(ext)+'</span> Funzionano Diretta TV e dati moto; per la <b>Coppa Davis in tempo reale</b> scarica la versione nuova qui sotto e premi ↻ in chrome://extensions.':
+    '<span class="tag big">ESTENSIONE VECCHIA '+h(ext)+'</span> Funziona la Diretta TV, ma per i dati moto e la Coppa Davis aggiornala con lo zip qui sotto.'):'<span class="tag">ESTENSIONE NON INSTALLATA</span>';
   $("dlgSettings").showModal();
   SL.emit("settings"); /* TV SYNC, stato fonti, proxy, aggiornamenti: extra.js */
 };
@@ -304,7 +306,7 @@ const SVC={
   hbomax:{n:"HBO Max (Eurosport)",u:"https://play.hbomax.com/",frame:true},
   custom:{n:"Altro sito…",u:"",frame:false}
 };
-const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8","f1tv"],golf:["skygo","now"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
+const SVC_BY={calcio:["dazn","skygo","now","prime","infinity","raiplay","tv8"],basket:["nba","skygo","now","elt"],"basket-eu":["elt","skygo","now","dazn"],tennis:["skygo","now","supertennis","hbomax","raiplay"],rugby:["skygo","now","tv8","raiplay"],moto:["skygo","now","tv8","f1tv"],golf:["skygo","now"],hockey:["skygo","now","dazn","prime"],home:["skygo","now","dazn","prime","raiplay","tv8"]};
 const TV=SL.TV={win:null,at:null,card:null,
   /* lettore unico (diretta nel riquadro, con l'estensione): sta fuori dalle pagine, così cambiando pagina o sport
      non si ricarica, non chiede di nuovo l'accesso e continua a trasmettere lo stesso canale */

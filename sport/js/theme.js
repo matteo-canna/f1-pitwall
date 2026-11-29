@@ -11,6 +11,9 @@ const ICONS={
   tennis:'<circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".2"/><path d="M4.3 6.4c4 2.6 5.1 7.6 2.3 13.1M19.7 17.6c-4-2.6-5.1-7.6-2.3-13.1"/>',
   rugby:'<g transform="rotate(-38 12 12)"><ellipse cx="12" cy="12" rx="10" ry="6.2"/><path d="M7.5 12h9M9.3 10.4v3.2M12 10.4v3.2M14.7 10.4v3.2"/></g>',
   moto:'<path d="M3.5 15.5C3.5 9 7.6 4.5 13.2 4.5c4.7 0 7.8 3.5 7.8 8.1v3.6c0 1.3-1 2.3-2.3 2.3H6c-1.4 0-2.5-1.1-2.5-2.5z"/><path d="M12.4 9.2h8.4v4.1h-6.9c-.8 0-1.5-.7-1.5-1.5z" fill="currentColor"/><path d="M6 14.6h7"/>',
+  /* hockey: bastone e disco */
+  hockey:'<path d="M15.5 2.8L8.6 15.6c-.4.8-1.2 1.2-2.1 1.2H3.5v3h4.4c1.6 0 3-.9 3.8-2.3L18.4 4.2z"/><ellipse cx="17.2" cy="18.6" rx="3.8" ry="1.6" fill="currentColor"/><path d="M13.4 18.6v1.3c0 .9 1.7 1.6 3.8 1.6s3.8-.7 3.8-1.6v-1.3" />',
+  puck:'<ellipse cx="12" cy="10" rx="8.5" ry="3.6"/><path d="M3.5 10v4c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6v-4"/><path d="M3.5 12c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6" stroke-opacity=".45"/>',
   /* golf: bandierina sulla buca e pallina sul green */
   golf:'<path d="M8.5 19.5V2.8"/><path d="M8.5 3.2l9.5 3.4-9.5 3.4z" fill="currentColor"/><ellipse cx="11" cy="19.6" rx="8.5" ry="2.1"/><circle cx="17.6" cy="16.2" r="1.7" fill="currentColor"/>',
   golfball:'<circle cx="12" cy="12" r="9.5"/><g fill="currentColor" stroke="none"><circle cx="9" cy="8" r="1.1"/><circle cx="13.2" cy="7" r="1.1"/><circle cx="16.4" cy="10.6" r="1.1"/><circle cx="11.6" cy="11.4" r="1.1"/><circle cx="7.6" cy="12.6" r="1.1"/><circle cx="14.6" cy="15" r="1.1"/><circle cx="10" cy="16" r="1.1"/></g>',
