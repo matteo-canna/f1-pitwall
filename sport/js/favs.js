@@ -14,12 +14,13 @@ function allItems(){const L=SL.live,out=[];
   return out;}
 /* chi compare in un evento, con la stessa chiave che usano le ★ nelle pagine */
 function people(it){const s=it.sport,out=[],ev=it.ev;
-  if(ev&&ev.home&&ev.away){const eu=s==="basket"&&ev.league&&ev.league!=="nba";
+  if(ev&&ev.home&&ev.away){const eu=s==="basket"&&(ev.league==="el"||ev.league==="ec");
     [ev.home,ev.away].forEach(t=>{const id=eu?"eu:"+(t.code||t.id):t.id;if(id&&t.name)out.push({k:SL.fav.key(s,"team",id),s,n:t.name,img:t.logo||"",ita:false});});}
   else if(it.m&&it.m.p)it.m.p.forEach(p=>{if(p.id&&p.name)out.push({k:SL.fav.key("tennis","player",p.id),s:"tennis",n:p.name,img:p.flag||"",ita:!!p.ita});});
   else if(it.T&&it.T.P)it.T.P.forEach(p=>{if(p.id&&p.name)out.push({k:SL.fav.key("golf","player",p.id),s:"golf",n:p.name,img:p.flag||"",ita:!!p.ita});});
   else(it.lines||[]).forEach(l=>{if(l.pos!=null&&l.n)out.push({k:SL.fav.key(s,"rider",SL.norm(l.n).replace(/\s+/g,"-")),s,n:l.n,img:l.img||"",ita:!!l.ita});});
   return out;}
+SL.favAll=allItems;SL.favPeople=people;
 const isFav=p=>SL.fav.has(p.k)||SL.fav.hasName(p.s,p.n);
 /* l'evento più utile per un preferito: in diretta, poi il prossimo, poi l'ultimo finito */
 function eventOf(f,items){const mine=items.filter(it=>it.sport===f.s&&people(it).some(p=>p.k===f.k||SL.norm(p.n)===SL.norm(f.n)));
@@ -43,6 +44,7 @@ function drawMine(){const L=SL.fav.list,box=$("favMine"),items=allItems();
     return'<div class="fv sp-'+h(f.s)+'" style="--tc:'+(COL[f.s]||"#888")+'">'+
       '<button type="button" class="fv-main"'+(ev?' data-go="'+h(JSON.stringify(ev.go||{sport:f.s}))+'"':' data-go="'+h(JSON.stringify({sport:f.s}))+'"')+' title="Apri">'+
         '<span class="fv-ic">'+SL.ico(f.s||"star")+'</span><span class="fv-tx"><b>'+h(f.n)+'</b><small>'+h(SPN[f.s]||"")+'</small>'+st+(more?'<span class="fv-more">'+h(more)+'</span>':"")+'</span></button>'+
+      '<button type="button" class="fv-pg" data-team="'+h(f.k)+'" data-n="'+h(f.n)+'" aria-label="Scheda di '+h(f.n)+': tutte le partite" title="Scheda: tutte le partite">'+SL.ico("card2")+'</button>'+
       '<button type="button" class="fv-x" data-del="'+h(f.k)+'" aria-label="Togli '+h(f.n)+' dai preferiti" title="Togli dai preferiti">✕</button></div>';}).join("");}
 
 let IDX=null,idxAsk=false;
@@ -75,6 +77,7 @@ function init(){const d=$("dlgFav");if(!d)return;
   d.addEventListener("click",e=>{
     const del=e.target.closest("[data-del]");if(del){e.preventDefault();const f=SL.fav.list.find(x=>x.k===del.dataset.del);if(f)SL.fav.toggle(f);return;}
     const add=e.target.closest(".fvadd");if(add){e.preventDefault();SL.fav.toggle({k:add.dataset.k,n:add.dataset.n,s:add.dataset.s});return;}
+    const tm=e.target.closest("[data-team]");if(tm){e.preventDefault();d.close();SL.openTeam(tm.dataset.team,tm.dataset.n);return;}
     const go=e.target.closest(".fv-main[data-go]");if(go){e.preventDefault();d.close();try{SL.go(JSON.parse(go.dataset.go));}catch(x){}}});
   SL.on("fav",()=>{badge();if(d.open)draw();});
   SL.on("live",()=>{if(d.open)drawMine();});

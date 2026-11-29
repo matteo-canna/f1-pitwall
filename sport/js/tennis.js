@@ -48,7 +48,10 @@ M.homeFeed=async function(day,ttl){
   const key=day===0?"":SL.dayKey(SL.addDays(Date.now(),day));const tgt=SL.dayKey(SL.addDays(Date.now(),day));
   /* più la Coppa Davis (LiveScore), se l'estensione aggiornata o il proxy permettono di leggerla */
   const [A,W,DC]=await Promise.all([week(key,ttl,"atp"),week(key,ttl,"wta"),SL.davis?SL.davis.day(day,ttl).catch(()=>[]):[]]);const matches=A.matches.concat(W.matches);
-  return matches.filter(m=>(m.type==="S"||m.ita||m.live)&&(SL.dayKey(m.date)===tgt||(day===0&&m.live))).map(item).concat(DC);};
+  const mine=matches.filter(m=>(m.type==="S"||m.ita||m.live)&&(SL.dayKey(m.date)===tgt||(day===0&&m.live)));
+  /* la BJK Cup a volte c'è anche su ESPN: in quel caso tengo quella di ESPN e non la ripeto */
+  const espnBjk=mine.some(m=>/Billie Jean King/i.test(m.tourn||""));
+  return mine.map(item).concat(DC.filter(x=>!(espnBjk&&x.go&&x.go.tour==="bjk")));};
 M.onChange=function(p,it){const a=p.m,b=it.m;const nm=b.p.map(x=>x.name).join(" – ");
   const score=b.p[0].sets.map((s,i)=>s.v+"-"+((b.p[1].sets[i]||{}).v||0)).join(" ");
   if(a.state!=="post"&&b.state==="post"){const w=b.p.find(x=>x.winner);return{id:"w:"+b.id,big:w&&w.ita?"VINCE":"FINE",icon:w&&w.ita?"ita":"tennis",title:w?w.name+" vince":nm,text:score+" · "+b.tourn+" "+b.round,color:w&&w.ita?"var(--ita)":"var(--yellow)"};}
@@ -59,7 +62,7 @@ M.onChange=function(p,it){const a=p.m,b=it.m;const nm=b.p.map(x=>x.name).join(" 
 
 /* fatti: n.1 del mondo, primo italiano, ultimo torneo concluso e chi l'ha vinto, prossimo torneo */
 M.facts=async function(st){
-  if(st&&st.tour==="davis"&&SL.davis)return SL.davis.facts();
+  if(st&&SL.davis&&SL.davis.CUPS[st.tour])return SL.davis.facts(st.tour);
   const tour=(st&&st.tour)==="wta"?"wta":"atp",BASE=BASE_OF(tour),TT=tour.toUpperCase();
   const out=[],y=new Date().getFullYear(),now=Date.now();
   const rk=await SL.tryGet(BASE+"rankings",{ttl:36e5});const R=rk&&rk.rankings&&rk.rankings[0]&&rk.rankings[0].ranks;
@@ -92,10 +95,11 @@ M.mount=function(ctx){
   const TOUR=st.tour==="wta"?"wta":"atp",BASE=BASE_OF(TOUR),TT=TOUR.toUpperCase(),W=TOUR==="wta";
   const r0=document.createElement("div");r0.className="row";
   /* Coppa Davis: incontri tra nazioni in tempo reale (davis.js, dati LiveScore) */
-  const dcLive=(SL.live.bySport.tennis||[]).some(x=>x.live&&x.go&&x.go.tour==="davis");
-  r0.appendChild(UI.chips([{k:"atp",n:"ATP · uomini"},{k:"wta",n:"WTA · donne"},{k:"davis",n:"Coppa Davis",live:dcLive},{k:"chal",n:"Challenger · ITF"}],
-    st.tour==="davis"||st.tour==="chal"?st.tour:TOUR,v=>SL.go({tour:v==="atp"?"":v,t:"",e:"",d:""})));
-  if(st.tour==="davis"&&SL.davis){ctx.sub.appendChild(r0);SL.davis.mount(ctx);return;}
+  /* Billie Jean King Cup e Laver Cup: stessa pagina della Coppa Davis */
+  const cupLive=k=>(SL.live.bySport.tennis||[]).some(x=>x.live&&x.go&&x.go.tour===k);
+  r0.appendChild(UI.chips([{k:"atp",n:"ATP · uomini"},{k:"wta",n:"WTA · donne"},{k:"davis",n:"Coppa Davis",live:cupLive("davis")},{k:"bjk",n:"BJK Cup",live:cupLive("bjk")},{k:"laver",n:"Laver Cup",live:cupLive("laver")},{k:"chal",n:"Challenger · ITF"}],
+    ["davis","bjk","laver","chal"].indexOf(st.tour)>=0?st.tour:TOUR,v=>SL.go({tour:v==="atp"?"":v,t:"",e:"",d:""})));
+  if(SL.davis&&SL.davis.CUPS[st.tour]){ctx.sub.appendChild(r0);SL.davis.mount(ctx);return;}
   if(st.tour==="chal"&&SL.davis){ctx.sub.appendChild(r0);SL.davis.mountTour(ctx);return;}
   const r1=document.createElement("div");r1.className="row";const r2=document.createElement("div");r2.className="row";ctx.sub.append(r0,r1,r2);
   const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"tennis");
@@ -168,7 +172,7 @@ M.mount=function(ctx){
       const ms=S.matches.filter(m=>m.p.some(p=>p.id===id)&&m.type==="S").sort((x,y)=>new Date(y.date)-new Date(x.date));const live=ms.find(m=>m.live),nx=ms.find(m=>m.state==="pre"),last=ms.find(m=>m.done);
       const opp=m=>{const o=m.p.find(p=>p.id!==id);return o?o.name:"";};
       const info=live?'<span class="tag live">IN CAMPO</span> vs '+h(opp(live)):nx?"Prossima: vs "+h(opp(nx))+" · "+h(nx.status):last?(last.p.find(p=>p.id===id).winner?"Ha battuto ":"Ha perso con ")+h(opp(last))+" · "+h(last.round):"";
-      return'<div class="tmatch ita" style="grid-template-columns:auto 1fr auto"><b style="font:900 22px/1 var(--f-display);min-width:42px">'+r.current+'</b><span class="pl w"><span>'+h(a.displayName)+'</span>'+SL.star("tennis","player",id,a.displayName)+'</span><span class="muted">'+Number(r.points||0).toLocaleString("it-IT")+' pt</span>'+(info?'<span class="hd" style="grid-column:1/-1">'+info+'</span>':"")+'</div>';}).join("")+'</div>';}
+      return'<div class="tmatch ita" style="grid-template-columns:auto 1fr auto"><b style="font:900 calc(22*var(--u))/1 var(--f-display);min-width:42px">'+r.current+'</b><span class="pl w"><span>'+h(a.displayName)+'</span>'+SL.star("tennis","player",id,a.displayName)+'</span><span class="muted">'+Number(r.points||0).toLocaleString("it-IT")+' pt</span>'+(info?'<span class="hd" style="grid-column:1/-1">'+info+'</span>':"")+'</div>';}).join("")+'</div>';}
   async function loadCal(){const c=cards.cal,y=new Date().getFullYear();
     const [a,b]=await Promise.all([SL.tryGet(BASE+"scoreboard?dates="+y,{ttl:864e5}),SL.tryGet(BASE+"scoreboard?dates="+(y+1),{ttl:864e5})]);
     const all=[].concat((a&&a.events)||[],(b&&b.events)||[]).filter(e=>new Date(e.endDate||e.date)>Date.now()-864e5);all.forEach(e=>{e._tour=TOUR;});

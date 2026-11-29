@@ -112,7 +112,7 @@ X.favIndex=function(){if(IDX)return Promise.resolve(IDX);if(idxP)return idxP;
   idxP=(async()=>{const out=[],add=(s,kind,id,n,img)=>{if(id&&n)out.push({k:SL.fav.key(s,kind,id),s,n,img:img||""});};
     const espnTeams=async(path,sport)=>{const d=await SL.tryGet(SL.ESPN+path+"/teams",{ttl:864e5});
       ((((d||{}).sports||[])[0]||{}).leagues||[]).forEach(l=>(l.teams||[]).forEach(x=>{const t=x.team||{};add(sport,"team",String(t.id),t.displayName,(t.logos&&t.logos[0]&&t.logos[0].href)||"");}));};
-    const jobs=["ita.1","eng.1","esp.1","ger.1","fra.1","uefa.champions"].map(l=>espnTeams("soccer/"+l,"calcio")).concat([espnTeams("basketball/nba","basket")]);
+    const jobs=["ita.1","ita.2","eng.1","esp.1","ger.1","fra.1","uefa.champions","uefa.europa"].map(l=>espnTeams("soccer/"+l,"calcio")).concat([espnTeams("basketball/nba","basket"),espnTeams("hockey/nhl","hockey")]);
     ["atp","wta"].forEach(t=>jobs.push((async()=>{const d=await SL.tryGet(SL.ESPN+"tennis/"+t+"/rankings",{ttl:864e5});
       const R=d&&d.rankings&&d.rankings[0]&&d.rankings[0].ranks||[];R.slice(0,200).forEach(r=>{const a=r.athlete||{};add("tennis","player",String(a.id),a.displayName,SL.flagUrl(a.flag));});})()));
     if(SL.euro&&SL.euro.clubs)jobs.push(SL.euro.clubs().then(L=>(L||[]).forEach(c=>add("basket","team","eu:"+c.code,c.name,c.logo))).catch(()=>{}));
@@ -127,7 +127,7 @@ X.favIndex=function(){if(IDX)return Promise.resolve(IDX);if(idxP)return idxP;
    ===================================================================== */
 const SRC=[
   {n:"ESPN",d:"calcio, NBA, NHL, tennis, rugby, golf, IndyCar",h:["site.api.espn.com","sports.core.api.espn.com"],t:()=>SL.ESPN+"basketball/nba/scoreboard"},
-  {n:"LiveScore",d:"xG, punti del game, Coppa Davis, Challenger, Serie C/D, basket italiano, hockey europeo (estensione 1.2 o proxy)",h:["prod-public-api.livescore.com"],t:()=>"https://prod-public-api.livescore.com/v1/api/app/live/tennis/1?MD=1"},
+  {n:"LiveScore",d:"xG, punti del game, Coppa Davis, BJK Cup, Laver Cup, Challenger, Serie C/D, basket italiano, hockey europeo (estensione 1.2 o proxy)",h:["prod-public-api.livescore.com"],t:()=>"https://prod-public-api.livescore.com/v1/api/app/live/tennis/1?MD=1"},
   {n:"EuroLega / EuroCup",d:"basket europeo",h:["feeds.incrowdsports.com","live.euroleague.net"],t:()=>"https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons"},
   {n:"OpenF1",d:"Formula 1: sessioni e tempi",h:["api.openf1.org"],t:()=>"https://api.openf1.org/v1/sessions?session_key=latest"},
   {n:"Jolpica",d:"Formula 1: classifiche",h:["api.jolpi.ca"],t:()=>"https://api.jolpi.ca/ergast/f1/current/driverStandings.json"},

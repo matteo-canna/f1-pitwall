@@ -25,10 +25,12 @@ function item(ev){const sc=ev.state!=="pre";
 /* basket italiano (Serie A) e Nazionale da LiveScore: anche in home e in "Live ora" */
 const BLS=SL.cfg.basketLS||[],blsOf=k=>BLS.find(c=>c.k===k);
 /* nome della fase FIBA in italiano: "Qualification: Europe: 2nd Round: Group J" → "Qualificazioni Mondiali · Europa · 2° turno · girone J" */
-const fiba=s=>String(s||"").replace(/^Qualification:?\s*/i,"Qualificazioni · ").replace(/Europe/i,"Europa").replace(/(\d)(st|nd|rd|th) Round/i,"$1° turno").replace(/Group/i,"girone").replace(/:\s*/g," · ").replace(/·\s*·/g,"·");
+const fiba=s=>{s=String(s||"");const g=(s.match(/Group\s+(\w+)/i)||[])[1];
+  return(/^Qualification/i.test(s)?"Qualificazioni Mondiali":/eurobasket/i.test(s)?"Europei":/olymp/i.test(s)?"Olimpiadi":/friendl/i.test(s)?"Amichevole":s)+(g?" · girone "+g:"");};
+const itn=n=>SL.davis?SL.davis.natName(n):n;
 function lsItem(m,c){const sc=m.state!=="pre";
   return{id:"basket:ls"+m.id,sport:"basket",comp:c.n==="Serie A"?"Serie A basket":c.n==="Nazionale"?"Italbasket · "+fiba(m.comp):c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.done?m.status:"",important:c.k==="naz",
-    ev:{league:c.k,state:m.state,period:m.periods.length,home:{name:m.home.name,score:m.home.score},away:{name:m.away.name,score:m.away.score},comp:c.n,ita:c.k==="naz",important:c.k==="naz"},
+    ev:{league:c.k,state:m.state,period:m.periods.length,home:{id:"ls"+m.home.id,name:m.home.name,score:m.home.score,logo:m.home.logo},away:{id:"ls"+m.away.id,name:m.away.name,score:m.away.score,logo:m.away.logo},comp:c.n,ita:c.k==="naz",important:c.k==="naz"},
     sig:m.home.score+"-"+m.away.score+"|"+m.state+"|"+m.clock,
     lines:[{n:m.home.name,img:m.home.logo,v:sc?m.home.score:"",lose:m.done&&m.win===2},{n:m.away.name,img:m.away.logo,v:sc?m.away.score:"",lose:m.done&&m.win===1}],
     foot:m.live?m.clock:"",go:{sport:"basket",c:c.k,e:m.id,d:SL.dayOff(m.date)||""}};}
@@ -58,8 +60,8 @@ M.facts=async function(st){
     const r=T[0]&&T[0].rows[0];if(r&&c.k!=="naz")out.push({l:"Capolista",v:r.name+" · "+r.pts+" pt"});
     if(c.k==="naz"){const ev=((stg&&stg.Events)||[]).filter(e=>[].concat(e.T1||[],e.T2||[]).some(t=>t.Nm==="Italy"));const now=Date.now();
       const last=ev.filter(e=>L.state(e).done).sort((a,b)=>L.dt(b.Esd)-L.dt(a.Esd))[0],next=ev.filter(e=>L.state(e).state==="pre").sort((a,b)=>L.dt(a.Esd)-L.dt(b.Esd))[0];
-      if(last)out.push({l:"Ultimo risultato",v:last.T1[0].Nm.replace("Italy","Italia")+" "+last.Tr1+"–"+last.Tr2+" "+last.T2[0].Nm.replace("Italy","Italia")});
-      if(next)out.push({l:"Prossima",v:next.T1[0].Nm.replace("Italy","Italia")+" – "+next.T2[0].Nm.replace("Italy","Italia")+" · "+SL.when(L.dt(next.Esd).toISOString())});}
+      if(last)out.push({l:"Ultimo risultato",v:itn(last.T1[0].Nm)+" "+last.Tr1+"–"+last.Tr2+" "+itn(last.T2[0].Nm)});
+      if(next)out.push({l:"Prossima",v:itn(next.T1[0].Nm)+" – "+itn(next.T2[0].Nm)+" · "+SL.when(L.dt(next.Esd).toISOString())});}
     return out;}
   if(st&&EU.comps[st.c])return EU.facts(st.c);
   const [a,b,c]=await Promise.all([dayGames(0,60000),dayGames(-1,900000),dayGames(1,900000)]);const all=a.concat(b,c);

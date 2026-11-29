@@ -31,7 +31,10 @@ V.mount=function(ctx,cfg){
     r.appendChild(UI.chips(G.map(x=>({k:x.k,n:x.n})),g.k,v=>SL.go({g:v,e:"",d:""})));ctx.sub.appendChild(r);}
   const r2=document.createElement("div");r2.className="row";r2.appendChild(UI.daynav(day,v=>SL.go({d:v||"",e:""})));
   const nextBox=document.createElement("span");nextBox.className="muted";r2.appendChild(nextBox);ctx.sub.appendChild(r2);
-  if(cfg.note){const r3=document.createElement("div");r3.className="row";r3.innerHTML='<span class="muted">'+cfg.note+'</span>';ctx.sub.appendChild(r3);}
+  /* fonte dei dati: una piccola etichetta (come STIMATO); la spiegazione completa si apre toccandola */
+  if(cfg.note){const r3=document.createElement("div");r3.className="row srcrow";const ls=/LiveScore/.test(cfg.note),lab=cfg.tag||(ls?"LIVESCORE · NON UFFICIALE":/ESPN/.test(cfg.note)?"DATI ESPN":"INFO");
+    r3.innerHTML='<button type="button" class="tag srctag'+(ls?" big":"")+'" aria-expanded="false" title="Da dove arrivano i dati">'+lab+' <span aria-hidden="true">ⓘ</span></button><span class="muted srcnote" hidden>'+cfg.note+'</span>';
+    r3.firstChild.addEventListener("click",()=>{const n=r3.lastChild,open=n.hidden;n.hidden=!open;r3.firstChild.setAttribute("aria-expanded",String(open));});ctx.sub.appendChild(r3);}
   const per=PER[sport]||"tempo";
   const DEFS=[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"match",n:"Partita",sz:2,hero:true},{k:"multi",n:"Partite",sz:2}];
   if(sport==="soccer")DEFS.push({k:"events",n:"Eventi",sz:2},{k:"lineups",n:"Formazioni",sz:2},{k:"stats",n:"Statistiche",sz:2},{k:"shots",n:"Mappa tiri · xG",sz:2,couch:false});

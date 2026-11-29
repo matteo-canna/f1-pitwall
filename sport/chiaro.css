@@ -1,0 +1,55 @@
+/* Sport LIVE APP — aspetto chiaro
+   Si attiva da solo quando il telefono o il computer usano l'aspetto chiaro (dark-mode.md: niente interruttore
+   nell'app, segue il sistema). Resta scuro lo stile «Regia TV» (grafica da sovrimpressione) e sulle Smart TV.
+   chiaro-auto.css (generato) converte i colori scuri scritti fissi; qui ci sono i colori di base e le rifiniture. */
+
+/* ---------- colori di base: contrasti calcolati su bianco (testo almeno 4,5:1) ---------- */
+html[data-scheme="light"]{
+  --bg:#eef1f6;--line:#cfd6e2;--text:#0d1320;--muted:#4a5468;--dim:#5f697d;
+  --cyan:#0a7ba3;--green:#13804b;--yellow:#8a6300;--red:#cf2530;--purple:#6b34c2;--blue:#2457c5;--orange:#b0530b;--ita:#16773f;
+  --veil:linear-gradient(180deg,rgba(242,245,250,.80) 0%,rgba(242,245,250,.88) 38%,rgba(242,245,250,.94) 75%,rgba(242,245,250,.97) 100%);
+  color-scheme:light}
+html[data-scheme="light"] body{--panel:color-mix(in srgb,#ffffff 94%,var(--tint,#ffffff));--panel2:color-mix(in srgb,#f1f4f8 90%,var(--tint,#f1f4f8))}
+:root[data-scheme="light"]{--panel:#ffffff;--panel2:#f1f4f8}
+html[data-scheme="light"] body[data-sport="home"]{--bgl:
+  radial-gradient(900px 620px at 6% 10%,rgba(47,191,113,.16),transparent 70%),
+  radial-gradient(820px 600px at 94% 14%,rgba(245,128,62,.14),transparent 70%),
+  radial-gradient(900px 700px at 84% 96%,rgba(63,167,214,.14),transparent 70%),
+  radial-gradient(760px 620px at 12% 92%,rgba(216,180,90,.13),transparent 70%),
+  linear-gradient(180deg,#f4f6fa,#e9edf4)}
+/* le foto degli sport restano, molto velate */
+html[data-scheme="light"] body::before{filter:saturate(.8)}
+
+/* ---------- riquadri: carta bianca con la cornice nel colore dello sport ---------- */
+html[data-scheme="light"][data-frame] .card{background:color-mix(in srgb,#ffffff 92%,transparent);
+  --ring:color-mix(in srgb,var(--sa) 70%,#ffffff);
+  box-shadow:0 0 0 1px rgba(20,30,50,.10),0 0 0 4px var(--ring),0 0 0 5px rgba(20,30,50,.10),0 3px 0 5px color-mix(in srgb,var(--sa) 45%,#c9d0dc),
+    0 18px 34px -14px rgba(20,30,50,.28)}
+html[data-scheme="light"][data-frame] .card:not(.full):hover{--ring:var(--sa)}
+html[data-scheme="light"][data-frame] .card::before{background:radial-gradient(520px circle at var(--gx,30%) var(--gy,-25%),rgba(255,255,255,.35),transparent 60%)}
+html[data-scheme="light"][data-frame] .card::after{--b:radial-gradient(circle at center,#ffffff 0 1.5px,#9aa3b5 1.6px 2.4px,transparent 2.6px)}
+html[data-scheme="light"][data-frame] .card>header{background:linear-gradient(90deg,color-mix(in srgb,var(--sa) 22%,#ffffff),rgba(255,255,255,.6) 65%,transparent)}
+html[data-scheme="light"][data-frame] .card>header h2{color:#0b0f19}
+html[data-scheme="light"][data-frame] .card>header h2::before{background:#0b0f19}
+html[data-scheme="light"][data-frame] .grid>.subbar.ingrid{box-shadow:0 0 0 1px rgba(20,30,50,.10),0 0 0 3px color-mix(in srgb,var(--sa) 45%,#ffffff),0 14px 30px -14px rgba(20,30,50,.25)}
+html[data-scheme="light"] .card{backdrop-filter:none}
+
+/* ---------- barra in alto, striscia notizie, barra in basso ---------- */
+html[data-scheme="light"] .top{background:color-mix(in srgb,#ffffff 90%,transparent)}
+html[data-scheme="light"] .logo span{background:#0d1320;color:#ffffff}
+@media (max-width:760px){
+  :root[data-scheme="light"] .bnav{background:color-mix(in srgb,#ffffff 82%,transparent);box-shadow:0 -8px 20px -14px rgba(20,30,50,.35)}
+  :root[data-scheme="light"] .bnav button[aria-pressed="true"]{background:rgba(13,19,32,.05);color:color-mix(in srgb,var(--tabc) 55%,#000)}
+}
+html[data-scheme="light"] .tabs button[aria-pressed="true"]{color:#0b0f19}
+
+/* ---------- testi nel colore dello sport: scuriti per restare leggibili su bianco ---------- */
+html[data-scheme="light"] .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--sa) 18%,#ffffff);color:var(--text)}
+html[data-scheme="light"] .tag.big{border-color:var(--yellow);color:var(--yellow)}
+html[data-scheme="light"] .tag.ok{border-color:var(--green);color:var(--green)}
+html[data-scheme="light"] .favq{background:#ffffff}
+html[data-scheme="light"] dialog::backdrop{background:rgba(20,30,50,.45)}
+html[data-scheme="light"] .vhead h1{text-shadow:none}
+/* agenda e 2×2: i filtri scelti restano neutri (scuri su chiaro) */
+html[data-scheme="light"] body:is([data-sport="agenda"],[data-sport="multi"]) .chip[aria-pressed="true"],
+html[data-scheme="light"] body:is([data-sport="agenda"],[data-sport="multi"]) .btn.pri{background:#0d1320;border-color:#0d1320;color:#ffffff}

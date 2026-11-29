@@ -68,18 +68,29 @@ SL.get=async function(url,opt){
       const r=await fetch(real,{signal:ctl?ctl.signal:undefined,cache:"no-store",credentials:"omit"});
       if(!r.ok)throw new Error("HTTP "+r.status);
       const v=await r.json();cache.set(url,{t:Date.now(),v});remember(url,v);
+      /* senza rete il service worker restituisce l'ultima risposta salvata: lo dico (sw.js) */
+      const off=r.headers.get("X-SL-Offline");if(off)SL.netOffline(+off||0);
       S.ok=true;S.ms=Math.round(performance.now()-t0);S.t=Date.now();S.okT=S.t;S.n++;S.msg="";S.proxy=real!==url;
-      SL.netOk(url);return late(url,v);
+      if(!off)SL.netOk(url);return late(url,v);
     }catch(e){S.ok=false;S.t=Date.now();S.e++;S.msg=e&&e.name==="AbortError"?"tempo scaduto":(e&&e.message)||"errore";S.proxy=real!==url;
       SL.netErr(url,e);if(c)return late(url,c.v);throw e;}
     finally{clearTimeout(to);inflight.delete(url);}
   })();
   inflight.set(url,p);return p;
 };
+/* stemma o foto che non si carica: niente icona di immagine rotta (lo spazio resta, la scritta accanto basta) */
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.keep)t.style.visibility="hidden";},true);
 SL.tryGet=async(url,opt)=>{try{return await SL.get(url,opt);}catch(e){return null;}};
 const net={err:0,last:0};
-SL.netOk=()=>{net.err=0;};
+SL.netOk=()=>{net.err=0;if(offT&&navigator.onLine!==false)SL.netBack();};
 SL.netErr=(u,e)=>{net.err++;net.last=Date.now();if(net.err===3)SL.toast("Una fonte dati non risponde. Riprovo da solo tra poco.");console.warn("[dati]",u,e&&e.message);};
+/* senza rete: barra in alto con l'ora degli ultimi dati salvati; sparisce quando la rete torna */
+let offT=0;
+SL.netOffline=function(t){if(t&&(!offT||t<offT))offT=t;const b=SL.$("netBar")||(()=>{const x=document.createElement("div");x.id="netBar";x.className="netbar";x.setAttribute("role","status");document.body.appendChild(x);return x;})();
+  b.innerHTML='<b>SENZA RETE</b><span>'+(offT?"Dati salvati alle "+SL.fmtTime(offT)+(SL.dayKey(offT)!==SL.dayKey(Date.now())?" di "+SL.fmtDay(offT):""):"Dati salvati")+'. Si aggiornano da soli quando torna la connessione.</span>';b.hidden=false;
+  const tb=SL.$("top");b.style.top=Math.max(8,Math.round(tb&&!tb.hidden?tb.getBoundingClientRect().bottom+8:8))+"px";};
+SL.netBack=function(){offT=0;const b=SL.$("netBar");if(b&&!b.hidden){b.hidden=true;SL.toast("Connessione tornata: dati di nuovo in diretta.");SL.timers.forEach(t=>t.now&&t.now());}};
+addEventListener("offline",()=>SL.netOffline(0));addEventListener("online",SL.netBack);
 SL.ESPN="https://site.api.espn.com/apis/site/v2/sports/";
 SL.ESPN2="https://site.api.espn.com/apis/v2/sports/";
 
@@ -169,9 +180,15 @@ SL.isTVLike=()=>{const ua=navigator.userAgent||"";
   if(/iPad/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return true;
   return false;};
 SL.couch=()=>SL.settings.couch==="on"||(SL.settings.couch==="auto"&&SL.isTVLike());
+/* aspetto chiaro o scuro: segue il sistema (dark-mode.md, nessun interruttore nell'app).
+   Restano scuri lo stile «Regia TV» (grafica da TV) e le Smart TV, dove la pagina chiara abbaglierebbe */
+SL.isSmartTV=()=>/SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]|CrKey|GoogleTV|Android TV|AppleTV|Viera|Philips|Hisense|VIDAA/i.test(navigator.userAgent||"");
+SL.light=()=>{try{return SL.settings.style!=="regia"&&!SL.isSmartTV()&&matchMedia("(prefers-color-scheme: light)").matches;}catch(e){return false;}};
 SL.applyLook=()=>{const r=document.documentElement;r.dataset.style=SL.settings.style;r.dataset.couch=SL.couch()?"1":"0";
   r.dataset.frame="stadio3d"; /* riquadri: cornice da tabellone + spessore e inclinazione 3D */
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=SL.settings.style==="regia"?"#04060c":"#090d16";};
+  const light=SL.light();r.dataset.scheme=light?"light":"dark";
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=light?"#f4f6fa":SL.settings.style==="regia"?"#04060c":"#090d16";};
+try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{SL.applyLook();SL.emit("scheme");});}catch(e){}
 
 /* ---------- estensione per PC ---------- */
 SL.ext=()=>document.documentElement.getAttribute("data-f1pw-tv");
@@ -265,14 +282,9 @@ SL.renderTabs=function(){
     t.innerHTML=SL.order.map(k=>{const m=SL.sports[k],full=m.tab||m.name,short=TABSHORT[k]||full;return'<button type="button" class="sp-'+k+'" data-s="'+k+'" style="--tabc:'+m.color+'" aria-pressed="false" title="'+SL.h(m.name)+'" aria-label="'+SL.h(m.name)+'">'+SL.ico(k)+'<span class="tl">'+SL.h(full)+'</span>'+(short!==full?'<span class="ts">'+SL.h(short)+'</span>':'')+'<span class="ln"></span></button>';}).join("");
     t.addEventListener("click",e=>{const b=e.target.closest("button");if(b)SL.goSport(b.dataset.s);});
   }
-  /* telefono: la stessa scelta in una barra in basso (icona grande e nome corto) */
-  const bn=$("bnav");
-  if(bn&&!bn.children.length){
-    bn.innerHTML=SL.order.map(k=>{const m=SL.sports[k];return'<button type="button" class="sp-'+k+'" data-s="'+k+'" style="--tabc:'+m.color+'" aria-pressed="false" aria-label="'+SL.h(m.name)+'">'+SL.ico(k)+'<span class="bl">'+SL.h(TABSHORT[k]||m.tab||m.name)+'</span><span class="ln"></span></button>';}).join("");
-    bn.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;SL.goSport(b.dataset.s);});
-  }
+  /* telefono: barra in basso con Live, gli sport scelti e «Altro» (nav.js) */
   t.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===SL.state.sport)));
-  if(bn)bn.querySelectorAll("button").forEach(b=>{const on=b.dataset.s===SL.state.sport;b.setAttribute("aria-pressed",String(on));if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+  if(SL.nav)SL.nav.bnav();
   Object.keys(SL.liveCount).forEach(k=>SL.setLive(k,SL.liveCount[k]));
   requestAnimationFrame(SL.fitTabs);
 };
@@ -295,5 +307,9 @@ SL.start=function(){
   SL.route();
   SL.sports.home.background&&SL.sports.home.background();
   if(window.SLintro)window.SLintro.ready(); /* pagina pronta: la sigla d'apertura può chiudersi */
+  /* app installabile e utilizzabile senza rete (sw.js); non nelle finestre secondarie né dentro un riquadro */
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&!SL.inFrame)
+    addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn("[sw]",e&&e.message)));
+  if(navigator.onLine===false)SL.netOffline(0);
 };
 })();

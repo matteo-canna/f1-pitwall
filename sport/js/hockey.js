@@ -18,6 +18,7 @@ const COMPS=[
   {k:"cze",n:"Extraliga (Rep. Ceca)",groups:[{k:"x",n:"Extraliga",ccd:"czech-republic",snm:/^Extraliga/i}]}
 ];
 const compOf=k=>COMPS.find(c=>c.k===k);
+M.comps=COMPS.map(c=>({k:c.k,n:c.n}));
 const itaName=n=>ITA.test(n||"");
 
 /* ---------- NHL da ESPN, nello stesso formato delle partite LiveScore ---------- */
@@ -42,7 +43,7 @@ const NHL={src:["site.api.espn.com"],
 /* ---------- home, "Live ora", avvisi ---------- */
 function item(m,c){const sc=m.state!=="pre";
   return{id:"hockey:"+m.id,sport:"hockey",comp:c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.status,important:m.home.ita||m.away.ita,
-    ev:{state:m.state,home:{name:m.home.name,score:m.home.score},away:{name:m.away.name,score:m.away.score},comp:c.n,ita:m.home.ita||m.away.ita},
+    ev:{state:m.state,home:{id:(m.src==="espn"?"":"ls")+m.home.id,name:m.home.name,score:m.home.score,logo:m.home.logo},away:{id:(m.src==="espn"?"":"ls")+m.away.id,name:m.away.name,score:m.away.score,logo:m.away.logo},comp:c.n,ita:m.home.ita||m.away.ita},
     sig:m.home.score+"-"+m.away.score+"|"+m.state+"|"+m.periods.length,
     lines:[{n:m.home.name,img:m.home.logo,v:sc?m.home.score:"",lose:m.done&&+m.home.score<+m.away.score},{n:m.away.name,img:m.away.logo,v:sc?m.away.score:"",lose:m.done&&+m.away.score<+m.home.score}],
     foot:m.live?m.clock:"",go:{sport:"hockey",c:c.k,e:m.id,d:SL.dayOff(m.date)||""}};}
