@@ -5,7 +5,7 @@ const $=SL.$,h=SL.h;
 const SZN={1:"S",2:"M",3:"L"};
 const UI=SL.ui={sport:null,defs:[],cards:{}};
 
-UI.reset=function(sport){UI.sport=sport;UI.defs=[];UI.cards={};document.body.classList.remove("has-full");if(UI._ro){UI._ro.disconnect();UI._ro=null;}if(UI.tvState)UI.tvState();};
+UI.reset=function(sport){UI.sport=sport;UI.defs=[];UI.cards={};UI.scrAlt=null;document.body.classList.remove("has-full");if(UI._ro){UI._ro.disconnect();UI._ro=null;}if(UI.tvState)UI.tvState();};
 UI.sizes=()=>{const q=SL.qs.get("sz");if(q&&window.isFollower()){const o={};q.split(",").forEach(p=>{const [k,v]=p.split(":");o[k]=+v;});return o;}return SL.store.get("sz2."+UI.sport,{});};
 UI.setSize=(k,v)=>{const s=SL.store.get("sz2."+UI.sport,{});s[k]=v;SL.store.set("sz2."+UI.sport,s);};
 UI.hidden=()=>SL.store.get("hid."+UI.sport,[]);

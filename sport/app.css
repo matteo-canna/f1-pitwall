@@ -1279,8 +1279,8 @@ html[data-couch="1"] .dstage .dside{opacity:.9}
 /* tablet: scorrono di lato, Oggi più larga */
 @media (max-width:1279px){
   .dcols.dstage{display:flex}
-  .dstage .dcol{flex:0 0 calc(44% - 7px)}
-  .dstage .dtoday{flex-basis:calc(62% - 7px)}
+  .dstage .dcol{flex:0 0 calc(50% - 7px)}
+  .dstage .dtoday{flex-basis:calc(50% - 7px)}
   .dstage .dside{margin-top:18px}
 }
 /* telefono: una colonna alla volta, Oggi per prima */
@@ -1845,3 +1845,38 @@ body.tv-playing .top{background:var(--bg)}
 body.tv-playing .ticker{background:#060910}
 body.tv-playing .grid>.subbar.ingrid{background:rgba(8,11,20,.92)}
 body.tv-playing .card.tilting{will-change:auto}
+
+/* ---------- barra in alto: tutti gli sport sempre visibili ----------
+   sotto i 1700 px nomi corti (Live, Motori) e la versione passa nelle Impostazioni; sotto i 1400 px via data e ora;
+   tra 761 e 1199 px gli sport non scelti mostrano solo l'icona (il nome compare passandoci sopra) */
+.tabs button .ts{display:none}
+@media (max-width:1699px){
+  .top .ver{display:none}
+  .tabs button:has(.ts) .tl{display:none}
+  .tabs button .ts{display:inline}
+  .tabs button{padding-left:10px;padding-right:10px;gap:6px}
+}
+@media (max-width:1399px){.top .clock,html[data-couch="1"] .top .clock{display:none}}
+@media (min-width:761px) and (max-width:1199px){
+  .tabs button:not([aria-pressed="true"]) :is(.tl,.ts){display:none}
+  .tabs button:not([aria-pressed="true"]){padding-left:9px;padding-right:9px}
+}
+/* modalità divano (TV): testi grandi, quindi nomi corti e versione nelle Impostazioni anche sugli schermi larghi */
+html[data-couch="1"] .top .ver{display:none}
+html[data-couch="1"] .tabs button:has(.ts) .tl{display:none}
+html[data-couch="1"] .tabs button .ts{display:inline}
+html[data-couch="1"] .tabs button{padding-left:12px;padding-right:12px;gap:7px}
+/* telefono: in alto solo i pulsanti principali (la striscia notizie si chiude con ✕ e si riapre dalle Impostazioni) */
+@media (max-width:760px){#btnTicker{display:none!important}}
+/* telefono, intestazione affollata: titolo e ⋯ sulla prima riga, il sottotitolo intero sulla riga sotto */
+@media (max-width:760px){
+  .card>header.hwrap>.sub{order:3;flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+  .card>header.hwrap>h2{flex:0 1 auto;max-width:calc(100% - 58px);white-space:normal;overflow-wrap:anywhere}
+  .card>header.hwrap>.mbtn{align-self:flex-start}
+}
+body.f1page .photocredit{display:none!important}
+/* mazzo dei giorni: in fondo alle schede la lista sfuma invece di tagliarsi a metà partita (c'è altro scorrendo) */
+.dcols.stacked>section>.dbody{padding-bottom:34px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 38px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 38px),transparent)}
+/* home: "F1 e MotorSport" intero nella casella (il carattere delle moto è largo) */
+.sptile.sp-moto .spt-name{font-size:calc(19.5px*var(--fs))}
+html[data-couch="1"] .sptile.sp-moto .spt-name{font-size:calc(24px*var(--fs))}

@@ -34,11 +34,11 @@ async function indySeason(ttl){const y=new Date().getFullYear();
 const indyState=e=>((e.status||{}).type||{}).state||"pre";
 const indyComp=e=>{const cps=e.competitions||[];return cps.filter(x=>(x.competitors||[]).length).pop()||cps[cps.length-1]||{};};
 function indyRows(e){return((indyComp(e).competitors)||[]).slice().sort((a,b)=>(a.order||99)-(b.order||99)).map(x=>{const a=x.athlete||{};
-  return{pos:x.order,name:a.displayName||"",flag:(a.flag||{}).href||"",cc:(a.flag||{}).alt||"",ita:/ital/i.test((a.flag||{}).alt||""),win:!!x.winner,id:String(a.id||x.id||"")};});}
+  return{pos:x.order,name:a.displayName||"",flag:SL.flagUrl(a.flag),cc:SL.flagAlt(a),ita:/ital/i.test(SL.flagAlt(a))||/\/ita\.png/i.test(SL.flagUrl(a.flag)),win:!!x.winner,id:String(a.id||x.id||"")};});}
 async function indyStandings(){const d=await SL.tryGet(SL.ESPN2+"racing/irl/standings",{ttl:36e5});if(!d)return[];const en=[];
   (function w(n){if(!n)return;if(n.standings&&n.standings.entries)n.standings.entries.forEach(x=>en.push(x));(n.children||[]).forEach(w);})(d);
   const st=(x,k)=>{const v=(x.stats||[]).find(z=>z.name===k);return v?v.value:null;};
-  return en.map(x=>({name:x.athlete.displayName,flag:(x.athlete.flag||{}).href||"",ita:/ital/i.test((x.athlete.flag||{}).alt||""),id:String(x.athlete.id),rank:st(x,"rank")||99,pts:st(x,"championshipPts")||0,wins:st(x,"wins")})).sort((a,b)=>a.rank-b.rank);}
+  return en.map(x=>({name:x.athlete.displayName,flag:SL.flagUrl(x.athlete.flag),ita:/ital/i.test(SL.flagAlt(x.athlete))||/\/ita\.png/i.test(SL.flagUrl(x.athlete.flag)),id:String(x.athlete.id),rank:st(x,"rank")||99,pts:st(x,"championshipPts")||0,wins:st(x,"wins")})).sort((a,b)=>a.rank-b.rank);}
 
 /* ---------- home e avvisi ---------- */
 M.homeFeed=async function(day,ttl){
@@ -310,5 +310,12 @@ function mountF1(ctx){
     '<a class="btn" href="../" target="_blank" rel="noopener" title="Apri l\'app F1 da sola, a tutto schermo">APRI A TUTTO SCHERMO ↗</a></div>'+
     '<iframe class="f1frame" src="../?embed=1" title="F1 Pit Wall" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>';
   ctx.main.appendChild(w);
+  /* l'app F1 occupa la pagina: il credito della foto (che resta nelle Impostazioni) le finirebbe sopra */
+  document.body.classList.add("f1page");SL.onCleanup(()=>document.body.classList.remove("f1page"));
+  /* SCHERMI in alto: apre gli Schermi dell'app F1 qui dentro (schermo singolo, più schermi, disposizione libera) */
+  UI.scrTip="apre gli Schermi dell'app F1";
+  UI.scrAlt=()=>{const f=w.querySelector(".f1frame");
+    const go=()=>{try{const b=f&&f.contentDocument&&f.contentDocument.getElementById("msBtn");if(b){f.scrollIntoView({block:"start",behavior:"smooth"});b.click();return true;}}catch(e){}return false;};
+    if(!go()){SL.toast("Apro gli Schermi dell'app F1…");let n=0;const t=setInterval(()=>{if(go()||++n>40)clearInterval(t);},250);SL.onCleanup(()=>clearInterval(t));}};
 }
 })();

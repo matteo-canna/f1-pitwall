@@ -170,7 +170,9 @@ SL.dayDeck=function(o){
   const cols=o.box.querySelector(".dcols"),sw=o.box.querySelector(".dswitch");
   const imp=x=>x.important?1:0;
   const byTime=(a,b)=>(new Date(a.date)-new Date(b.date))||(imp(b)-imp(a))||(SPORTS.indexOf(a.sport)-SPORTS.indexOf(b.sport));
-  function group(id,title,list,opt){opt=opt||{};if(!list.length)return"";const max=opt.max||40,open=OPEN[id],show=open?list:list.slice(0,max);
+  /* o.max: tetto di caselle per gruppo (es. home del calcio: poche caselle, il resto con "Mostra altri"); le dirette si vedono sempre tutte */
+  const cap=(id,v)=>{if(!o.max||id==="live")return v;const m=typeof o.max==="function"?o.max():o.max;return Math.min(v,m||v);};
+  function group(id,title,list,opt){opt=opt||{};if(!list.length)return"";const max=cap(id,opt.max||40),open=OPEN[id],show=open?list:list.slice(0,max);
     const tile=x=>SL.homeTile(x,{big:!!opt.big});
     let html='<div class="dgroup'+(opt.cls?" "+opt.cls:"")+'"><h3 class="dgh">'+title+' <span class="c">'+list.length+'</span></h3><div class="dgrid">';
     if(opt.slots){let last="";show.forEach(x=>{const k=x.allDay?"all":x.tbd?"tbd":SL.fmtTime(x.date);if(k!==last){last=k;html+='<div class="dslot">'+(k==="all"?"Tutto il giorno":k==="tbd"?"Orario da definire":h(k))+'</div>';}html+=tile(x);});}
@@ -195,7 +197,9 @@ SL.dayDeck=function(o){
     else{const pre=all.slice().sort(sortP);html=group("d"+d,"In programma",pre,{slots:true,max:30,big});}
     if(d===0&&!html&&wait.length){body.innerHTML=note+'<div class="loading">Carico</div>';return;}
     body.innerHTML=(d===0?note:"")+(html||'<div class="dempty">'+SL.ico(o.icon?o.icon():"home")+'<span>'+o.empty(d)+'</span></div>');}
-  function drawCols(){DAYS.forEach(drawCol);}
+  function drawCols(){DAYS.forEach(drawCol);relayoutSoon();}
+  /* il contenuto cambia (dati arrivati, "mostra altri"): ricalcolo l'altezza del mazzo */
+  let rlT=0;const relayoutSoon=()=>{cancelAnimationFrame(rlT);rlT=requestAnimationFrame(()=>{if(cols.classList.contains("stacked"))layoutStage();});};
   /* "mostra altri" → apre il gruppo */
   o.box.addEventListener("click",e=>{const more=e.target.closest(".dmore");if(more){OPEN[more.dataset.open]=1;drawCols();}});
   /* telefono e tablet: le colonne scorrono di lato; i pulsanti dei giorni portano alla colonna */
@@ -216,7 +220,11 @@ SL.dayDeck=function(o){
       const d=+s.dataset.day;s.classList.toggle("dtoday",d===0);s.classList.toggle("dside",d!==0);});cols.style.height="";return;}
     cols.classList.add("stacked");
     const W=Math.round(Math.min(couch?760:660,Math.max(460,C*0.40))),ml=(C-W)/2,room=ml;
-    const H=Math.round(Math.max(540,Math.min(innerHeight-120,couch?1150:1000))),drop=26;
+    /* altezza: quella dello schermo, ma non più del contenuto (giorni con poche partite: niente spazio vuoto) */
+    let nat=0;cols.querySelectorAll("section[data-day]").forEach(s=>{const bd=s.querySelector(".dbody"),last=bd&&bd.lastElementChild;
+      if(last)nat=Math.max(nat,last.offsetTop+last.offsetHeight+22);else nat=1e9;});
+    if(cols.querySelector(".dbody>.loading"))nat=1e9; /* ancora in caricamento: altezza piena */
+    const H=Math.round(Math.max(420,Math.min(innerHeight-120,couch?1150:1000,nat||1e9))),drop=26;
     /* quanto si vede di ogni scheda dietro, dalla più vicina alla più lontana */
     const visOf=n=>{if(n===1)return[Math.round(Math.min(W*0.58,room*0.6))];
       if(n===2){const v1=Math.round(Math.min(W*0.58,room*0.6));return[v1,Math.round(Math.max(150,Math.min(W*0.45,room-v1)))];}

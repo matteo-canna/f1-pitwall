@@ -4,6 +4,9 @@
 const SL=window.SL={sports:{},order:["home","calcio","basket","tennis","rugby","moto","golf"],timers:[],state:{}};
 const $=id=>document.getElementById(id);
 SL.$=$;
+/* bandiere ESPN: a volte {href,alt}, a volte l'indirizzo come testo (con flagAltText a parte) */
+SL.flagUrl=f=>typeof f==="string"?f:(f&&f.href)||"";
+SL.flagAlt=a=>a?((a.flag&&typeof a.flag==="object"&&a.flag.alt)||a.flagAltText||""):"";
 SL.h=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 SL.qs=new URLSearchParams(location.search);
 
@@ -256,7 +259,8 @@ const TABSHORT={home:"Live",moto:"Motori"};
 SL.renderTabs=function(){
   const t=$("tabs");
   if(!t.children.length){
-    t.innerHTML=SL.order.map(k=>{const m=SL.sports[k];return'<button type="button" class="sp-'+k+'" data-s="'+k+'" style="--tabc:'+m.color+'" aria-pressed="false">'+SL.ico(k)+SL.h(m.tab||m.name)+'<span class="ln"></span></button>';}).join("");
+    /* nome intero e nome corto: sugli schermi meno larghi la barra usa quello corto (e sotto i 1200 px solo l'icona per gli sport non scelti) */
+    t.innerHTML=SL.order.map(k=>{const m=SL.sports[k],full=m.tab||m.name,short=TABSHORT[k]||full;return'<button type="button" class="sp-'+k+'" data-s="'+k+'" style="--tabc:'+m.color+'" aria-pressed="false" title="'+SL.h(m.name)+'" aria-label="'+SL.h(m.name)+'">'+SL.ico(k)+'<span class="tl">'+SL.h(full)+'</span>'+(short!==full?'<span class="ts">'+SL.h(short)+'</span>':'')+'<span class="ln"></span></button>';}).join("");
     t.addEventListener("click",e=>{const b=e.target.closest("button");if(b)SL.goSport(b.dataset.s);});
   }
   /* telefono: la stessa scelta in una barra in basso (icona grande e nome corto) */

@@ -252,3 +252,13 @@ body.solo,body.sgl{overflow:hidden}
 .sgllay .card[data-k="tv"].tv-on .tvlive{display:none}
 /* intestazioni dei riquadri: mai schiacciate quando il contenuto è lungo */
 .grid.sololay>.card>header,.sglz>.card>header,.grid.sgllay>.card>header{flex:none}
+
+/* Schermi aperto da una pagina senza sezioni (home, agenda, vista 2×2): scelta dello sport */
+.scr-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:4px 20px 16px}
+.scr-pick[hidden]{display:none}
+.scr-sp{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;text-align:left;font:inherit}
+.scr-sp .ico{width:22px;height:22px;flex:none;color:var(--tabc,var(--sa))}
+.scr-sp b{font-weight:800;line-height:1.15}
+.scr-sp em{margin-left:auto;font:800 10px/1 var(--f-mono);font-style:normal;letter-spacing:.06em;color:#fff;background:var(--red);padding:4px 6px;border-radius:6px;white-space:nowrap}
+.scr-sp:hover,.scr-sp:focus-visible{border-color:var(--tabc,var(--sa));outline:none;box-shadow:0 0 0 1px var(--tabc,var(--sa))}
+.scr-opts[hidden]{display:none!important}
