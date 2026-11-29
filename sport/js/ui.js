@@ -415,7 +415,7 @@ UI.tv=function(c,sport,variant){
   c.body.innerHTML='<div class="tvstage"><button type="button" class="tvplay"><span aria-hidden="true">▶</span></button></div>';
   const stage=c.body.querySelector(".tvstage"),play=stage.querySelector(".tvplay");
   const P=document.createElement("div");P.className="tvp";
-  P.innerHTML='<div class="tvp-st"></div>'+
+  P.innerHTML='<div class="tvp-st"></div><div class="tvwarn" role="note" hidden></div>'+
     '<span class="tvp-h">Servizio</span><div class="tvsvc" role="group" aria-label="Servizio"></div>'+
     '<div class="tvcustom"><input type="url" placeholder="https://…" aria-label="Indirizzo del sito" value="'+h(cfg.url)+'"><label class="chk emb"><input type="checkbox"'+(cfg.embed?" checked":"")+'> nel riquadro</label></div>'+
     '<div class="tvacts"><button type="button" class="btn pri go"></button><button type="button" class="btn stop">■ STOP</button><button type="button" class="btn fs">⛶ SCHERMO INTERO</button></div>'+
@@ -424,18 +424,31 @@ UI.tv=function(c,sport,variant){
   const q=s=>P.querySelector(s),inp=q(".tvcustom input[type=url]"),emb=q(".emb input");
   /* finestra appoggiata già aperta da un'altra pagina: la adotto e la sposto sopra questo riquadro */
   if(alive()){TV.card=c.el;TV.at=null;}
+  /* finestra del servizio aperta prima (stessa sessione) che si può riagganciare senza ricaricarla */
+  const reH=()=>{const mk=!TV.loaded&&!alive()&&!inline()&&!tvLike?winMark():null;return!!(mk&&mk.svc===cfg.svc);};
+  /* ▶ fa partire la diretta solo dentro il riquadro (o riprende quella già aperta): non apre mai da solo un'altra finestra o scheda */
+  const direct=()=>TV.loaded||alive()||inline()||reH();
   const render=()=>{const playing=TV.loaded,win=alive(),k=cur(),s=SVC[k]||svc(),nm=k==="custom"?"SITO":s.n.toUpperCase(),name=(playing||win)&&TV.name?TV.name:s.n;
-    const mk=!playing&&!win&&!inline()&&!tvLike?winMark():null,re=!!(mk&&mk.svc===cfg.svc);
+    const re=reH(),canIn=inline(),need=!playing&&!win&&!re&&!canIn;
     const other=(playing||win)&&TV.from&&TV.from.sport&&TV.from.sport!==sport;
     c.el.classList.toggle("tv-on",playing||win);UI.tvState();
     q(".tvsvc").innerHTML=list().map(x=>'<button type="button" class="chip" data-svc="'+x+'" aria-pressed="'+(x===k)+'">'+h(SVC[x].n)+'</button>').join("");
     q(".tvcustom").hidden=cfg.svc!=="custom"||playing||win;
-    q(".go").textContent=playing?"↻ RICARICA":win?"↻ RIPOSIZIONA":re?"▶ RIAGGANCIA "+nm:(tvLike?"▶ APRI ":"▶ COLLEGA ")+nm;
+    q(".go").textContent=playing?"↻ RICARICA":win?"↻ RIPOSIZIONA":re?"▶ RIAGGANCIA "+nm:canIn?"▶ COLLEGA "+nm:tvLike?"↗ APRI "+nm:"↗ APRI "+nm+" IN UNA FINESTRA";
+    /* non si può vedere dentro il riquadro: si spiega perché e cosa fare; la finestra a parte si apre solo col pulsante ↗ */
+    const w=q(".tvwarn");w.hidden=!need;
+    w.innerHTML=!need?"":tvLike?'<b>Su questo dispositivo '+h(s.n)+' non si vede dentro l\'app.</b> L\'estensione che lo permette esiste solo per Chrome ed Edge su computer. Con il pulsante ↗ qui sotto '+h(s.n)+' si apre nella sua app o nel suo sito.':
+      k==="custom"?(url()?'<b>Questo sito si apre in una finestra a parte</b>, appoggiata sul riquadro. Se il sito lo consente, spunta «nel riquadro».':'<b>Scrivi l\'indirizzo del sito</b> (deve iniziare con https://).'):
+      SL.inFrame?'<b>Qui dentro '+h(s.n)+' non si può mostrare nel riquadro.</b> Apri Sport LIVE in una scheda normale.':
+      '<b>Per vedere '+h(s.n)+' qui dentro serve l\'estensione «Diretta TV», ma in questa pagina non la trovo.</b>'+
+      '<span>Già installata? Apri <b>chrome://extensions</b> (Edge: edge://extensions), controlla che «Pit Wall – Diretta TV» sia attiva e che in Dettagli → Accesso ai siti ci sia «Su tutti i siti», poi ricarica la pagina.</span>'+
+      '<span class="tvwarn-b"><button type="button" class="btn rl">↻ RICARICA LA PAGINA</button><button type="button" class="btn ist">⚙ INSTALLARLA</button></span>'+
+      '<span>Senza estensione '+h(s.n)+' si può aprire solo in una finestra a parte, con il pulsante ↗ qui sotto.</span>';
     q(".stop").hidden=!(win||playing);q(".fs").hidden=!playing;
     const st=playing?name+" nel riquadro"+(other?" · da "+sportName(TV.from.sport):""):win?name+" in finestra agganciata"+(other?" · da "+sportName(TV.from.sport):""):"spenta";
     c.sub(st);q(".tvp-st").innerHTML='<b>Diretta TV</b><span class="'+(playing||win?"on":"")+'">'+h(st)+'</span>';
-    play.hidden=playing||win;{const t=(tvLike?"Apri ":"Collega ")+(k==="custom"?"il sito":s.n);play.setAttribute("aria-label",t+" · altri comandi nel pulsante ⋯");play.title=t;}
-    q(".tvtxt").textContent=playing?"Cambiando pagina o sport la diretta continua, senza rifare l'accesso. RICARICA la fa ripartire da capo: "+name+" potrebbe chiederti di nuovo l'accesso.":tvLike?(phone?"Sul telefono":"Su Smart TV e tablet")+" il video si apre nell'app o nel sito di "+s.n+": torna qui con il tasto indietro.":
+    play.hidden=playing||win;{const t=need?"Diretta TV: come vederla":(re?"Riaggancia ":"Collega ")+(k==="custom"?"il sito":s.n);play.setAttribute("aria-label",t+" · altri comandi nel pulsante ⋯");play.title=t;}
+    q(".tvtxt").hidden=need;q(".tvtxt").textContent=playing?"Cambiando pagina o sport la diretta continua, senza rifare l'accesso. RICARICA la fa ripartire da capo: "+name+" potrebbe chiederti di nuovo l'accesso.":tvLike?(phone?"Sul telefono":"Su Smart TV e tablet")+" il video si apre nell'app o nel sito di "+s.n+": torna qui con il tasto indietro.":
       win?"La diretta è nella finestra di "+name+" sopra questo riquadro. Se hai spostato la pagina, premi RIPOSIZIONA.":
       re?"La finestra di "+s.n+" aperta prima è ancora lì: premi RIAGGANCIA per rimetterla sopra il riquadro, senza ricaricarla né rifare l'accesso.":
       inline()?"Premi COLLEGA (o ▶ nel riquadro): "+s.n+" si carica qui dentro, con il tuo abbonamento. Cambiando pagina continua a trasmettere.":
@@ -451,6 +464,8 @@ UI.tv=function(c,sport,variant){
     const nx=L.filter(x=>x.state==="pre").sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
     box.innerHTML=nx?'<h4>Nessuna partita in diretta · la prossima</h4><button type="button" class="tvl" data-go="'+h(JSON.stringify(nx.go||{sport}))+'">'+SL.ico(nx.sport)+'<span class="tvl-t">'+fmt(nx)+'</span><span class="tvl-s">'+h(SL.when(nx.date))+'</span></button>':'<h4>Nessuna partita in diretta in questo momento</h4>';};
   P.addEventListener("click",e=>{const g=e.target.closest(".tvl[data-go]");if(g){UI.menuClose();try{SL.go(JSON.parse(g.dataset.go));}catch(x){}return;}
+    if(e.target.closest(".tvwarn .rl")){location.reload();return;}
+    if(e.target.closest(".tvwarn .ist")){UI.menuClose();UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);return;}
     /* un altro servizio: fermo quello in onda e preparo il nuovo (poi COLLEGA) */
     const b=e.target.closest("[data-svc]");if(b&&b.dataset.svc!==cur()){if(on())stop();if(list0.indexOf(b.dataset.svc)>=0){cfg.svc=b.dataset.svc;save();}render();if(cfg.svc==="custom")inp.focus();else{const g2=q(".go");if(g2)g2.focus();}}});
   SL.onPage("live",liveList);
@@ -496,7 +511,7 @@ UI.tv=function(c,sport,variant){
   q(".go").onclick=()=>{connect();after(q(".go"));};
   q(".stop").onclick=()=>{const b=q(".stop");if(on())UI.tvArm(b,stop,"■ CONFERMI?");else stop();after(b);};
   q(".fs").onclick=()=>{UI.menuClose();UI.tvFull();};
-  play.onclick=()=>{connect();};
+  play.onclick=()=>{if(direct())connect();else UI.menu(c);};
   /* la finestra agganciata segue il riquadro; se l'hai chiusa a mano il riquadro torna compatto */
   const place=()=>{if(!alive()||TV.card!==c.el)return;const r=rect();if(!r)return;const a=TV.at||{};
     const mv=Math.abs(a.x-r.x)>2||Math.abs(a.y-r.y)>2,rs=Math.abs(a.w-r.w)>2||Math.abs(a.h-r.h)>2;

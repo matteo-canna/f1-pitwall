@@ -386,9 +386,8 @@ function launch(){
   SL.route();
   /* Diretta TV già accesa nel riquadro: resta in questa finestra (in piccolo), così non si perde l'accesso */
   if(tvScreen>=0&&tvScreen!==MSC.current&&SL.TV&&SL.TV.loaded)setTimeout(()=>toast("La Diretta TV accesa resta in questa finestra, in piccolo, per non perdere l'accesso a "+(SL.TV.name||"il servizio")+". Per spostarla: ■ STOP qui e COLLEGA nella finestra dell'altro schermo."),400);
-  /* Diretta TV su un altro schermo, senza estensione: la finestra del servizio si apre su quello schermo (o ci si sposta, se è già aperta) */
-  if(tvScreen>=0&&tvScreen!==MSC.current&&!SL.ext()&&UI.tvOpenAt){const sc=MSC.screens[tvScreen];
-    UI.tvOpenAt(MSC.api&&!sc.virtual?{x:sc.x+Math.round(sc.w*.05),y:sc.y+Math.round(sc.h*.08),w:Math.round(sc.w*.6),h:Math.round(sc.h*.6)}:null);}
+  /* Diretta TV su un altro schermo, senza estensione: niente finestre aperte da sole; nel riquadro di quello schermo ▶ spiega cosa fare */
+  if(tvScreen>=0&&tvScreen!==MSC.current&&!SL.ext()&&!(SL.TV&&SL.TV.win&&!SL.TV.win.closed))setTimeout(()=>toast("Diretta TV sull'altro schermo: senza l'estensione per PC non si vede dentro il riquadro. Lì premi ▶ per sapere come fare."),400);
   renderMs();
   if(MSC.pending.length)toast("Il browser ha bloccato alcune finestre: aprile una alla volta dai pulsanti qui sotto, oppure consenti i popup per questo sito.");
   else{$("dlgMs").close();toast(todo.length?"Aperte "+todo.length+" finestre. In ognuna puoi premere SCHERMO INTERO.":"Disposizione applicata a questo schermo.");}
