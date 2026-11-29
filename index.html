@@ -790,6 +790,7 @@ body.solo .p-tv.on .tvstage,body.sgl .p-tv.on .tvstage,html body .freecv>.p-tv.f
 .tvdockf1 .tvd-m{display:none;position:absolute;z-index:2}
 .tvdockf1:not(.mini) .tvd-m{display:grid}
 .tvdockf1:fullscreen .tvd-m{display:none!important}
+.tvdockf1:fullscreen{pointer-events:auto!important;border-radius:0}
 body.free .tvdockf1:not(.mini){pointer-events:none}
 body.free .tvdockf1 .tvd-m{pointer-events:auto}
 #tvIdle{cursor:pointer;place-content:center;padding:0}
@@ -3038,7 +3039,10 @@ function setHome(on){
   updateCtlUI();lastSlow=0;dirty=true;
 }
 $("soloHome").addEventListener("click",()=>setHome(!homeOn));
-$("soloFs").addEventListener("click",()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>toast("Schermo intero non consentito: premi F11."));}catch(e){toast("Premi F11 per lo schermo intero.");}});
+/* dentro Sport LIVE lo schermo intero lo fa Sport LIVE (A TUTTO SCHERMO): se lo facesse l'app F1 da sola, la Diretta TV,
+   che è il lettore di Sport LIVE appoggiato sopra l'app, finirebbe sotto e si vedrebbe nero */
+function hostFull(){if(!document.documentElement.classList.contains("embed")||window.parent===window)return null;try{const P=window.parent;return P.SL&&typeof P.SL.f1Full==="function"?P.SL:null;}catch(e){return null;}}
+$("soloFs").addEventListener("click",()=>{const HF=hostFull();if(HF){HF.f1Full();return;}try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>toast("Schermo intero non consentito: premi F11."));}catch(e){toast("Premi F11 per lo schermo intero.");}});
 
 /* ---------- sincronizzazione tra finestre ---------- */
 let lastPost="",following=false,leaderSeen=0;
@@ -3389,6 +3393,7 @@ tvAnchor.menu=tvMenuToggle;
 function tvFull(){const d=TVD.el;if(!d||d.hidden)return;try{const p=d.requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}}
 function tvDockPlace(force){const d=TVD.el,fr=$("tvFrame");if(!d||!fr)return;
   if(fr.hidden||!fr.getAttribute("src")){if(!d.hidden){d.hidden=true;TVD.k="";}return;}
+  if(document.fullscreenElement===d)return; /* a schermo intero: lo gestisce il browser */
   d.hidden=false;const st=$("tvStage"),r=st&&st.getClientRects().length?st.getBoundingClientRect():null;
   if(r&&r.width>40&&r.height>40){const x=r.left+scrollX,y=r.top+scrollY,k="in|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(r.width)+"|"+Math.round(r.height);
     if(k===TVD.k&&!force)return;TVD.k=k;d.classList.remove("mini");const s=d.style;s.left=x+"px";s.top=y+"px";s.width=r.width+"px";s.height=r.height+"px";return;}
@@ -3396,6 +3401,7 @@ function tvDockPlace(force){const d=TVD.el,fr=$("tvFrame");if(!d||!fr)return;
   const n=d.querySelector(".tvd-n");if(n)n.textContent=tvSvc().n+" · Diretta TV";}
 (function tvDockLoop(){TVD.n++;if(TVD.n%3===0||document.body.classList.contains("fr-moving"))tvDockPlace(false);requestAnimationFrame(tvDockLoop);})();
 addEventListener("resize",()=>tvDockPlace(true));
+document.addEventListener("fullscreenchange",()=>requestAnimationFrame(()=>tvDockPlace(true)));
 /* dentro Sport LIVE: se la diretta è già accesa (avviata da un'altra pagina) si appoggia anche su questo riquadro; se la fermano da fuori, qui si spegne */
 if(document.documentElement.classList.contains("embed"))setInterval(()=>{const H=tvHost();if(!H)return;let playing=false;try{playing=!!H.SL.TV.loaded;}catch(e){return;}
   if(playing&&!TV.hosted){TV.hosted=true;TV.loaded=true;TV.on=true;try{H.SL.ui.tvAnchor(tvAnchor);}catch(e){}tvRender();}

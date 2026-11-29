@@ -319,7 +319,13 @@ function mountF1(ctx){
     if(!on&&fsByUs&&document.fullscreenElement){fsByUs=false;try{document.exitFullscreen();}catch(e){}}
     SL.emit("resize");};
   gb.addEventListener("click",()=>setFull(!document.body.classList.contains("f1full")));
-  const onFs=()=>{if(!document.fullscreenElement&&fsByUs){fsByUs=false;setFull(false);}};
+  /* l'app F1 chiede lo schermo intero (il suo pulsante ⛶): lo fa Sport LIVE con A TUTTO SCHERMO, così la Diretta TV
+     (che sta in questa pagina, sopra l'app) resta visibile. Se lo facesse l'app F1 da sola, la diretta finirebbe sotto e si vedrebbe nero */
+  SL.f1Full=on=>{setFull(on==null?!document.body.classList.contains("f1full"):!!on);return document.body.classList.contains("f1full");};
+  SL.onCleanup(()=>{delete SL.f1Full;});
+  /* Esc dallo schermo intero della sola diretta: il browser esce da tutto, ma l'app F1 resta grande nella finestra */
+  let lastFs=null;
+  const onFs=()=>{const was=lastFs;lastFs=document.fullscreenElement;if(!document.fullscreenElement&&fsByUs){fsByUs=false;if(!(was&&was.id==="tvDock"))setFull(false);}};
   const onKey=e=>{if(e.key==="Escape"&&document.body.classList.contains("f1full")){e.preventDefault();e.stopPropagation();setFull(false);}};
   document.addEventListener("fullscreenchange",onFs);document.addEventListener("keydown",onKey,true);
   SL.onCleanup(()=>{document.removeEventListener("fullscreenchange",onFs);document.removeEventListener("keydown",onKey,true);if(document.body.classList.contains("f1full"))setFull(false);});
