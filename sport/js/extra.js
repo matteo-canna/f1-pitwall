@@ -112,7 +112,7 @@ X.favIndex=function(){if(IDX)return Promise.resolve(IDX);if(idxP)return idxP;
       ((((d||{}).sports||[])[0]||{}).leagues||[]).forEach(l=>(l.teams||[]).forEach(x=>{const t=x.team||{};add(sport,"team",String(t.id),t.displayName,(t.logos&&t.logos[0]&&t.logos[0].href)||"");}));};
     const jobs=["ita.1","eng.1","esp.1","ger.1","fra.1","uefa.champions"].map(l=>espnTeams("soccer/"+l,"calcio")).concat([espnTeams("basketball/nba","basket")]);
     ["atp","wta"].forEach(t=>jobs.push((async()=>{const d=await SL.tryGet(SL.ESPN+"tennis/"+t+"/rankings",{ttl:864e5});
-      const R=d&&d.rankings&&d.rankings[0]&&d.rankings[0].ranks||[];R.slice(0,200).forEach(r=>{const a=r.athlete||{};add("tennis","player",String(a.id),a.displayName,a.flag&&a.flag.href);});})()));
+      const R=d&&d.rankings&&d.rankings[0]&&d.rankings[0].ranks||[];R.slice(0,200).forEach(r=>{const a=r.athlete||{};add("tennis","player",String(a.id),a.displayName,SL.flagUrl(a.flag));});})()));
     if(SL.euro&&SL.euro.clubs)jobs.push(SL.euro.clubs().then(L=>(L||[]).forEach(c=>add("basket","team","eu:"+c.code,c.name,c.logo))).catch(()=>{}));
     jobs.push((async()=>{const d=await SL.tryGet("https://api.jolpi.ca/ergast/f1/current/drivers.json",{ttl:864e5});
       (((d||{}).MRData||{}).DriverTable||{}).Drivers&&d.MRData.DriverTable.Drivers.forEach(x=>add("moto","rider",SL.norm(x.givenName+" "+x.familyName).replace(/\s+/g,"-"),x.givenName+" "+x.familyName,""));})());

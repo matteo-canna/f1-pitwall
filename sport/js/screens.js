@@ -144,12 +144,14 @@ SC.soloSet=(k,v)=>{if(isF())SC.urlSz[k]=v;else{const lp=leadPlan();if(lp){lp.sz=
   SC.refresh();toast((UK[k]?UK[k].n:k)+": misura "+SZNAME[v]+" in questa finestra.");};
 /* chiamata dopo ogni disegno della pagina (anche quando una pagina monta le sezioni dopo) */
 SC.refresh=function(){
-  {const bs=$("btnScreens");if(bs){units();const no=!UNITS.length;bs.classList.toggle("dim",no);bs.setAttribute("aria-disabled",String(no));
-    bs.title=no?"Schermi: disponibile dentro una pagina sport (Calcio, Basket, Tennis…)":"Schermi: schermo singolo o più schermi";}}
+  {const bs=$("btnScreens");if(bs){units();const no=!UNITS.length;bs.classList.remove("dim");bs.setAttribute("aria-disabled","false");
+    bs.title=no?(UI.scrAlt?"Schermi: "+(UI.scrTip||"apri la pagina con diretta e sezioni"):"Schermi: scegli lo sport da disporre sullo schermo"):"Schermi: schermo singolo, più schermi o disposizione libera";}}
   const b=document.body;b.classList.remove("solo","sgl","sgl-nohd","lead");
   const top=$("top");if(top)top.hidden=isF(); /* la barra in alto torna (le finestre secondarie non la hanno) */
   const main=$("main");if(main){main.classList.remove("sololay","sgllay");main.style.gridTemplateAreas=main.style.gridTemplateColumns=main.style.gridTemplateRows=main.style.height="";}
   units();
+  /* Schermi chiesto da un'altra pagina (home, home del calcio): appena la pagina con le sezioni è pronta si apre */
+  if(SC.pend&&!isF()){if(Date.now()-SC.pend>10000)SC.pend=0;else if(UNITS.length){SC.pend=0;setTimeout(()=>scrOpen("choose"),120);}else if(UI.scrAlt){SC.pend=0;const f=UI.scrAlt;setTimeout(f,120);}}
   if(!UNITS.length){bar(isF()?"followHome":null);return;}
   if(isF()){if(SC.homeOn||SC.mismatch){bar("followHome");return;}const L=UI.soloList();if(L){applySolo(L,SC.urlSz,false);return;}bar("followHome");return;}
   const lp=leadPlan();if(lp){const L=UI.soloList();if(L){applySolo(L,lp.sz||{},true);return;}}
@@ -454,8 +456,11 @@ function scrOpen(step){
   if(isF()){toast("Questa è una finestra secondaria: gestisci gli schermi dalla finestra principale.");return;}
   units();
   const none=!UNITS.length,on=SC.sglOn();
-  /* home, F1 e pagine senza sezioni: niente finestra vuota, solo la spiegazione */
-  if(none){toast(UI.sport==="calcio"?"Apri una partita o una competizione del calcio (o TUTTE LE SEZIONI): lì Schermi dispone diretta e sezioni.":UI.sport==="moto"?"La Formula 1 ha il suo pulsante SCHERMI dentro l'app; per MotoGP, Superbike e IndyCar aprile qui sopra.":"Schermi si usa dentro una pagina sport: apri Calcio, Basket, Tennis… e premi di nuovo SCHERMI.");return;}
+  /* pagina senza sezioni ma con la sua strada (home del calcio → pagina completa, F1 → Schermi dell'app F1) */
+  if(none&&UI.scrAlt){UI.scrAlt();return;}
+  /* home, agenda, vista 2×2: si sceglie lo sport e Schermi si apre lì */
+  {const o=document.querySelector("#dlgScr .scr-opts");if(o)o.hidden=none;}
+  pickSport(none);
   $("scrOn").hidden=!on;if(on)setT($("scrOn"),"✓ Schermo singolo attivo · "+sglName(sglCfg()));
   $("scrNone").hidden=!none;
   const narrow=innerWidth<900;$("scrOptSingle").disabled=narrow||none;$("scrOptMulti").disabled=none;$("scrNarrow").hidden=!narrow||none;
@@ -471,6 +476,20 @@ function scrStep(s){
     const f=$("sglPresets").querySelector('[aria-checked="true"]')||$("sglPresets").querySelector("button");if(f)f.focus();}
   else{const f=!$("scrOptSingle").disabled?$("scrOptSingle"):!$("scrOptMulti").disabled?$("scrOptMulti"):null;if(f)f.focus();}}
 SC.open=scrOpen;
+/* apre la pagina indicata e, appena pronta, la finestra Schermi (o la sua alternativa) */
+SC.openOn=function(to){const st=typeof to==="string"?(to==="calcio"?{sport:"calcio",c:(SL.live.bySport.calcio||[]).some(x=>x.live)?"live":"ita.1"}:{sport:to}):to;
+  SC.pend=Date.now();if($("dlgScr").open)$("dlgScr").close();SL.go(st);};
+function pickSport(on){
+  let box=$("scrPick");
+  if(!on){if(box)box.hidden=true;return;}
+  setT($("scrNone"),"Schermi dispone la Diretta TV e le sezioni di uno sport: schermo singolo, più schermi o disposizione libera. Scegli lo sport:");
+  if(!box){box=document.createElement("div");box.id="scrPick";box.className="scr-pick";$("scrNone").after(box);
+    box.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(!b)return;if(b.dataset.sp==="multi"){$("dlgScr").close();SL.go({sport:"multi"});return;}SC.openOn(b.dataset.sp);});}
+  box.hidden=false;
+  box.innerHTML=SL.order.filter(k=>k!=="home"&&SL.sports[k]).map(k=>{const n=SL.liveCount[k]||0;
+    return'<button type="button" class="scr-sp sp-'+k+'" data-sp="'+k+'" style="--tabc:'+SL.sports[k].color+'">'+SL.ico(k)+'<b>'+h(SL.sports[k].tab||SL.sports[k].name)+'</b>'+(n?'<em>'+n+' LIVE</em>':'')+'</button>';}).join("")+
+    (SL.sports.multi&&UI.sport!=="multi"?'<button type="button" class="scr-sp" data-sp="multi">'+SL.ico("screens")+'<b>Vista 2×2</b><em>PIÙ DIRETTE</em></button>':"");
+}
 
 /* =====================================================================
    Sincronizzazione tra finestre (oltre alla pagina scelta, già in core.js)

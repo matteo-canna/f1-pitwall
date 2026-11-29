@@ -83,14 +83,17 @@ TK.page=function(p){page=p;const lab=$("tkLabel");if(lab)lab.innerHTML=SL.ico(p)
   const t0=Date.now();
   setTimeout(()=>{Promise.all(list.map(s=>TK.facts(s,p==="home"?{}:SL.state))).then(()=>{if(page===p)TK.update(Date.now()-t0<8000);});},p==="home"?2500:300);
 };
+/* pulsante nelle Impostazioni (sul telefono il pulsante NOTIZIE in alto non c'è) */
+function setBtn(){const s=$("setTicker");if(!s)return;const on=!!SL.settings.ticker;s.setAttribute("aria-pressed",String(on));s.textContent=on?"NASCONDI LA STRISCIA":"MOSTRA LA STRISCIA";}
 TK.show=function(on){SL.settings.ticker=on;SL.saveSettings();const box=$("ticker");box.hidden=!on||window.isFollower();
-  const b=$("btnTicker");if(b)b.setAttribute("aria-pressed",String(on));if(on)TK.update(true);};
+  const b=$("btnTicker");if(b)b.setAttribute("aria-pressed",String(on));setBtn();if(on)TK.update(true);};
 TK.init=function(){
   const box=$("ticker");if(!box)return;
   if(SL.settings.ticker===undefined)SL.settings.ticker=true;
   box.hidden=!SL.settings.ticker||window.isFollower();
-  const b=$("btnTicker");if(b)b.setAttribute("aria-pressed",String(!!SL.settings.ticker));
-  $("tkHide").addEventListener("click",()=>{TK.show(false);SL.toast("Striscia nascosta. Per riaprirla usa il pulsante ≡ NOTIZIE in alto.");});
+  const b=$("btnTicker");if(b)b.setAttribute("aria-pressed",String(!!SL.settings.ticker));setBtn();
+  $("tkHide").addEventListener("click",()=>{TK.show(false);SL.toast("Striscia nascosta. Per riaprirla: pulsante NOTIZIE in alto"+" oppure ⚙ Impostazioni → Striscia notizie.");});
+  {const s=$("setTicker");if(s)s.addEventListener("click",()=>TK.show(!SL.settings.ticker));}
   if(b)b.addEventListener("click",()=>TK.show(!SL.settings.ticker));
   $("tkTrack").addEventListener("animationiteration",()=>{if(pending)apply(pending);});
   box.addEventListener("click",e=>{const it=e.target.closest(".tk-it[data-go]");if(!it)return;try{SL.go(JSON.parse(it.dataset.go));}catch(x){}});

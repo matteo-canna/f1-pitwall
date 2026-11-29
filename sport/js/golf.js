@@ -26,7 +26,7 @@ function norm(e,tour){
     const played=R.filter(r=>r.holes.length>0);
     const cur=R.find(r=>r.n===rnd)||played[played.length-1]||null;
     const thruN=cur?cur.holes.length:0;
-    return{id:String(a.id||x.id||""),name:a.displayName||"",short:a.shortName||a.displayName||"",flag:fl.href||"",cc:fl.alt||"",ita:isIta(fl.alt),order:x.order||999,
+    return{id:String(a.id||x.id||""),name:a.displayName||"",short:a.shortName||a.displayName||"",flag:SL.flagUrl(a.flag),cc:SL.flagAlt(a),ita:isIta(SL.flagAlt(a))||/\/ita\.png/i.test(SL.flagUrl(a.flag)),order:x.order||999,
       score:toPar(x.score),R,thruN,today:cur&&thruN?cur.tp:null,played:played.length,
       strokes:R.filter(r=>r.holes.length===18).reduce((s,r)=>s+(r.v||0),0)};}).sort((a,b)=>a.order-b.order);
   /* fuori dal taglio o ritirati: hanno giocato meno giri di chi è in testa */

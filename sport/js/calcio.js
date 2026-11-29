@@ -101,6 +101,9 @@ function mountHub(ctx){
   r2.addEventListener("click",e=>{const b=e.target.closest("[data-only]");if(b){S.only=S.only===b.dataset.only?"":b.dataset.only;SL.store.set("calcio.only",S.only);
       r2.querySelectorAll("[data-only]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.only===S.only)));draw();return;}
     if(e.target.closest("#chubAll"))SL.go({c:S.f!=="all"?S.f:"ita.1"});});
+  /* Schermi dalla home del calcio: apre la pagina completa (le partite in diretta, se ci sono) e lì la finestra Schermi */
+  UI.scrTip="apre la pagina completa del calcio con diretta TV e sezioni";
+  UI.scrAlt=()=>SL.screens.openOn({c:S.f!=="all"?S.f:((SL.live.bySport.calcio||[]).some(x=>x.live)?"live":"ita.1")});
   main.innerHTML='<div class="home chub"><div id="cDeck"></div>'+
     '<div class="chub-lists"><section class="chub-l" id="cLive"></section><section class="chub-l" id="cNext"></section></div></div>';
   const $=id=>main.querySelector("#"+id);
@@ -108,7 +111,8 @@ function mountHub(ctx){
   const dayList=d=>{const r=d===0&&SL.live.loaded.calcio?SL.live.bySport.calcio:C[d];return r?r.filter(keep):null;};
   const cname=()=>S.f==="all"?"":" in "+(COMPS.find(c=>c.k===S.f)||{}).n;
   const dw=d=>d===0?"oggi":d<0?"ieri":d===1?"domani":"dopodomani";
-  const deck=SL.dayDeck({box:$("cDeck"),id:"c",items:dayList,icon:()=>"calcio",
+  /* poche caselle per giorno (le più vicine e le dirette), il resto con "Mostra altri": così le liste sotto restano a portata */
+  const deck=SL.dayDeck({box:$("cDeck"),id:"c",items:dayList,icon:()=>"calcio",max:()=>matchMedia("(max-width:760px)").matches?4:8,
     empty:d=>(S.only==="ita"?"Nessuna partita dell'Italia o delle italiane ":S.only==="fav"?"Nessuna partita delle tue squadre ":"Nessuna partita ")+dw(d)+cname()+"."});
   /* righe delle liste: orario o minuto, competizione, squadre con classifica, punteggio, marcatori */
   const row=it=>{const ev=it.ev,sc=ev.state!=="pre",rk=t=>t.rank&&t.rank.pos?'<i class="rk">'+t.rank.pos+'°<span> · '+t.rank.pts+' pt</span></i>':"";

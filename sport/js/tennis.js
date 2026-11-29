@@ -10,13 +10,13 @@ const M1000=/Indian Wells|BNP Paribas Open|Miami Open|Monte[- ]Carlo|Madrid|Inte
 const M500=/ABN Amro|Rio Open|Abierto Mexicano|Mexican Open|Dubai|Qatar ExxonMobil|Barcelona|Halle|Terra Wortmann|Queen'?s|cinch|HSBC Championships|Hamburg|Mubadala Citi DC|Washington|China Open|Kinoshita|Japan Open|Erste Bank|Vienna|Swiss Indoors|Basel/i;
 M.cat=e=>e.major?{k:"slam",n:"SLAM"}:e._tour==="wta"?(/WTA Finals/i.test(e.name)?{k:"fin",n:"WTA FINALS"}:W1000.test(e.name)?{k:"1000",n:"WTA 1000"}:/Billie Jean King|United Cup/i.test(e.name)?{k:"team",n:"A SQUADRE"}:{k:"wta",n:"WTA"}):/ATP Finals/i.test(e.name)?{k:"fin",n:"FINALS"}:M1000.test(e.name)?{k:"1000",n:"MASTERS 1000"}:/Next Gen/i.test(e.name)?{k:"ng",n:"NEXT GEN"}:M500.test(e.name)?{k:"500",n:"ATP 500"}:/United Cup|Laver Cup|Davis/i.test(e.name)?{k:"team",n:"A SQUADRE"}:{k:"250",n:"ATP 250"};
 const big=c=>c.k==="slam"||c.k==="1000"||c.k==="fin";
-const isIta=a=>a&&((a.flag&&/\/ita\.png/i.test(a.flag.href||""))||/^Italy$/i.test(a.flag&&a.flag.alt||"")||a.citizenshipCountry==="ITA");
+const isIta=a=>a&&(/\/ita\.png/i.test(SL.flagUrl(a.flag))||/^Italy$/i.test(SL.flagAlt(a))||a.citizenshipCountry==="ITA");
 
 /* normalizza una partita */
 function pl(x){const a=x.athlete||{},r=x.roster||{};let name=a.displayName||r.displayName||r.shortDisplayName||((r.athletes||[]).map(z=>z.shortName||z.displayName).join(" / "))||"—";
-  const flag=(a.flag&&a.flag.href)||((r.athletes||[])[0]&&r.athletes[0].flag&&r.athletes[0].flag.href)||"";
+  const flag=SL.flagUrl(a.flag)||((r.athletes||[])[0]&&SL.flagUrl(r.athletes[0].flag))||"";
   const ita=isIta(a)||(r.athletes||[]).some(isIta);
-  return{id:String(a.id||x.id||""),name,short:a.shortName||name,flag,cc:(a.flag&&a.flag.alt)||"",ita,seed:(x.curatedRank&&x.curatedRank.current)||null,winner:!!x.winner,
+  return{id:String(a.id||x.id||""),name,short:a.shortName||name,flag,cc:SL.flagAlt(a),ita,seed:(x.curatedRank&&x.curatedRank.current)||null,winner:!!x.winner,
     sets:(x.linescores||[]).map(l=>({v:l.value!=null?Math.round(l.value):l.displayValue,w:!!l.winner,tb:l.tiebreak})),serve:!!x.possession};}
 function norm(ev,g,c){
   const st=(c.status||{}).type||{},state=st.state||"pre",cat=M.cat(ev);
@@ -146,7 +146,7 @@ M.mount=function(ctx){
     S.rank=R;drawIta();drawMatch();
     c.sub((d.rankings[0].headline||"").replace(/(ATP|WTA): Week/,"settimana"));
     c.body.innerHTML='<div class="scroll"><table class="tbl trank"><thead><tr><th>#</th><th></th><th class="l">Giocatore</th><th>PUNTI</th><th>ETÀ</th></tr></thead><tbody>'+R.slice(0,100).map(r=>{const a=r.athlete||{},mv=(r.previous||r.current)-r.current;
-      return'<tr class="'+(isIta(a)?"ita":"")+(SL.fav.has(SL.fav.key("tennis","player",String(a.id)))?" me":"")+'"><td>'+r.current+'</td><td>'+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+Math.abs(mv)+'</span>':'<span class="dim">–</span>')+'</td><td class="l"><span class="tn" style="max-width:none">'+(a.flag?'<img class="flag" src="'+h(a.flag.href)+'" alt="'+h(a.flag.alt||"")+'">':"")+'<span class="nm">'+h(a.displayName||"")+'</span>'+SL.star("tennis","player",String(a.id),a.displayName||"")+'</span></td><td>'+Number(r.points||0).toLocaleString("it-IT")+'</td><td>'+h(a.age||"")+'</td></tr>';}).join("")+'</tbody></table></div>';}
+      return'<tr class="'+(isIta(a)?"ita":"")+(SL.fav.has(SL.fav.key("tennis","player",String(a.id)))?" me":"")+'"><td>'+r.current+'</td><td>'+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+Math.abs(mv)+'</span>':'<span class="dim">–</span>')+'</td><td class="l"><span class="tn" style="max-width:none">'+(SL.flagUrl(a.flag)?'<img class="flag" src="'+h(SL.flagUrl(a.flag))+'" alt="'+h(SL.flagAlt(a))+'">':"")+'<span class="nm">'+h(a.displayName||"")+'</span>'+SL.star("tennis","player",String(a.id),a.displayName||"")+'</span></td><td>'+Number(r.points||0).toLocaleString("it-IT")+'</td><td>'+h(a.age||"")+'</td></tr>';}).join("")+'</tbody></table></div>';}
   function drawIta(){const c=cards.ita;if(!S.rank){c.body.innerHTML='<div class="loading">Carico</div>';return;}
     const I=S.rank.filter(r=>isIta(r.athlete));
     c.sub(I.length+(W?" italiane":" italiani")+" nei primi "+S.rank.length);
