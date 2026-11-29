@@ -171,3 +171,5 @@ body.free .tvdock.docked .tvd-m{pointer-events:auto}
 .tvmenu .tvwarn-b{display:flex;flex-wrap:wrap;gap:6px}
 .tvmenu .tvwarn-b .btn{min-height:40px;padding:0 12px;font-size:12px}
 .tvmenu .tvtxt[hidden]{display:none}
+/* lettore a schermo intero: niente tagli né clic passanti rimasti dalla posizione sulla pagina */
+.tvdock:fullscreen{clip-path:none!important;pointer-events:auto!important;border-radius:0}

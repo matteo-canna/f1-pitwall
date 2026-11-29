@@ -349,6 +349,7 @@ function tvDock(){
 let dockK="",noStage=0,loopR=0,loopN=0;
 function dockPlace(force){
   const d=TV.dock;if(!d)return;if(!TV.loaded){d.hidden=true;dockK="";return;}
+  if(document.fullscreenElement===d)return; /* a schermo intero: lo gestisce il browser */
   d.hidden=false;
   const card=document.querySelector('#main .card[data-k="tv"].tv-on'),st=card&&!card.hidden?card.querySelector(".tvstage"):null,r=st?st.getBoundingClientRect():null;
   if(r&&r.width>40&&r.height>40){noStage=0;
@@ -394,6 +395,7 @@ UI.tvStop=function(){if(TV.frame)TV.frame.removeAttribute("src");TV.loaded=false
   try{TV.win&&!TV.win.closed&&TV.win.close();}catch(e){}TV.win=null;TV.card=null;setWinMark(null);UI.tvState();SL.emit("tvchange");};
 UI.tvFull=function(){const d=TV.dock;if(!d||!TV.loaded)return;try{const p=d.requestFullscreen();p&&p.catch&&p.catch(()=>{});}catch(e){}};
 addEventListener("resize",()=>{if(TV.loaded)dockPlace(true);});
+document.addEventListener("fullscreenchange",()=>{if(TV.loaded)requestAnimationFrame(()=>dockPlace(true));});
 
 UI.tv=function(c,sport,variant){
   /* variant: stessa pagina ma servizi diversi (es. basket europeo: prima EuroLeague TV), scelta ricordata a parte */
