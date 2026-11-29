@@ -384,7 +384,9 @@ function launch(){
   SL.store.set("sglOn",false);
   SL.store.sset(leadKey(),mine&&mine.length?{list:mine,sz:Object.assign({},MSC.sz)}:null);
   SL.route();
-  /* Diretta TV su un altro schermo, senza estensione: la finestra del servizio si apre su quello schermo */
+  /* Diretta TV già accesa nel riquadro: resta in questa finestra (in piccolo), così non si perde l'accesso */
+  if(tvScreen>=0&&tvScreen!==MSC.current&&SL.TV&&SL.TV.loaded)setTimeout(()=>toast("La Diretta TV accesa resta in questa finestra, in piccolo, per non perdere l'accesso a "+(SL.TV.name||"il servizio")+". Per spostarla: ■ STOP qui e COLLEGA nella finestra dell'altro schermo."),400);
+  /* Diretta TV su un altro schermo, senza estensione: la finestra del servizio si apre su quello schermo (o ci si sposta, se è già aperta) */
   if(tvScreen>=0&&tvScreen!==MSC.current&&!SL.ext()&&UI.tvOpenAt){const sc=MSC.screens[tvScreen];
     UI.tvOpenAt(MSC.api&&!sc.virtual?{x:sc.x+Math.round(sc.w*.05),y:sc.y+Math.round(sc.h*.08),w:Math.round(sc.w*.6),h:Math.round(sc.h*.6)}:null);}
   renderMs();

@@ -3234,6 +3234,13 @@ function tvUrl(){const s=tvSvc(),u=s.k==="custom"?TV.cfg.url:s.u;return/^https:\
 /* nel riquadro: servizi supportati con l'estensione, oppure siti personalizzati se scelto */
 function tvInline(){const s=tvSvc();return!!tvUrl()&&!inClaude&&((s.frame&&!!tvExt())||(s.k==="custom"&&!!TV.cfg.embed));}
 function tvSave(){store.set("tvsvc",TV.cfg);}
+/* dentro Sport LIVE (embed): la diretta nel riquadro la tiene il lettore unico di Sport LIVE, appoggiato su questo riquadro.
+   Così cambiando pagina di Sport LIVE la diretta continua e non si rifà l'accesso. Da sola l'app funziona come sempre. */
+function tvHost(){if(!document.documentElement.classList.contains("embed")||window.parent===window)return null;
+  try{const P=window.parent;return P.SL&&P.SL.ui&&P.SL.ui.tvPlay&&P.SL.TV?P:null;}catch(e){return null;}}
+function tvAnchor(){try{const fe=window.frameElement,st=$("tvStage");if(!fe||!fe.isConnected||!st||!st.getClientRects().length)return null;
+  const f=fe.getBoundingClientRect(),r=st.getBoundingClientRect();if(!r.width||!r.height)return null;
+  return{x:f.left+r.left,y:f.top+r.top,w:r.width,h:r.height,clip:{x:f.left,y:f.top,w:f.width,h:f.height}};}catch(e){return null;}}
 function tvWanted(){return!!tvUrl()&&(TV.on||!!tvExt()||store.get("tvsvc",null)!==null);}
 function tvRect(){
   const ph=$("tvStage"),r=ph.getBoundingClientRect();if(!r.width||!r.height)return null;
@@ -3251,25 +3258,31 @@ function tvOpen(rect){
   try{w.location.href=url;}catch(e){}
   TV.win=w;TV.on=true;TV.at=R;tvRender();tvMsg("");return true;
 }
-function tvClose(){try{TV.win&&TV.win.close();}catch(e){}TV.win=null;TV.on=false;TV.loaded=false;const fr=$("tvFrame");fr.removeAttribute("src");fr.dataset.src="";tvRender();}
+function tvClose(){if(TV.hosted){const H=tvHost();TV.hosted=false;if(H)try{H.SL.ui.tvStop();}catch(e){}}
+  try{TV.win&&TV.win.close();}catch(e){}TV.win=null;TV.on=false;TV.loaded=false;const fr=$("tvFrame");fr.removeAttribute("src");fr.dataset.src="";tvRender();}
 function tvMsg(t,warn){const el=$("tvMsg");el.hidden=!t;el.textContent=t||"";el.className="ms-alert"+(warn?"":" ok");}
 /* collega: nel riquadro se possibile, altrimenti finestra agganciata */
 function tvConnect(){
+  const H=tvHost();
+  if(H&&TV.hosted&&TV.loaded){const T=H.SL.TV;H.SL.ui.tvArm($("tvGo"),()=>H.SL.ui.tvPlay({svc:T.svc,name:T.name,url:T.url,from:T.from,anchor:tvAnchor}),"↻ CONFERMI?");return true;}
+  if(H&&tvInline()){const s=tvSvc();try{H.SL.ui.tvPlay({svc:s.k,name:s.n,url:tvUrl(),from:{sport:"moto"},anchor:tvAnchor});}catch(e){return false;}
+    TV.loaded=true;TV.hosted=true;TV.on=true;tvMsg("");tvRender();return true;}
   if(tvInline()){const fr=$("tvFrame"),url=tvUrl();TV.loaded=true;fr.dataset.src=url;fr.src=url;TV.on=true;tvMsg("");tvRender();
     clearTimeout(TV.chk);TV.chk=setTimeout(()=>{if(TV.loaded&&!TV.gotLoad)tvMsg("Il sito non risponde nel riquadro. Se resta vuoto, premi APRI IN FINESTRA.",true);},12000);return true;}
   return tvOpen();
 }
 function tvRender(){
-  const s=tvSvc(),url=tvUrl(),ext=tvExt(),inl=tvInline(),alive=!!(TV.win&&!TV.win.closed),fr=$("tvFrame"),showFrame=inl&&TV.loaded&&!!fr.dataset.src;
+  const s=tvSvc(),url=tvUrl(),ext=tvExt(),inl=tvInline(),alive=!!(TV.win&&!TV.win.closed),fr=$("tvFrame"),showFrame=!!TV.hosted||(inl&&TV.loaded&&!!fr.dataset.src);
+  let hostName="";if(TV.hosted){const H=tvHost();try{hostName=H?H.SL.TV.name:"";}catch(e){}}
   $("tvSvc").value=s.k;$("tvUrlRow").hidden=s.k!=="custom";$("tvUrl").value=TV.cfg.url||"";
   $("tvEmbed").checked=!!TV.cfg.embed;$("tvEmbedRow").hidden=s.k!=="custom";
   $("tvGo").textContent=showFrame?"↻ RICARICA":alive?"↻ RIPOSIZIONA":"▶ COLLEGA "+(s.k==="custom"?"SITO":s.n.toUpperCase());
   $("tvStop").hidden=!(alive||showFrame);$("tvFs").hidden=!showFrame;$("tvPop").hidden=!showFrame;
-  fr.hidden=!showFrame;$("tvIdle").hidden=showFrame;
+  fr.hidden=!showFrame||!!TV.hosted;$("tvIdle").hidden=showFrame;
   /* estensione */
   const needExt=s.frame&&!ext;$("tvExtBox").hidden=!needExt||inClaude||!!TV.guideOff;
   const st=$("tvState");
-  if(showFrame){st.textContent=s.n+" nel riquadro";st.className="tag clear";}
+  if(showFrame){st.textContent=(hostName||s.n)+" nel riquadro";st.className="tag clear";}
   else if(alive){st.textContent=s.n+" in finestra agganciata";st.className="tag clear";}
   else{st.textContent=s.frame?(ext?"Estensione attiva · pronto":"Estensione non installata"):"Non collegato";st.className="tag"+(s.frame&&ext?" clear":"");}
   $("tvIdleTxt").textContent=alive?"La diretta è nella finestra di "+s.n+" sopra questo riquadro. Se hai spostato l'app, premi RIPOSIZIONA.":
@@ -3282,11 +3295,15 @@ $("tvSvc").addEventListener("change",e=>{TV.cfg.svc=e.target.value;tvSave();if(T
 $("tvUrl").addEventListener("change",e=>{TV.cfg.url=e.target.value.trim();tvSave();tvRender();});
 $("tvEmbed").addEventListener("change",e=>{TV.cfg.embed=e.target.checked;tvSave();tvRender();});
 $("tvGo").addEventListener("click",tvConnect);
-$("tvStop").addEventListener("click",tvClose);
+$("tvStop").addEventListener("click",()=>{const H=tvHost();if(H&&TV.hosted)H.SL.ui.tvArm($("tvStop"),tvClose,"■ CONFERMI?");else tvClose();});
 $("tvPop").addEventListener("click",()=>{tvClose();tvOpen();});
-$("tvFs").addEventListener("click",()=>{try{const p=$("tvStage").requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}});
+$("tvFs").addEventListener("click",()=>{if(TV.hosted){const H=tvHost();if(H){H.SL.ui.tvFull();return;}}try{const p=$("tvStage").requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}});
 $("tvFrame").addEventListener("load",()=>{if($("tvFrame").dataset.src){TV.gotLoad=true;clearTimeout(TV.chk);}});
 $("tvExtZip").href=EXT_ZIP;
+/* dentro Sport LIVE: se la diretta è già accesa (avviata da un'altra pagina) si appoggia anche su questo riquadro; se la fermano da fuori, qui si spegne */
+if(document.documentElement.classList.contains("embed"))setInterval(()=>{const H=tvHost();if(!H)return;let playing=false;try{playing=!!H.SL.TV.loaded;}catch(e){return;}
+  if(playing&&!TV.hosted){TV.hosted=true;TV.loaded=true;TV.on=true;try{H.SL.ui.tvAnchor(tvAnchor);}catch(e){}tvRender();}
+  else if(!playing&&TV.hosted){TV.hosted=false;TV.loaded=false;TV.on=false;tvRender();}},800);
 $("tvExtRe").addEventListener("click",()=>{tvRender();toast(tvExt()?"Estensione trovata.":"Estensione non trovata: dopo averla caricata ricarica questa pagina.");});
 /* multi-schermo senza estensione: la finestra secondaria comunica dove si trova il riquadro */
 function tvReport(){if(window.isFollower&&window.isFollower()&&SOLO&&SOLO.indexOf("tv")>=0&&chan&&!tvInline()){const r=tvRect();if(r)try{chan.postMessage({type:"tvrect",r});}catch(e){}}}
