@@ -164,3 +164,10 @@ body.free .tvdock.docked .tvd-m{pointer-events:auto}
 /* app F1 dentro la pagina Motori in disposizione libera: il video lascia passare i clic all'app, per spostare la sezione */
 .tvdock.pass{pointer-events:none}
 .tvdock.pass .tvd-m{pointer-events:auto}
+/* Diretta TV che non può partire nel riquadro (manca l'estensione, telefono…): spiegazione nel pannello ⋯ */
+.tvmenu .tvwarn{display:flex;flex-direction:column;gap:8px;margin:0;padding:10px 12px;border:1px solid rgba(245,158,11,.5);border-radius:10px;background:rgba(245,158,11,.08);font-size:12.5px;line-height:1.45;color:var(--muted)}
+.tvmenu .tvwarn[hidden]{display:none}
+.tvmenu .tvwarn b{color:var(--text)}
+.tvmenu .tvwarn-b{display:flex;flex-wrap:wrap;gap:6px}
+.tvmenu .tvwarn-b .btn{min-height:40px;padding:0 12px;font-size:12px}
+.tvmenu .tvtxt[hidden]{display:none}

@@ -971,6 +971,7 @@ body.free .tvdockf1 .tvd-m{pointer-events:auto}
           <li>Premi <b>Carica estensione non pacchettizzata</b> e scegli la cartella <code>f1pw-tv</code>.</li>
           <li>Ricarica questa pagina e premi <b>COLLEGA</b>.</li>
         </ol>
+        <p class="note"><b>Già installata?</b> In <code>chrome://extensions</code> controlla che «Pit Wall – Diretta TV» sia attiva e che in Dettagli → Accesso ai siti ci sia «Su tutti i siti», poi ricarica la pagina.</p>
         <p class="note">Agisce solo su NOW, Sky Go, F1 TV, DAZN e TV8 e solo quando sono dentro questo riquadro. Se l'accesso non resta salvato, in <code>chrome://settings/cookies</code> aggiungi <code>[*.]nowtv.it</code> tra i siti autorizzati a usare cookie di terze parti.</p>
         <button class="tog" id="tvExtMore" type="button" aria-expanded="false">ISTRUZIONI</button> <button class="tog" id="tvExtRe" type="button">HO INSTALLATO L'ESTENSIONE</button> <button class="tog" id="tvExtHide" type="button">NASCONDI GUIDA</button>
       </div>
@@ -3146,11 +3147,9 @@ function launch(){
   const mine=plan[MSC.current];
   SZ=Object.assign({},MSC.sz);applySolo(mine&&mine.length?mine:null,true);
   if(tvScreen>=0&&tvUrl()&&tvInline()){if(tvScreen===MSC.current)requestAnimationFrame(()=>{if(!TV.loaded)tvConnect();});}
-  else if(tvScreen>=0&&tvUrl()){
-    const sc=MSC.screens[tvScreen];
-    if(tvScreen===MSC.current)requestAnimationFrame(()=>tvOpen());
-    else tvOpen(MSC.api&&!sc.virtual?{x:sc.x+Math.round(sc.w*0.05),y:sc.y+Math.round(sc.h*0.08),w:Math.round(sc.w*0.6),h:Math.round(sc.h*0.6)}:null);
-  }else if(tvScreen>=0)toast("Diretta TV: scegli prima il servizio nel riquadro Diretta TV, poi premi COLLEGA.");
+  /* senza estensione niente finestre aperte da sole: nel riquadro della TV ▶ spiega cosa fare (e ↗ apre la finestra, se la vuoi) */
+  else if(tvScreen>=0&&tvUrl()&&!(TV.win&&!TV.win.closed))toast("Diretta TV: senza l'estensione per PC non si vede dentro il riquadro. Premi ▶ nel riquadro per sapere come fare.");
+  else if(tvScreen>=0&&!tvUrl())toast("Diretta TV: scegli prima il servizio nel riquadro Diretta TV, poi premi COLLEGA.");
   postState(true);renderMs();
   if(MSC.pending.length)toast("Il browser ha bloccato alcune finestre: aprile una alla volta dai pulsanti qui sotto, oppure consenti i popup per questo sito.");
   else{closeModals();toast(todo.length?"Aperte "+todo.length+" finestre. In ognuna puoi premere SCHERMO INTERO.":"Layout applicato a questo schermo.");}
@@ -3287,7 +3286,10 @@ const TV_SVC=[
 const EXT_ZIP="https://github.com/matteo-canna/f1-pitwall/raw/main/estensione-diretta-tv.zip";
 const TV={cfg:store.get("tvsvc",{svc:"now",url:"",embed:false}),win:null,on:false,at:null,ext:null};
 if(typeof TV.cfg!=="object"||!TV.cfg)TV.cfg={svc:"now",url:"",embed:false};
-function tvExt(){return document.documentElement.getAttribute("data-f1pw-tv");}
+/* l'estensione si segnala solo nella pagina principale, non nei riquadri: dentro Sport LIVE la leggo dalla pagina che contiene l'app
+   (senza questo, l'app F1 dentro Sport LIVE credeva che l'estensione mancasse e apriva il servizio in un'altra finestra) */
+function tvExt(){const own=document.documentElement.getAttribute("data-f1pw-tv");if(own)return own;
+  if(window.parent!==window)try{return window.parent.document.documentElement.getAttribute("data-f1pw-tv");}catch(e){}return null;}
 function tvSvc(){return TV_SVC.find(x=>x.k===TV.cfg.svc)||TV_SVC[0];}
 function tvUrl(){const s=tvSvc(),u=s.k==="custom"?TV.cfg.url:s.u;return/^https:\/\//i.test(u||"")?u:"";}
 /* nel riquadro: servizi supportati con l'estensione, oppure siti personalizzati se scelto */
@@ -3338,7 +3340,8 @@ function tvRender(){
   let hostName="";if(TV.hosted){const H=tvHost();try{hostName=H?H.SL.TV.name:"";}catch(e){}}
   $("tvSvc").value=s.k;$("tvUrlRow").hidden=s.k!=="custom";$("tvUrl").value=TV.cfg.url||"";
   $("tvEmbed").checked=!!TV.cfg.embed;$("tvEmbedRow").hidden=s.k!=="custom";
-  $("tvGo").textContent=showFrame?"↻ RICARICA":alive?"↻ RIPOSIZIONA":"▶ COLLEGA "+(s.k==="custom"?"SITO":s.n.toUpperCase());
+  const nmU=s.k==="custom"?"SITO":s.n.toUpperCase();
+  $("tvGo").textContent=showFrame?"↻ RICARICA":alive?"↻ RIPOSIZIONA":inl?"▶ COLLEGA "+nmU:"↗ APRI "+nmU+" IN UNA FINESTRA";
   $("tvStop").hidden=!(alive||showFrame);$("tvFs").hidden=!showFrame;$("tvPop").hidden=!showFrame;
   fr.hidden=!showFrame||!!TV.hosted;$("tvIdle").hidden=showFrame;
   /* estensione */
@@ -3348,9 +3351,9 @@ function tvRender(){
   else if(alive){st.textContent=s.n+" in finestra agganciata";st.className="tag clear";}
   else{st.textContent=s.frame?(ext?"Estensione attiva · pronto":"Estensione non installata"):"Non collegato";st.className="tag"+(s.frame&&ext?" clear":"");}
   $("tvIdleTxt").textContent=showFrame?"Cambiando vista, disposizione o schermo la diretta continua, senza rifare l'accesso. RICARICA la fa ripartire da capo: "+(hostName||s.n)+" potrebbe chiederti di nuovo l'accesso.":alive?"La diretta è nella finestra di "+s.n+" sopra questo riquadro. Se hai spostato l'app, premi RIPOSIZIONA.":
-    inl?"Premi COLLEGA: "+s.n+" si carica qui dentro. Accedi con il tuo account come sul sito; l'accesso resta salvato in Chrome.":
-    s.frame?"Per vedere "+s.n+" qui dentro serve l'estensione (istruzioni sotto). Senza, COLLEGA lo apre in una finestra appoggiata sopra il riquadro.":
-    "Premi COLLEGA: il sito si apre in una finestra di Chrome appoggiata sopra il riquadro.";
+    inl?"Premi COLLEGA (o ▶ nel riquadro): "+s.n+" si carica qui dentro. Accedi con il tuo account come sul sito; l'accesso resta salvato in Chrome.":
+    s.frame?"Per vedere "+s.n+" qui dentro serve l'estensione «Diretta TV», ma in questa pagina non la trovo (istruzioni sotto). Senza estensione "+s.n+" si apre solo in una finestra a parte, con il pulsante ↗ qui sopra.":
+    "Questo sito si apre in una finestra a parte, appoggiata sul riquadro, con il pulsante ↗ qui sopra. Se il sito lo consente, spunta «Mostra questo sito direttamente nel riquadro».";
 }
 $("tvSvc").innerHTML=TV_SVC.map(x=>'<option value="'+x.k+'">'+x.n+'</option>').join("");
 $("tvSvc").addEventListener("change",e=>{TV.cfg.svc=e.target.value;tvSave();if(TV.loaded)tvClose();tvRender();});
@@ -3374,8 +3377,11 @@ const TVD={el:null,k:"",n:0};
   d.querySelector(".tvd-bar").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="fs")tvFull();
     if(b.dataset.a==="x"){if(b.dataset.arm){b.dataset.arm="";tvClose();}else{b.dataset.arm="1";b.textContent="✕ ?";toast("Premi di nuovo per chiudere la diretta: il servizio potrebbe chiederti di nuovo l'accesso.");setTimeout(()=>{b.dataset.arm="";b.textContent="✕";},4000);}}});})();
 /* ▶ nel riquadro spento: collega il servizio scelto (gli altri comandi sono nel ⋯) */
-$("tvIdle").addEventListener("click",()=>tvConnect());
-$("tvIdle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tvConnect();}});
+/* ▶ fa partire la diretta solo dentro il riquadro (o riprende la finestra già aperta): non apre mai da solo un'altra finestra o scheda.
+   Se qui dentro non si può (manca l'estensione), apre il ⋯ con la spiegazione e il pulsante ↗ per la finestra a parte */
+function tvPlayIdle(){if(tvInline()||TV.hosted||(TV.win&&!TV.win.closed))tvConnect();else{const c=tvCard();if(c&&CARD.open!==c)cardMenuOpen(c);}}
+$("tvIdle").addEventListener("click",tvPlayIdle);
+$("tvIdle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tvPlayIdle();}});
 function tvCard(){return typeof CARD!=="undefined"?CARD.list.find(x=>x.el.classList.contains("p-tv")):null;}
 function tvMenuToggle(){const c=tvCard();if(!c)return;if(Date.now()-(CARD.blurT||0)<350)return;CARD.open===c?cardMenuClose(false):cardMenuOpen(c);}
 /* dentro Sport LIVE il ⋯ sopra il video è quello del lettore di Sport LIVE: apre questo menu */
