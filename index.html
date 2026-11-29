@@ -776,6 +776,50 @@ body.fr-moving:is([data-frop="nw"],[data-frop="se"]) *,html:is([data-frc="nw"],[
 .cardmenu .cm-tip{font-size:11px;color:var(--muted);padding:0 10px 6px;max-width:260px;line-height:1.4;margin:0}
 .cardmenu button[aria-disabled="true"]{opacity:.45}
 .cardmenu button b:empty{display:none}
+/* Diretta TV a tutta sezione: la sezione è solo lo schermo (spenta: solo ▶). Resta visibile un unico pulsante, ⋯:
+   stato, servizio, COLLEGA/RICARICA, schermo intero, finestra, chiudi, avvisi, guida dell'estensione e misura stanno lì */
+.p-tv{position:relative;background:#000}
+.p-tv>.panel-h{display:none!important}
+html body .p-tv .tvstage{margin:0;border:0;border-radius:0;min-height:0}
+body:not(.solo) .p-tv[data-sz] .tvstage{margin:0 auto}
+body.solo .p-tv.on .tvstage,body.sgl .p-tv.on .tvstage,html body .freecv>.p-tv.fr-it>.tvstage{margin:0;flex:1 1 0;aspect-ratio:auto}
+.p-tv>.cardbtn,.tvdockf1 .tvd-m{width:44px;height:44px;top:8px;right:8px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(7,10,17,.74);color:#fff;font:800 20px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);display:grid;place-items:center;padding:0;cursor:pointer}
+.p-tv>.cardbtn{z-index:6}
+.p-tv>.cardbtn:hover,.p-tv>.cardbtn[aria-expanded="true"],.tvdockf1 .tvd-m:hover{background:rgba(20,26,40,.92);border-color:rgba(255,255,255,.55);color:#fff}
+.p-tv>.cardbtn[data-cur]:not([data-cur=""])::after{right:-3px;bottom:-3px}
+.tvdockf1 .tvd-m{display:none;position:absolute;z-index:2}
+.tvdockf1:not(.mini) .tvd-m{display:grid}
+.tvdockf1:fullscreen .tvd-m{display:none!important}
+body.free .tvdockf1:not(.mini){pointer-events:none}
+body.free .tvdockf1 .tvd-m{pointer-events:auto}
+#tvIdle{cursor:pointer;place-content:center;padding:0}
+#tvIdle b{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);color:#fff;font-size:28px;padding-left:5px;transition:transform .15s,background .15s}
+#tvIdle:hover b,#tvIdle:focus-visible b{transform:scale(1.06);background:rgba(255,255,255,.14)}
+#tvIdle:focus-visible{outline:none}#tvIdle:focus-visible b{outline:3px solid #fff;outline-offset:4px}
+/* pannello del ⋯ della Diretta TV */
+.cardmenu{max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain}
+.cardmenu.tvm{width:min(390px,calc(100vw - 16px))}
+.cm-tv{display:grid;gap:10px;padding:6px 6px 2px}
+.cm-tv[hidden]{display:none}
+.cm-tvst{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cm-tvst b{font:800 14px/1.2 var(--f-display);font-stretch:118%;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+.cm-tv .tvbar{padding:0;gap:6px}
+.cm-tv .tvbar select{flex:1 1 150px;min-height:40px}
+.cm-tv .tvbar .urlrow{flex:1 1 100%}
+.cardmenu .cm-tv button{width:auto;display:inline-flex;align-items:center;justify-content:center;min-height:40px;font:800 12px/1 inherit;letter-spacing:.04em;padding:0 14px;color:var(--text)}
+.cardmenu .cm-tv button.btn{background:var(--purple);border-radius:999px;color:#fff}
+.cardmenu .cm-tv button.tog{background:#1a2132;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+.cardmenu .cm-tv button.tog:hover,.cardmenu .cm-tv button.tog:focus-visible{color:#fff;border-color:#3b4864}
+.cardmenu .cm-tv button[hidden]{display:none}
+.cm-tv #tvGo{flex:1 1 auto}
+.cm-tv .ms-alert{margin:0}
+.cm-tv #tvIdleTxt{font-size:12.5px;color:#c4cbda;line-height:1.45;margin:0}
+.cm-tv>.note{font-size:11.5px;color:var(--muted);line-height:1.4;margin:0}
+.cm-tv .tvext{margin:0}
+.cm-tv .tvext .tog{margin-top:8px}
+.cm-tv .tvemb{padding:0}
+.cm-tv>hr{border:0;border-top:1px solid var(--line);margin:2px 0 0}
+@media (max-width:760px){.cardmenu .cm-tv button,.cm-tv .tvbar select{min-height:44px}}
 </style>
 <script>try{if(/[?&]embed=1\b/.test(location.search))document.documentElement.classList.add("embed");}catch(e){}</script>
 </head>
@@ -917,7 +961,7 @@ body.fr-moving:is([data-frop="nw"],[data-frop="se"]) *,html:is([data-frc="nw"],[
       <p class="ms-alert" id="tvMsg" hidden></p>
       <div class="tvstage" id="tvStage">
         <iframe id="tvFrame" title="Diretta TV" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; storage-access" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-storage-access-by-user-activation" hidden></iframe>
-        <div class="tvidle" id="tvIdle"><b>▶</b><p id="tvIdleTxt"></p><p class="note">Regola lo slider TV SYNC per allineare i dati dell'app alla diretta.</p></div>
+        <div class="tvidle" id="tvIdle" role="button" tabindex="0" aria-label="Collega la Diretta TV"><b aria-hidden="true">▶</b><p id="tvIdleTxt"></p><p class="note">Regola lo slider TV SYNC per allineare i dati dell'app alla diretta.</p></div>
       </div>
       <div class="tvext" id="tvExtBox" hidden>
         <b>Per vedere la diretta qui dentro: estensione "Diretta TV" (una volta sola)</b>
@@ -3255,7 +3299,10 @@ function tvHost(){if(!document.documentElement.classList.contains("embed")||wind
   try{const P=window.parent;return P.SL&&P.SL.ui&&P.SL.ui.tvPlay&&P.SL.TV?P:null;}catch(e){return null;}}
 function tvAnchor(){try{const fe=window.frameElement,st=$("tvStage");if(!fe||!fe.isConnected||!st||!st.getClientRects().length)return null;
   const f=fe.getBoundingClientRect(),r=st.getBoundingClientRect();if(!r.width||!r.height)return null;
-  return{x:f.left+r.left,y:f.top+r.top,w:r.width,h:r.height,clip:{x:f.left,y:f.top,w:f.width,h:f.height}};}catch(e){return null;}}
+  /* menu ⋯ aperto: Sport LIVE lascia un buco nel video, così il menu (che sta in questa pagina, sotto al lettore) si vede e si tocca.
+     In disposizione libera il video lascia passare i clic, per spostare la sezione */
+  const hs=[];if(typeof CARD!=="undefined"&&CARD.menu&&!CARD.menu.hidden){const m=CARD.menu.getBoundingClientRect();hs.push({x:f.left+m.left,y:f.top+m.top,w:m.width,h:m.height});}
+  return{x:f.left+r.left,y:f.top+r.top,w:r.width,h:r.height,clip:{x:f.left,y:f.top,w:f.width,h:f.height},holes:hs,pass:document.body.classList.contains("free")};}catch(e){return null;}}
 function tvWanted(){return!!tvUrl()&&(TV.on||!!tvExt()||store.get("tvsvc",null)!==null);}
 function tvRect(){
   const ph=$("tvStage"),r=ph.getBoundingClientRect();if(!r.width||!r.height)return null;
@@ -3300,7 +3347,7 @@ function tvRender(){
   if(showFrame){st.textContent=(hostName||s.n)+" nel riquadro";st.className="tag clear";}
   else if(alive){st.textContent=s.n+" in finestra agganciata";st.className="tag clear";}
   else{st.textContent=s.frame?(ext?"Estensione attiva · pronto":"Estensione non installata"):"Non collegato";st.className="tag"+(s.frame&&ext?" clear":"");}
-  $("tvIdleTxt").textContent=alive?"La diretta è nella finestra di "+s.n+" sopra questo riquadro. Se hai spostato l'app, premi RIPOSIZIONA.":
+  $("tvIdleTxt").textContent=showFrame?"Cambiando vista, disposizione o schermo la diretta continua, senza rifare l'accesso. RICARICA la fa ripartire da capo: "+(hostName||s.n)+" potrebbe chiederti di nuovo l'accesso.":alive?"La diretta è nella finestra di "+s.n+" sopra questo riquadro. Se hai spostato l'app, premi RIPOSIZIONA.":
     inl?"Premi COLLEGA: "+s.n+" si carica qui dentro. Accedi con il tuo account come sul sito; l'accesso resta salvato in Chrome.":
     s.frame?"Per vedere "+s.n+" qui dentro serve l'estensione (istruzioni sotto). Senza, COLLEGA lo apre in una finestra appoggiata sopra il riquadro.":
     "Premi COLLEGA: il sito si apre in una finestra di Chrome appoggiata sopra il riquadro.";
@@ -3320,10 +3367,19 @@ $("tvExtZip").href=EXT_ZIP;
    Si appoggia sul riquadro Diretta TV; se il riquadro non si vede (altra vista), resta piccolo in basso a destra. */
 const TVD={el:null,k:"",n:0};
 (function(){const fr=$("tvFrame");if(!fr)return;const d=document.createElement("div");d.id="tvDock";d.className="tvdockf1";d.hidden=true;
-  d.innerHTML='<div class="tvd-bar"><span class="tvd-n">Diretta TV</span><button type="button" data-a="fs" title="Schermo intero">⛶</button><button type="button" data-a="x" title="Chiudi la diretta">✕</button></div><div class="tvd-v"></div>';
-  document.body.appendChild(d);d.querySelector(".tvd-v").appendChild(fr);TVD.el=d;
+  d.innerHTML='<div class="tvd-bar"><span class="tvd-n">Diretta TV</span><button type="button" data-a="fs" title="Schermo intero">⛶</button><button type="button" data-a="x" title="Chiudi la diretta">✕</button></div><div class="tvd-v"><button type="button" class="tvd-m" aria-label="Diretta TV: servizio, comandi e misura" title="Servizio, comandi e misura">⋯</button></div>';
+  document.body.appendChild(d);d.querySelector(".tvd-v").prepend(fr);TVD.el=d;TVD.m=d.querySelector(".tvd-m");
+  /* ⋯ sopra il video: lo stesso menu del pulsante ⋯ della sezione Diretta TV */
+  TVD.m.addEventListener("click",e=>{e.stopPropagation();tvMenuToggle();});
   d.querySelector(".tvd-bar").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="fs")tvFull();
     if(b.dataset.a==="x"){if(b.dataset.arm){b.dataset.arm="";tvClose();}else{b.dataset.arm="1";b.textContent="✕ ?";toast("Premi di nuovo per chiudere la diretta: il servizio potrebbe chiederti di nuovo l'accesso.");setTimeout(()=>{b.dataset.arm="";b.textContent="✕";},4000);}}});})();
+/* ▶ nel riquadro spento: collega il servizio scelto (gli altri comandi sono nel ⋯) */
+$("tvIdle").addEventListener("click",()=>tvConnect());
+$("tvIdle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tvConnect();}});
+function tvCard(){return typeof CARD!=="undefined"?CARD.list.find(x=>x.el.classList.contains("p-tv")):null;}
+function tvMenuToggle(){const c=tvCard();if(!c)return;if(Date.now()-(CARD.blurT||0)<350)return;CARD.open===c?cardMenuClose(false):cardMenuOpen(c);}
+/* dentro Sport LIVE il ⋯ sopra il video è quello del lettore di Sport LIVE: apre questo menu */
+tvAnchor.menu=tvMenuToggle;
 function tvFull(){const d=TVD.el;if(!d||d.hidden)return;try{const p=d.requestFullscreen();p&&p.catch&&p.catch(()=>toast("Schermo intero non consentito."));}catch(e){}}
 function tvDockPlace(force){const d=TVD.el,fr=$("tvFrame");if(!d||!fr)return;
   if(fr.hidden||!fr.getAttribute("src")){if(!d.hidden){d.hidden=true;TVD.k="";}return;}
@@ -3748,37 +3804,50 @@ function cardCur(c){return cardSgl(c)?window.sglCardCur(c.unit):cardIsUnit(c)?sz
   m.innerHTML='<div class="cm-h" id="cmH">Misura scheda</div>'+[1,2,3,4].map(v=>'<button type="button" role="menuitemradio" aria-checked="false" data-v="'+v+'"><b>'+CARD_NAME[v][0]+'</b>'+CARD_NAME[v][1]+'</button>').join("")+
     '<hr><button type="button" role="menuitem" data-v="reset" class="cm-reset">Tutte le schede su M</button>';
   m.setAttribute("aria-labelledby","cmH");document.body.appendChild(m);CARD.menu=m;
-  m.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!CARD.open)return;
+  /* Diretta TV: la sezione è solo lo schermo; stato, servizio, comandi, avvisi e guida dell'estensione stanno qui, nel ⋯ */
+  {const tb=document.createElement("div");tb.className="cm-tv";tb.id="cmTv";tb.hidden=true;tb.innerHTML='<div class="cm-tvst"><b>Diretta TV</b></div>';
+    tb.firstChild.appendChild($("tvState"));
+    [document.querySelector(".p-tv .tvbar"),$("tvMsg"),$("tvIdleTxt"),document.querySelector("#tvIdle .note"),$("tvEmbedRow"),$("tvExtBox")].forEach(x=>{if(x)tb.appendChild(x);});
+    tb.appendChild(document.createElement("hr"));m.prepend(tb);
+    /* dopo un comando il menu si chiude, così si vede la diretta (resta aperto se chiede conferma o se c'è un avviso) */
+    const after=b=>setTimeout(()=>{if(b.dataset.arm!=="1"&&$("tvMsg").hidden&&CARD.open&&CARD.open.el.classList.contains("p-tv"))cardMenuClose(false);},0);
+    ["tvGo","tvStop","tvPop","tvFs"].forEach(id=>$(id).addEventListener("click",e=>after(e.currentTarget)));}
+  m.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!CARD.open||!b.dataset.v||b.closest("#cmTv"))return;
     const c=CARD.open;if(b.dataset.v.indexOf("f-")===0){cardMenuClose(false);if(window.freeMenuAct)window.freeMenuAct(b.dataset.v,c);return;}
     if(b.dataset.v==="reset"){cardMenuClose(true);cardResetAll();return;}
     cardMenuClose(true);cardSet(c,+b.dataset.v);});
   m.addEventListener("keydown",e=>{
-    const it=Array.from(m.querySelectorAll("button:not([hidden])")),i=it.indexOf(document.activeElement);
+    const it=Array.from(m.querySelectorAll("button:not([hidden])")).filter(x=>x.offsetParent),i=it.indexOf(document.activeElement);
+    if(e.target.closest("select,input"))return;
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();it[(i+(e.key==="ArrowDown"?1:-1)+it.length)%it.length].focus();}
     else if(e.key==="Home"){e.preventDefault();it[0].focus();}else if(e.key==="End"){e.preventDefault();it[it.length-1].focus();}
-    else if(e.key==="Escape"||e.key==="Tab"){e.preventDefault();cardMenuClose(true);}
+    else if(e.key==="Escape"||(e.key==="Tab"&&$("cmTv").hidden)){e.preventDefault();cardMenuClose(true);}
   });
-  document.addEventListener("pointerdown",e=>{if(CARD.open&&!m.contains(e.target)&&!CARD.open.btn.contains(e.target))cardMenuClose(false);},true);
+  document.addEventListener("pointerdown",e=>{if(CARD.open&&!m.contains(e.target)&&!CARD.open.btn.contains(e.target)&&!(TVD.m&&TVD.m.contains(e.target)))cardMenuClose(false);},true);
+  /* dentro Sport LIVE: un clic fuori dall'app (anche sul ⋯ del lettore) chiude il menu */
+  window.addEventListener("blur",()=>{if(CARD.open){cardMenuClose(false);CARD.blurT=Date.now();}});
   window.addEventListener("resize",()=>{if(CARD.open)cardMenuClose(false);});
   document.addEventListener("scroll",()=>{if(CARD.open)cardMenuPlace(CARD.open);},{capture:true,passive:true});
 })();
 function cardMenuOpen(c){
   if(CARD.open)cardMenuClose(false);
-  const m=CARD.menu,unit=cardIsUnit(c),sg=cardSgl(c),cur=cardCur(c);CARD.open=c;
-  $("cmH").textContent=c.name+" · misura";
+  const m=CARD.menu,unit=cardIsUnit(c),sg=cardSgl(c),cur=cardCur(c),tv=c.el.classList.contains("p-tv");CARD.open=c;
+  $("cmH").textContent=tv?"Sezione · misura":c.name+" · misura";$("cmTv").hidden=!tv;m.classList.toggle("tvm",tv);m.setAttribute("role",tv?"dialog":"menu");if(tv)tvRender();
   m.querySelectorAll("button[data-v]").forEach(b=>{const v=b.dataset.v;if(v.indexOf("f-")===0)return;
     if(v==="4")b.hidden=!unit;if(v==="reset")b.hidden=unit||sg;
     if(v!=="reset")b.setAttribute("aria-checked",String(+v===cur));});
   m.querySelector("hr").hidden=unit||sg;
   if(window.freeMenuPrep)window.freeMenuPrep(c);
   m.hidden=false;c.btn.setAttribute("aria-expanded","true");cardMenuPlace(c);
-  (m.querySelector('button[aria-checked="true"]:not([hidden])')||m.querySelector("button:not([hidden])")).focus();
+  ((tv&&!$("tvGo").hidden?$("tvGo"):null)||m.querySelector('button[aria-checked="true"]:not([hidden])')||m.querySelector("button:not([hidden])")).focus({preventScroll:true});
 }
 /* il menu resta agganciato al pulsante anche se la pagina scorre; si chiude se il pulsante esce dallo schermo */
 function cardMenuPlace(c){
   const m=CARD.menu,r=c.btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
   if(!r.width||r.bottom<0||r.top>innerHeight){cardMenuClose(false);return;}
-  let x=r.right-mw,y=r.bottom+6;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-6);
+  let x=r.right-mw,y=r.bottom+6;
+  /* non sta sotto: sopra; se non sta neanche sopra, accanto al pulsante (a sinistra), così il ⋯ resta visibile */
+  if(y+mh>innerHeight-8){if(r.top-mh-6>=8)y=r.top-mh-6;else if(r.left-mw-6>=8){x=r.left-mw-6;y=clamp(r.top,8,Math.max(8,innerHeight-mh-8));}else y=Math.max(8,innerHeight-mh-8);}
   m.style.left=clamp(x,8,innerWidth-mw-8)+"px";m.style.top=y+"px";
 }
 function cardMenuClose(focusBtn){const c=CARD.open;if(!c)return;CARD.menu.hidden=true;c.btn.setAttribute("aria-expanded","false");CARD.open=null;if(focusBtn)c.btn.focus();}
@@ -4484,7 +4553,7 @@ function freeDown(e){
   const list=FREE.on?FREE.items:freeItemsFor(ctx);
   const h=freeHit(e.clientX,e.clientY,touch,list);
   if(h){if(!touch){e.preventDefault();e.stopPropagation();}freeOpNew("resize",h.it.id,h.dir,e,touch?320:0,10);return;}
-  const bar=t.closest(FREE_BAR)||(t.matches("section.tiles,#vTele,#vShow")?t:null);if(!bar)return;
+  const bar=t.closest(FREE_BAR)||t.closest(".p-tv>.tvstage")||(t.matches("section.tiles,#vTele,#vShow")?t:null);if(!bar)return;
   const it=freeItemOf(bar,list);if(!it)return;
   const inter=t.closest(FREE_INT),onInter=!!(inter&&it.el.contains(inter));
   /* sui pulsanti della barra e col dito: tieni premuto; col mouse sul resto della barra basta trascinare */
@@ -4649,6 +4718,7 @@ document.addEventListener("keydown",e=>{
 
 /* ---------- menu ⋯ delle sezioni ---------- */
 CARD.menu.insertAdjacentHTML("beforeend",'<hr class="cm-fr"><div class="cm-h cm-fr" id="cmFrH">Disposizione libera</div><p class="cm-tip cm-fr" id="cmFrTip"></p>'+
+  '<button type="button" role="menuitem" class="cm-fr" data-v="f-start"><b>✥</b>Attiva la disposizione libera</button>'+
   '<button type="button" role="menuitem" class="cm-fr" data-v="f-kb"><b>⌨</b>Sposta con la tastiera</button>'+
   '<button type="button" role="menuitem" class="cm-fr" data-v="f-front"><b>▲</b>Porta in primo piano</button>'+
   '<button type="button" role="menuitem" class="cm-fr" data-v="f-undo"><b>↶</b>Annulla l\'ultima modifica</button>'+
@@ -4663,7 +4733,10 @@ window.freeMenuPrep=c=>{
     m.querySelectorAll('button[data-v="1"],button[data-v="2"],button[data-v="3"],button[data-v="4"],button[data-v="reset"]').forEach(b=>{b.hidden=true;});
     m.querySelectorAll("hr").forEach(h=>{h.hidden=true;});$("cmFrH").hidden=true;$("cmH").textContent=c.name+" · disposizione libera";
   }else setT($("cmFrH"),"Disposizione libera"+(own?"":" · "+it.name));
-  setT($("cmFrTip"),on?"Trascina la barra in alto per spostare, i bordi o l'angolo per cambiare misura.":"Tieni premuto sulla barra in alto e trascina per spostare dove vuoi; trascina i bordi per ingrandire o rimpicciolire.");
+  const tv=c.el.classList.contains("p-tv");
+  setT($("cmFrTip"),tv?(on?"Trascina lo schermo per spostare la Diretta TV, i bordi o l'angolo per cambiare misura.":"Attiva la disposizione libera, poi trascina lo schermo per spostare la Diretta TV e i bordi per cambiarne la misura."):
+    on?"Trascina la barra in alto per spostare, i bordi o l'angolo per cambiare misura.":"Tieni premuto sulla barra in alto e trascina per spostare dove vuoi; trascina i bordi per ingrandire o rimpicciolire.");
+  {const fs=m.querySelector('.cm-fr[data-v="f-start"]');if(fs)fs.hidden=on||!tv;}
   m.querySelector('[data-v="f-front"]').hidden=!on;m.querySelector('[data-v="f-reset"]').hidden=!on;
   const u=m.querySelector('[data-v="f-undo"]');u.hidden=!on&&!freeCanUndo();u.setAttribute("aria-disabled",String(!freeCanUndo()));
 };

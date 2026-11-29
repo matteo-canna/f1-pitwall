@@ -206,8 +206,8 @@ document.addEventListener("keydown",e=>{
   const k=e.key,code=e.keyCode;
   const back=k==="Escape"||k==="GoBack"||k==="BrowserBack"||code===10009||code===461||(k==="Backspace"&&!typing);
   if(back){
+    const m=document.querySelector(".menu");if(m){e.preventDefault();const c=m._c;m.remove();if(c&&c.el){const b=c.el.querySelector(".mbtn");if(b)b.focus({preventScroll:true});}return;}
     const full=document.querySelector(".card.full");if(full){e.preventDefault();SL.ui&&SL.ui.exitFull(full);return;}
-    const m=document.querySelector(".menu");if(m){e.preventDefault();m.remove();return;}
     if(document.querySelector("dialog[open]"))return; /* lo chiude il browser */
     if(SL.state.sport!=="home"&&k!=="Escape"){e.preventDefault();SL.go({sport:"home"});}
     return;}
