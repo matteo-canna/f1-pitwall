@@ -791,8 +791,11 @@ body.solo .p-tv.on .tvstage,body.sgl .p-tv.on .tvstage,html body .freecv>.p-tv.f
 .tvdockf1:not(.mini) .tvd-m{display:grid}
 .tvdockf1:fullscreen .tvd-m{display:none!important}
 .tvdockf1:fullscreen{pointer-events:auto!important;border-radius:0}
-body.free .tvdockf1:not(.mini){pointer-events:none}
-body.free .tvdockf1 .tvd-m{pointer-events:auto}
+/* disposizione libera: il video resta cliccabile; per spostare la Diretta TV compare una sottile barra sopra lo schermo, con il ⋯ */
+body.free .p-tv>.panel-h{display:flex!important;min-height:58px;padding:6px 64px 6px 14px;background:#0d1320;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:none}
+body.free .p-tv>.panel-h p{display:none}
+body.free .p-tv>.panel-h h2::after{content:" · trascina per spostare";font:600 11px/1 var(--f-mono);letter-spacing:.04em;text-transform:none;color:var(--muted)}
+body.free .tvdockf1 .tvd-m{display:none!important}
 #tvIdle{cursor:pointer;place-content:center;padding:0}
 #tvIdle b{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);color:#fff;font-size:28px;padding-left:5px;transition:transform .15s,background .15s}
 #tvIdle:hover b,#tvIdle:focus-visible b{transform:scale(1.06);background:rgba(255,255,255,.14)}
@@ -3308,7 +3311,7 @@ function tvAnchor(){try{const fe=window.frameElement,st=$("tvStage");if(!fe||!fe
   /* menu ⋯ aperto: Sport LIVE lascia un buco nel video, così il menu (che sta in questa pagina, sotto al lettore) si vede e si tocca.
      In disposizione libera il video lascia passare i clic, per spostare la sezione */
   const hs=[];if(typeof CARD!=="undefined"&&CARD.menu&&!CARD.menu.hidden){const m=CARD.menu.getBoundingClientRect();hs.push({x:f.left+m.left,y:f.top+m.top,w:m.width,h:m.height});}
-  return{x:f.left+r.left,y:f.top+r.top,w:r.width,h:r.height,clip:{x:f.left,y:f.top,w:f.width,h:f.height},holes:hs,pass:document.body.classList.contains("free")};}catch(e){return null;}}
+  return{x:f.left+r.left,y:f.top+r.top,w:r.width,h:r.height,clip:{x:f.left,y:f.top,w:f.width,h:f.height},holes:hs,free:document.body.classList.contains("free")};}catch(e){return null;}}
 function tvWanted(){return!!tvUrl()&&(TV.on||!!tvExt()||store.get("tvsvc",null)!==null);}
 function tvRect(){
   const ph=$("tvStage"),r=ph.getBoundingClientRect();if(!r.width||!r.height)return null;
@@ -4746,7 +4749,7 @@ window.freeMenuPrep=c=>{
     m.querySelectorAll("hr").forEach(h=>{h.hidden=true;});$("cmFrH").hidden=true;$("cmH").textContent=c.name+" · disposizione libera";
   }else setT($("cmFrH"),"Disposizione libera"+(own?"":" · "+it.name));
   const tv=c.el.classList.contains("p-tv");
-  setT($("cmFrTip"),tv?(on?"Trascina lo schermo per spostare la Diretta TV, i bordi o l'angolo per cambiare misura.":"Attiva la disposizione libera, poi trascina lo schermo per spostare la Diretta TV e i bordi per cambiarne la misura."):
+  setT($("cmFrTip"),tv?(on?"Trascina la barra sopra lo schermo per spostare la Diretta TV, i bordi o l'angolo per cambiare misura. Il video resta cliccabile.":"Attiva la disposizione libera: sopra lo schermo compare una barra per spostare la Diretta TV; i bordi ne cambiano la misura."):
     on?"Trascina la barra in alto per spostare, i bordi o l'angolo per cambiare misura.":"Tieni premuto sulla barra in alto e trascina per spostare dove vuoi; trascina i bordi per ingrandire o rimpicciolire.");
   {const fs=m.querySelector('.cm-fr[data-v="f-start"]');if(fs)fs.hidden=on||!tv;}
   m.querySelector('[data-v="f-front"]').hidden=!on;m.querySelector('[data-v="f-reset"]').hidden=!on;
