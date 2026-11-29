@@ -104,3 +104,63 @@ body.f1full .toast,body.f1full .alerts{z-index:102}
 .f1bar .f1tab{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .f1bar .f1tab:hover,.f1bar .f1tab:focus-visible{color:var(--text)}
 body.f1full .f1full-go{margin-left:auto}
+
+/* Diretta TV a tutta sezione: la sezione è solo lo schermo. Resta visibile un unico pulsante, ⋯,
+   che apre il pannello con servizio, COLLEGA/RICARICA, STOP, schermo intero, partite in diretta e misura */
+:root .card.tvmin>header{position:absolute;top:8px;right:8px;z-index:5;display:block;margin:0!important;padding:0!important;border:0!important;background:none!important;overflow:visible;min-width:0}
+:root .card.tvmin>header>:not(.mbtn){display:none!important}
+:root .card.tvmin>header>.mbtn,.tvdock .tvd-m{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%;clip-path:none;
+  border:1px solid rgba(255,255,255,.24);background:rgba(7,10,17,.74);color:#fff;font:800 20px/1 system-ui,sans-serif;letter-spacing:0;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;transition:background .15s,border-color .15s}
+:root .card.tvmin>header>.mbtn:hover,:root .card.tvmin>header>.mbtn:focus-visible,.tvdock .tvd-m:hover,.tvdock .tvd-m:focus-visible{background:rgba(20,26,40,.92);border-color:rgba(255,255,255,.55);color:#fff}
+:root .card.tvmin>.body{padding:0!important;display:flex;flex-direction:column;border-radius:inherit;min-height:0}
+:root .card.tvmin .tvstage{position:relative;flex:1 1 auto;margin:0;aspect-ratio:16/9!important;background:#000!important;overflow:hidden!important;border-radius:inherit!important;min-height:0}
+/* sezione con altezza decisa dal layout (schermo singolo, più schermi, libera, a tutta pagina): lo schermo la riempie */
+:root .grid.sgllay>.card.tvmin .tvstage,:root .grid.sololay>.card.tvmin .tvstage,:root .sglz>.card.tvmin .tvstage,:root .freecv>.card.tvmin .tvstage,:root .card.tvmin.full .tvstage{flex:1 1 0;aspect-ratio:auto!important}
+:root .card.tvmin.full .tvstage{border-radius:0!important}
+:root .freecv>.card.tvmin>.body,:root .grid.sololay>.card.tvmin>.body{overflow:hidden}
+:root .sgllay .card.tvmin:not(.tv-on)>.body::after{display:none!important}
+/* spenta: solo ▶ (collega il servizio scelto) */
+.tvplay{position:absolute;inset:0;display:grid;place-items:center;width:100%;border:0;border-radius:0;padding:0;margin:0;cursor:pointer;color:#fff;
+  background:radial-gradient(70% 70% at 50% 45%,color-mix(in srgb,var(--sa) 16%,#121a2b) 0%,#000 78%)}
+.tvplay[hidden]{display:none}
+.tvplay>span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.35);font-size:28px;line-height:1;padding-left:5px;transition:transform .15s,background .15s}
+.tvplay:hover>span,.tvplay:focus-visible>span{transform:scale(1.06);background:rgba(255,255,255,.14)}
+.tvplay:focus-visible{outline:none}.tvplay:focus-visible>span{outline:3px solid #fff;outline-offset:4px}
+@media (max-width:760px){.tvplay>span{width:64px;height:64px;font-size:24px}}
+/* ⋯ sopra il video del lettore (appoggiato sulla sezione) */
+.tvdock .tvd-m{display:none;position:absolute;top:8px;right:8px;z-index:2}
+.tvdock.docked:not(.mini) .tvd-m{display:grid}
+.tvdock:fullscreen .tvd-m{display:none!important}
+/* disposizione libera: il video non prende i clic, così la sezione si sposta trascinando lo schermo e si allarga dai bordi */
+body.free .tvdock.docked{pointer-events:none}
+body.free .tvdock.docked .tvd-m{pointer-events:auto}
+/* pannello del ⋯ della Diretta TV: sta sopra al video, agganciato al pulsante */
+.menu.tvmenu{position:fixed;right:auto;top:auto;z-index:110;flex-direction:column;align-items:stretch;gap:10px;padding:12px;width:min(390px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain;
+  background:#0d1320;border:1px solid #2c3652;border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.65)}
+.tvmenu .tvp{display:flex;flex-direction:column;gap:10px}
+.tvmenu .tvp-st{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:0 2px}
+.tvmenu .tvp-st b{font:800 14px/1.2 var(--f-display);font-stretch:118%;letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+.tvmenu .tvp-st span{font-size:13px;color:var(--muted)}
+.tvmenu .tvp-st span.on{color:var(--text)}
+.tvmenu .tvp-st span.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:6px;vertical-align:1px}
+.tvmenu .tvp-h{display:block;flex-basis:100%;font:800 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 2px}
+.tvmenu .tvsvc{display:flex;flex-wrap:wrap;gap:6px}
+.tvmenu .tvsvc .chip{min-height:40px;padding:0 12px}
+.tvmenu .tvcustom[hidden]{display:none}
+.tvmenu .tvacts{display:flex;flex-wrap:wrap;gap:8px}
+.tvmenu .tvacts .btn{min-height:44px;padding:0 14px}
+.tvmenu .tvacts .go{flex:1 1 auto;font-size:14px}
+.tvmenu .tvacts [hidden]{display:none}
+.tvmenu .tvtxt{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.tvmenu .msg{margin:0}
+.tvmenu .tvlive{display:flex;flex-direction:column;gap:6px}
+.tvmenu .tvlive:empty{display:none}
+.tvmenu .tvlive h4{margin:2px 2px 0}
+.tvmenu .tvl{padding:6px 12px;background:var(--panel2);font-size:13.5px;width:100%;min-height:44px}
+.tvmenu .tvm-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+.tvmenu .tvm-sec button{min-height:40px}
+.tvmenu .tvm-sec .fr-mh{border-top:0;margin-top:2px;padding:6px 2px 0}
+@media (max-width:760px){.tvmenu .tvsvc .chip,.tvmenu .tvm-sec button{min-height:44px}}
+/* app F1 dentro la pagina Motori in disposizione libera: il video lascia passare i clic all'app, per spostare la sezione */
+.tvdock.pass{pointer-events:none}
+.tvdock.pass .tvd-m{pointer-events:auto}

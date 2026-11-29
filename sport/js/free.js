@@ -197,6 +197,8 @@ function hit(x,y,touch,list){
 function barOf(t,list){
   const hd=t.closest(".card>header");if(hd){const it=itemOf(hd,list);return it&&it.el===hd.parentElement?it:null;}
   const sb=t.closest(".subbar");if(sb){const it=itemOf(sb,list);return it&&it.id==="sub"?it:null;}
+  /* Diretta TV (solo lo schermo, senza barra del titolo): in libera si sposta trascinando lo schermo */
+  if(F.on){const st=t.closest('.card[data-k="tv"] .tvstage');if(st){const it=itemOf(st,list);return it&&it.el.dataset.k==="tv"?it:null;}}
   return null;
 }
 function down(e){
