@@ -356,7 +356,7 @@ function dockPlace(force){
     const full=card.classList.contains("full"),x=full?r.left:r.left+scrollX,y=full?r.top:r.top+scrollY;
     const k="in|"+(full?1:0)+"|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(r.width)+"|"+Math.round(r.height);
     if(k===dockK&&!force)return;dockK=k;
-    d.classList.remove("mini","pass");d.classList.add("docked");d.classList.toggle("onfull",full);
+    d.classList.remove("mini","infree");d.classList.add("docked");d.classList.toggle("onfull",full);
     const s=d.style;s.position=full?"fixed":"absolute";s.left=x+"px";s.top=y+"px";s.width=r.width+"px";s.height=r.height+"px";s.clipPath="";s.visibility="";return;}
   /* app F1 nella pagina Motori: il lettore si appoggia sul riquadro della sua Diretta TV (tagliato ai bordi dell'app) */
   let a=null;if(TV.anchor)try{a=TV.anchor();}catch(e){a=null;}
@@ -371,15 +371,15 @@ function dockPlace(force){
     if(H.length){const R=Math.round;ci='path(evenodd,"M'+R(l)+' '+R(t)+'H'+R(a.w-rr)+'V'+R(a.h-b)+'H'+R(l)+'Z'+H.map(o=>'M'+R(o.l)+' '+R(o.t)+'H'+R(o.r)+'V'+R(o.b)+'H'+R(o.l)+'Z').join("")+'")';}}
   if(vis){noStage=0;
     const x=a.x+scrollX,y=a.y+scrollY;
-    const k="an|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(a.w)+"|"+Math.round(a.h)+"|"+ci+"|"+(a.pass?1:0);
+    const k="an|"+Math.round(x)+"|"+Math.round(y)+"|"+Math.round(a.w)+"|"+Math.round(a.h)+"|"+ci+"|"+(a.free?1:0);
     if(k===dockK&&!force)return;dockK=k;
-    d.classList.remove("mini","onfull");d.classList.add("docked");d.classList.toggle("pass",!!a.pass);
+    d.classList.remove("mini","onfull");d.classList.add("docked");d.classList.toggle("infree",!!a.free);
     const s=d.style;s.position="absolute";s.left=x+"px";s.top=y+"px";s.width=a.w+"px";s.height=a.h+"px";s.clipPath=ci;s.visibility="";return;}
   /* cambio pagina: lascio qualche istante alla pagina nuova per disegnare il suo riquadro */
   if(!noStage)noStage=performance.now();
   if(!force&&performance.now()-noStage<400&&dockK.indexOf("in|")===0)return;
   if(dockK==="mini"&&!force)return;dockK="mini";
-  d.classList.remove("docked","onfull","pass");d.classList.add("mini");
+  d.classList.remove("docked","onfull","infree");d.classList.add("mini");
   const s=d.style;s.position="fixed";s.left=s.top=s.width=s.height="";s.clipPath="";s.visibility="";
   const n=d.querySelector(".tvd-n");if(n)n.textContent=TV.name+(TV.from&&TV.from.sport?" · "+sportName(TV.from.sport):"");
 }

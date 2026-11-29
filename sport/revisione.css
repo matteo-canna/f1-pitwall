@@ -131,9 +131,14 @@ body.f1full .f1full-go{margin-left:auto}
 .tvdock .tvd-m{display:none;position:absolute;top:8px;right:8px;z-index:2}
 .tvdock.docked:not(.mini) .tvd-m{display:grid}
 .tvdock:fullscreen .tvd-m{display:none!important}
-/* disposizione libera: il video non prende i clic, così la sezione si sposta trascinando lo schermo e si allarga dai bordi */
-body.free .tvdock.docked{pointer-events:none}
-body.free .tvdock.docked .tvd-m{pointer-events:auto}
+/* disposizione libera: il video resta sempre cliccabile (si usa NOW, Sky Go… anche mentre si sistemano le sezioni).
+   Per spostare la Diretta TV compare una sottile barra sopra lo schermo, con il ⋯; si allarga dai bordi */
+:root body.free .card.tvmin>header{position:relative;top:auto;right:auto;display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 4px 4px 12px!important;
+  background:var(--panel2)!important;border-bottom:1px solid var(--line)!important;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:none}
+:root body.free .card.tvmin>header>h2{display:block!important;flex:1;min-width:0}
+:root body.free .card.tvmin>header>h2::after{content:" · trascina per spostare";font:600 11px/1 var(--f-mono);letter-spacing:.04em;text-transform:none;color:var(--muted)}
+:root body.free .card.tvmin>header>.mbtn{margin-left:auto}
+body.free .tvdock .tvd-m{display:none!important}
 /* pannello del ⋯ della Diretta TV: sta sopra al video, agganciato al pulsante */
 .menu.tvmenu{position:fixed;right:auto;top:auto;z-index:110;flex-direction:column;align-items:stretch;gap:10px;padding:12px;width:min(390px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain;
   background:#0d1320;border:1px solid #2c3652;border-radius:14px;box-shadow:0 22px 50px rgba(0,0,0,.65)}
@@ -161,9 +166,8 @@ body.free .tvdock.docked .tvd-m{pointer-events:auto}
 .tvmenu .tvm-sec button{min-height:40px}
 .tvmenu .tvm-sec .fr-mh{border-top:0;margin-top:2px;padding:6px 2px 0}
 @media (max-width:760px){.tvmenu .tvsvc .chip,.tvmenu .tvm-sec button{min-height:44px}}
-/* app F1 dentro la pagina Motori in disposizione libera: il video lascia passare i clic all'app, per spostare la sezione */
-.tvdock.pass{pointer-events:none}
-.tvdock.pass .tvd-m{pointer-events:auto}
+/* app F1 dentro la pagina Motori in disposizione libera: il ⋯ è nella barra dell'app F1 sopra lo schermo, il video resta cliccabile */
+.tvdock.infree .tvd-m{display:none!important}
 /* Diretta TV che non può partire nel riquadro (manca l'estensione, telefono…): spiegazione nel pannello ⋯ */
 .tvmenu .tvwarn{display:flex;flex-direction:column;gap:8px;margin:0;padding:10px 12px;border:1px solid rgba(245,158,11,.5);border-radius:10px;background:rgba(245,158,11,.08);font-size:12.5px;line-height:1.45;color:var(--muted)}
 .tvmenu .tvwarn[hidden]{display:none}
