@@ -1,4 +1,4 @@
-# Proxy dati per MotoGP e Superbike
+# Proxy dati per MotoGP, Superbike e Coppa Davis
 
 I siti di MotoGP e WorldSBK non permettono ad altri siti di leggere i loro dati dal browser. Per questo oggi Sport LIVE li mostra solo su un PC con l'estensione per Chrome o Edge.
 
@@ -8,7 +8,8 @@ Ti servono circa 10 minuti, una volta sola.
 
 ## Cosa fa (e cosa no)
 
-- Legge **solo** i dati di `api.motogp.pulselive.com` e `api.pulselive.worldsbk.com`, gli stessi che usa l'app.
+- Legge **solo** i dati di `api.motogp.pulselive.com`, `api.pulselive.worldsbk.com` e `prod-public-api.livescore.com` (Coppa Davis in tempo reale), gli stessi che usa l'app.
+- Se avevi già creato il Worker: sostituisci il codice con quello nuovo di `cloudflare-worker.js` e premi **Deploy**, così funziona anche la Coppa Davis.
 - Risponde **solo** alle richieste che arrivano dal sito dell'app (`https://matteo-canna.github.io`): altri siti non possono usarlo.
 - Tiene i dati 15 secondi in memoria, così i server di MotoGP e WorldSBK ricevono poche richieste.
 - Non salva niente e non vede dati personali.

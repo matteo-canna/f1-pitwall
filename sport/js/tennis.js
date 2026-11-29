@@ -40,8 +40,9 @@ function item(m){const lose=i=>m.done&&!m.p[i].winner&&m.p[1-i]&&m.p[1-i].winner
     foot:[m.cat.n,m.court].filter(Boolean).join(" · "),go:{sport:"tennis",tour:m.tour==="wta"?"wta":"",t:m.tid,e:m.id}};}
 M.homeFeed=async function(day,ttl){
   const key=day===0?"":SL.dayKey(SL.addDays(Date.now(),day));const tgt=SL.dayKey(SL.addDays(Date.now(),day));
-  const [A,W]=await Promise.all([week(key,ttl,"atp"),week(key,ttl,"wta")]);const matches=A.matches.concat(W.matches);
-  return matches.filter(m=>(m.type==="S"||m.ita||m.live)&&(SL.dayKey(m.date)===tgt||(day===0&&m.live))).map(item);};
+  /* più la Coppa Davis (LiveScore), se l'estensione aggiornata o il proxy permettono di leggerla */
+  const [A,W,DC]=await Promise.all([week(key,ttl,"atp"),week(key,ttl,"wta"),SL.davis?SL.davis.day(day,ttl).catch(()=>[]):[]]);const matches=A.matches.concat(W.matches);
+  return matches.filter(m=>(m.type==="S"||m.ita||m.live)&&(SL.dayKey(m.date)===tgt||(day===0&&m.live))).map(item).concat(DC);};
 M.onChange=function(p,it){const a=p.m,b=it.m;const nm=b.p.map(x=>x.name).join(" – ");
   const score=b.p[0].sets.map((s,i)=>s.v+"-"+((b.p[1].sets[i]||{}).v||0)).join(" ");
   if(a.state!=="post"&&b.state==="post"){const w=b.p.find(x=>x.winner);return{id:"w:"+b.id,big:w&&w.ita?"VINCE":"FINE",icon:w&&w.ita?"ita":"tennis",title:w?w.name+" vince":nm,text:score+" · "+b.tourn+" "+b.round,color:w&&w.ita?"var(--ita)":"var(--yellow)"};}
@@ -52,6 +53,7 @@ M.onChange=function(p,it){const a=p.m,b=it.m;const nm=b.p.map(x=>x.name).join(" 
 
 /* fatti: n.1 del mondo, primo italiano, ultimo torneo concluso e chi l'ha vinto, prossimo torneo */
 M.facts=async function(st){
+  if(st&&st.tour==="davis"&&SL.davis)return SL.davis.facts();
   const tour=(st&&st.tour)==="wta"?"wta":"atp",BASE=BASE_OF(tour),TT=tour.toUpperCase();
   const out=[],y=new Date().getFullYear(),now=Date.now();
   const rk=await SL.tryGet(BASE+"rankings",{ttl:36e5});const R=rk&&rk.rankings&&rk.rankings[0]&&rk.rankings[0].ranks;
@@ -83,7 +85,10 @@ M.mount=function(ctx){
   /* circuito: ATP (uomini) o WTA (donne) */
   const TOUR=st.tour==="wta"?"wta":"atp",BASE=BASE_OF(TOUR),TT=TOUR.toUpperCase(),W=TOUR==="wta";
   const r0=document.createElement("div");r0.className="row";
-  r0.appendChild(UI.chips([{k:"atp",n:"ATP · uomini"},{k:"wta",n:"WTA · donne"}],TOUR,v=>SL.go({tour:v==="wta"?"wta":"",t:"",e:""})));
+  /* Coppa Davis: incontri tra nazioni in tempo reale (davis.js, dati LiveScore) */
+  const dcLive=(SL.live.bySport.tennis||[]).some(x=>x.live&&x.go&&x.go.tour==="davis");
+  r0.appendChild(UI.chips([{k:"atp",n:"ATP · uomini"},{k:"wta",n:"WTA · donne"},{k:"davis",n:"Coppa Davis",live:dcLive}],st.tour==="davis"?"davis":TOUR,v=>SL.go({tour:v==="wta"?"wta":v==="davis"?"davis":"",t:"",e:""})));
+  if(st.tour==="davis"&&SL.davis){ctx.sub.appendChild(r0);SL.davis.mount(ctx);return;}
   const r1=document.createElement("div");r1.className="row";const r2=document.createElement("div");r2.className="row";ctx.sub.append(r0,r1,r2);
   const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"tennis");
   cards.rank.title("Ranking "+TT);cards.ita.title(W?"Italiane":"Italiani");
