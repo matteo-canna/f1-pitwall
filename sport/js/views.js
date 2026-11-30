@@ -62,7 +62,7 @@ SL.sports.agenda={name:"La mia settimana",page:true,noHead:true,tickerAs:"home",
     let html="";
     WEEK.forEach(d=>{const r=RES[d];const dd=SL.addDays(Date.now(),d);
       const long=SL.fmtDayLong(dd),wd=long.split(" ")[0];
-      const head='<header class="agd"><b>'+h(d===0?"Oggi":d===1?"Domani":wd.charAt(0).toUpperCase()+wd.slice(1))+'</b><span>'+h(d<2?long:long.split(" ").slice(1).join(" "))+'</span></header>';
+      const head='<header class="agd"><h2>'+h(d===0?"Oggi":d===1?"Domani":wd.charAt(0).toUpperCase()+wd.slice(1))+'</h2><span>'+h(d<2?long:long.split(" ").slice(1).join(" "))+'</span></header>';
       if(!r){html+='<section class="agday">'+head+'<div class="loading">Carico</div></section>';return;}
       let L=[].concat(...SPORTS.map(s=>r[s]||[])).filter(sel);
       /* stessa gara/partita può arrivare due volte (es. golf in più giorni): tengo la prima */

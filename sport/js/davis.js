@@ -161,7 +161,7 @@ D.mount=function(ctx){
     cards.need.sub("in tempo reale");
     cards.need.body.innerHTML='<div class="nolive">'+SL.ico("tennis")+'<div><b>'+h(cup.k==="davis"?"La Coppa Davis":cup.name)+' in tempo reale arriva da LiveScore</b>, che il browser fa leggere all\'app solo con l\'<b>estensione per PC aggiornata</b> (versione 1.2) oppure con il <b>proxy dati</b>.'+
       '<ol class="steps"><li>⚙ Impostazioni → Estensione per PC → <b>SCARICA ESTENSIONE</b>.</li><li>Estrai lo zip <b>nella stessa cartella</b> di prima (sostituisci i file).</li><li>Apri <b>chrome://extensions</b> e premi ↻ sull\'estensione «Pit Wall – Diretta TV».</li><li>Ricarica questa pagina.</li></ol>'+
-      '<p class="row"><button type="button" class="btn pri dc-set">⚙ APRI LE IMPOSTAZIONI</button></p></div></div>';
+      '<p class="row"><button type="button" class="btn pri dc-set">'+SL.ico("gear")+' APRI LE IMPOSTAZIONI</button></p></div></div>';
     cards.need.body.querySelector(".dc-set").addEventListener("click",()=>{UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});
     return;}
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"tie",n:"Incontro",sz:2,hero:true},{k:"match",n:"Partita",sz:2},{k:"draw",n:"Tabellone",sz:2}]);
@@ -201,7 +201,7 @@ D.mount=function(ctx){
   function drawDraw(){const c=cards.draw;if(!c.shown)return;
     if(!S.ties.length){c.body.innerHTML=UI.empty("Tabellone non disponibile.");c.sub("");return;}
     const R={},order=[];S.ties.forEach(t=>{const k=t.round||t.stage||"Incontri";if(!R[k]){R[k]=[];order.push(k);}R[k].push(t);});
-    c.body.innerHTML='<div class="rounds dc-draw">'+order.map(k=>'<div class="col"><h4>'+h(k)+' · '+R[k].length+'</h4>'+R[k].map(t=>{const w=i=>t.done&&t.win&&t.win!==i;
+    c.body.innerHTML='<div class="rounds dc-draw">'+order.map(k=>'<div class="col"><h3 data-h4>'+h(k)+' · '+R[k].length+'</h3>'+R[k].map(t=>{const w=i=>t.done&&t.win&&t.win!==i;
       return'<div role="button" tabindex="0" class="tmatch dct'+(t.ita?" ita":"")+(t.id===S.tie?" sel":"")+'" data-dct="'+h(t.id)+'"><span class="hd">'+(t.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(t.date?SL.fmtDay(t.date):"")+'</span><span style="margin-left:auto">'+h(t.live?"In corso":t.done?"Finale":t.date?SL.fmtTime(t.date.toISOString()):"")+'</span></span>'+
         [[t.a,t.sa,1],[t.b,t.sb,2]].map(([n,v,i])=>'<span class="pl '+(w(i)?"l":"w")+'">'+flagImg(n.flag,n.name)+'<span>'+h(n.name)+'</span></span><span class="sets"><b class="'+(t.done&&t.win===i?"w":"l")+'">'+h(v==null?"":v)+'</b></span>').join("")+'</div>';}).join("")+'</div>').join("")+'</div>';
     c.sub(STAGE(S.stage&&S.stage.snm));}

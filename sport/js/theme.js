@@ -49,6 +49,9 @@ const ICONS={
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.3 5.3"/>',
   more:'<circle cx="7" cy="7" r="2.3" fill="currentColor"/><circle cx="17" cy="7" r="2.3" fill="currentColor"/><circle cx="7" cy="17" r="2.3" fill="currentColor"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/>',
   card2:'<rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="8.6" cy="10" r="2.4"/><path d="M5.6 16.2c.6-1.8 1.7-2.7 3-2.7s2.4.9 3 2.7M14 9h4.5M14 12.5h4.5"/>',
+  /* ingranaggio (impostazioni) e freccia verso l'esterno (pagina a parte) */
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1.6 2.4 2.8-.8.6 2.8 2.8.6-.8 2.8 2.4 1.6-2.4 1.6.8 2.8-2.8.6-.6 2.8-2.8-.8L12 21.2l-1.6-2.4-2.8.8-.6-2.8-2.8-.6.8-2.8L2.8 12l2.4-1.6-.8-2.8 2.8-.6.6-2.8 2.8.8z"/>',
+  ext:'<path d="M14 4.5h5.5V10M19.5 4.5L11 13"/><path d="M17.5 13.5v4.2c0 1-.8 1.8-1.8 1.8H6.3c-1 0-1.8-.8-1.8-1.8V8.3c0-1 .8-1.8 1.8-1.8h4.2"/>',
   install:'<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15.5v3c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-3"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="currentColor"/>',
   /* tricolore: colori fissi (le emoji bandiera su Windows diventano "IT") */

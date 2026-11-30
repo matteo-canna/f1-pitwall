@@ -128,7 +128,7 @@ M.mount=function(ctx){
     const tvLike=SL.isTVLike();
     cards.need.body.innerHTML='<div class="empty" style="text-align:left;line-height:1.6"><b>MotoGP e Superbike non permettono ad altri siti di leggere i loro dati.</b><br>'+
       '<b>Formula 1</b> e <b>IndyCar</b> invece funzionano ovunque: toccale qui sopra.<br><br>'+(tvLike?"Su Smart TV, telefono e tablet servono il <b>proxy dati</b>: si imposta una volta in <b>Impostazioni ⚙ → Proxy dati</b> (le istruzioni sono nel sito, cartella proxy).":"Installa (o aggiorna) l'estensione per Chrome/Edge da <b>Impostazioni ⚙</b>: sblocca live timing, risultati e classifiche. È la stessa estensione della Diretta TV dell'app F1.")+
-      '<br><br>'+(SL.ext()?'<span class="tag big">Hai la versione '+h(SL.ext())+': aggiornala con lo zip nuovo.</span>':"")+' <button type="button" class="btn pri" id="motoSet">⚙ APRI IMPOSTAZIONI</button>'+'</div>';
+      '<br><br>'+(SL.ext()?'<span class="tag big">Hai la versione '+h(SL.ext())+': aggiornala con lo zip nuovo.</span>':"")+' <button type="button" class="btn pri" id="motoSet">'+SL.ico("gear")+' APRI IMPOSTAZIONI</button>'+'</div>';
     const b=cards.need.body.querySelector("#motoSet");if(b)b.onclick=()=>UI.openSettings();
     return;}
   if(ser==="live")mountLive(ctx);else if(ser==="gp")mountGP(ctx);else mountSBK(ctx);
@@ -223,7 +223,7 @@ function mountGP(ctx){
         return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+h(x.position)+'</td><td class="l"><span class="tn" style="max-width:none">'+h(nm)+(it?' <span class="tag ita" style="padding:1px 4px">ITA</span>':"")+SL.star("moto","rider",rd.id||nm,nm)+'</span></td><td class="l">'+h((x.team||{}).name||"")+'</td><td>'+h(x.race_wins||0)+'</td><td>'+h(x.podiums||0)+'</td><td><b>'+h(x.points)+'</b></td></tr>';}).join("")+'</tbody></table></div>';
     }catch(e){c.body.innerHTML=UI.empty("Classifica non raggiungibile.");}}
   function drawCal(){const c=cards.cal;if(!S.evs.length)return;const now=Date.now();
-    c.body.innerHTML='<ul class="feed">'+S.evs.map(e=>{const done=new Date(e.date_end).getTime()+864e5<now,cur=e===S.ev;return'<li class="'+(cur?"goal":"")+'" style="'+(done?"opacity:.55":"")+'"><span class="t">'+h(SL.fmtDay(e.date_start).replace(/^\w+ /,""))+'</span><span>'+(cur?"▶":done?"✓":"•")+'</span><span class="x">'+h(e.sponsored_name||e.name)+'<small>'+h((e.circuit&&e.circuit.name)||"")+'</small></span></li>';}).join("")+'</ul>';
+    c.body.innerHTML='<ul class="feed">'+S.evs.map(e=>{const done=new Date(e.date_end).getTime()+864e5<now,cur=e===S.ev;return'<li class="'+(cur?"goal":"")+'" style="'+(done?"opacity:.55":"")+'"><span class="t">'+h(SL.fmtDay(e.date_start).replace(/^\w+ /,""))+'</span><span><span aria-hidden="true">'+(cur?"▶":done?"✓":"•")+'</span><span class="sr-only">'+(cur?"in corso":done?"finito":"in programma")+'</span></span><span class="x">'+h(e.sponsored_name||e.name)+'<small>'+h((e.circuit&&e.circuit.name)||"")+'</small></span></li>';}).join("")+'</ul>';
     c.sub(S.evs.length+" GP");}
   SL.every(tick,()=>S.lt&&ltState(S.lt)==="in"?3000:30000);
   SL.every(loadWeekend,300000,{delay:300});

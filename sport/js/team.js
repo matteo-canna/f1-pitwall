@@ -59,7 +59,7 @@ function itemHtml(it){const L=it.lines||[],two=L.length>=2&&L.every(l=>l.pos==nu
   const sc=two&&it.state!=="pre"&&num(L[0].v)?'<span class="tmsc">'+h(L[0].v)+"–"+h(L[1].v)+'</span>':"";
   return'<div class="tmrow'+(it.live?" live":"")+'"><span class="agt">'+(it.live?'<i class="dot"></i>LIVE':it.done?SL.fmtDay(it.date):SL.relDay(it.date)+"<br>"+SL.fmtTime(it.date))+'</span>'+
     '<button type="button" class="agmain" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'"><span class="agmain-t"><b>'+h(evTitle(it))+'</b><small>'+h((it.comp||"")+(it.done&&it.status?" · "+it.status:""))+'</small></span></button>'+sc+'</div>';}
-const sec=(title,inner,cls)=>'<section class="agday tmsec'+(cls?" "+cls:"")+'"><header class="agd"><b>'+title+'</b></header>'+inner+'</section>';
+const sec=(title,inner,cls)=>'<section class="agday tmsec'+(cls?" "+cls:"")+'"><header class="agd"><h2>'+title+'</h2></header>'+inner+'</section>';
 
 SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx){
   const st=ctx.st,k=String(st.k||""),parts=k.split(":"),s=parts[0],kind=parts[1],id=parts.slice(2).join(":"),n=st.n||id;

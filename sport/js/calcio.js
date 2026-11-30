@@ -103,7 +103,7 @@ function mountHub(ctx){
   const r2=document.createElement("div");r2.className="row chub-acts";
   ctx.sub.append(r1,r2);
   const drawChips=()=>{r1.innerHTML="";const liveBy={};(SL.live.bySport.calcio||[]).forEach(x=>{if(x.live)liveBy[x.ev.compK]=(liveBy[x.ev.compK]||0)+1;});
-    r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(MAIN.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]})),LSC.map(c=>({k:c.k,n:c.n+" ↗"})),[{k:"more",n:"Esteri ↗"}]),S.f,v=>{
+    r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(MAIN.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]})),LSC.map(c=>({k:c.k,n:c.n,ext:true})),[{k:"more",n:"Esteri",ext:true}]),S.f,v=>{
       if(v==="live"){SL.go({c:"live"});return;}
       /* Serie C, Serie D, Primavera ed esteri hanno la loro pagina */
       if(lsOf(v)){SL.go({c:v});return;}if(v==="more"){SL.store.set("calcio.more",true);SL.go({c:EXTRA[0].k});return;}
@@ -433,7 +433,7 @@ M.mount=function(ctx){
         (m.r?'<rect x="-3.9" y="-3.6" width="1.5" height="2.1" fill="#ef4444" rx=".2"/>':m.y?'<rect x="-3.9" y="-3.6" width="1.5" height="2.1" fill="#f2c230" rx=".2"/>':"")+
         (m.out?'<text x="2.5" y="3.4" font-size="2" fill="#ef4444" class="svgtxt">▼'+h(m.out)+'</text>':"")+'</g>';});
     const bench=(L,mkr)=>L?L.bench.map(p=>{const a=p.athlete||{},m=mkr[a.displayName]||{};return'<div'+(m.inn?' class="in"':"")+'>'+h((p.jersey||"")+" "+(a.displayName||""))+(m.inn?" ▲"+h(m.inn):"")+(m.g?" "+SL.ico("calcio"):"")+'</div>';}).join(""):"";
-    c.body.innerHTML=V.pitch(s,{label:"Formazioni"})+'<div class="bench"><div><h4>PANCHINA '+h(T.hn.toUpperCase())+'</h4>'+bench(LH,mk)+'</div><div><h4>PANCHINA '+h(T.an.toUpperCase())+'</h4>'+bench(LA,mk)+'</div></div>';
+    c.body.innerHTML=V.pitch(s,{label:"Formazioni"})+'<div class="bench"><div><h3 data-h4>PANCHINA '+h(T.hn.toUpperCase())+'</h3>'+bench(LH,mk)+'</div><div><h3 data-h4>PANCHINA '+h(T.an.toUpperCase())+'</h3>'+bench(LA,mk)+'</div></div>';
   }
   function contrast(hex){const n=parseInt(String(hex).slice(1),16);const l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return l>150?"#0b0f19":"#ffffff";}
   async function draw3D(c,P,mk,T){

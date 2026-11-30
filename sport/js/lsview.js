@@ -116,7 +116,7 @@ V.mount=function(ctx,cfg){
     if(!lu||!lu.length){c.body.innerHTML=UI.empty(m.state==="pre"?"Le formazioni arrivano circa un'ora prima dell'inizio.":"Formazioni non disponibili.");c.sub("");return;}
     const T=k=>lu.find(t=>t.Tnb===k)||{},A=T(1),B=T(2);
     if(sport==="basketball"){const col=(t,team)=>{const st=(t.Ps||[]).filter(p=>/START/i.test(p.Pon||"")),bn=(t.Ps||[]).filter(p=>!/START|COACH/i.test(p.Pon||""));
-        return'<div class="lsm-lu"><h4>'+h(team.name)+'</h4><ol>'+st.map(p=>'<li><span class="nb">'+h(p.Snu==null?"":p.Snu)+'</span>'+h(p.Snm||full(p))+'</li>').join("")+'</ol>'+(bn.length?'<p class="dim">Panchina: '+bn.map(p=>h(p.Snm||full(p))).join(", ")+'</p>':"")+'</div>';};
+        return'<div class="lsm-lu"><h3 data-h4>'+h(team.name)+'</h3><ol>'+st.map(p=>'<li><span class="nb">'+h(p.Snu==null?"":p.Snu)+'</span>'+h(p.Snm||full(p))+'</li>').join("")+'</ol>'+(bn.length?'<p class="dim">Panchina: '+bn.map(p=>h(p.Snm||full(p))).join(", ")+'</p>':"")+'</div>';};
       c.body.innerHTML='<div class="lsm-lus">'+col(A,m.home)+col(B,m.away)+'</div>';c.sub("titolari");return;}
     const fo=t=>(t.Fo||[]).join("-");c.sub([fo(A),fo(B)].filter(Boolean).join(" · "));
     /* campo orizzontale: casa da sinistra, ospiti da destra; righe del modulo (portiere = riga 1) */
@@ -125,7 +125,7 @@ V.mount=function(ctx,cfg){
         if(away){x=105-x;y=68-y;}return'<g class="pl'+(away?" a":"")+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6"/><text x="'+x.toFixed(1)+'" y="'+(y+.9).toFixed(1)+'" class="n">'+h(p.Snu==null?"":p.Snu)+'</text><text x="'+x.toFixed(1)+'" y="'+(y+5.1).toFixed(1)+'" class="s">'+h(p.Ln||nm(p))+'</text></g>';}).join("");};
     const bench=t=>(t.Ps||[]).filter(p=>p.Pos===5).map(p=>h((p.Snu!=null?p.Snu+" ":"")+(p.Ln||nm(p)))).join(", "),coach=t=>{const k=(t.Ps||[]).find(p=>p.Pos===10||/COACH/i.test(p.Pon||""));return k?full(k):"";};
     const out=t=>(t.IS||[]).map(p=>{const why=trRs(p.Rs),back=trBack(p.RtonS);return h(full(p))+(why||back?' <span class="dim">('+h([why,back?"rientro: "+back:""].filter(Boolean).join(" · "))+')</span>':"");}).join(", ");
-    const side=(t,team)=>'<div class="lsm-lu"><h4>'+logo(team.logo)+h(team.name)+(fo(t)?' <span class="dim">'+h(fo(t))+'</span>':"")+'</h4>'+(coach(t)?'<p class="dim">Allenatore: '+h(coach(t))+'</p>':"")+
+    const side=(t,team)=>'<div class="lsm-lu"><h3 data-h4>'+logo(team.logo)+h(team.name)+(fo(t)?' <span class="dim">'+h(fo(t))+'</span>':"")+'</h3>'+(coach(t)?'<p class="dim">Allenatore: '+h(coach(t))+'</p>':"")+
       (bench(t)?'<p><b>Panchina</b> '+bench(t)+'</p>':"")+(out(t)?'<p><b>Indisponibili</b> '+out(t)+'</p>':"")+'</div>';
     c.body.innerHTML='<svg class="lsm-pitch" viewBox="0 0 105 68" role="img" aria-label="Formazioni in campo">'+pitchLines()+dots(A,false)+dots(B,true)+'</svg>'+
       '<div class="lsm-lus">'+side(A,m.home)+side(B,m.away)+'</div>'+(S.det.lu.Lu.some(t=>t.Ps&&t.Ps.some(p=>p.Fp))?"":'<p class="note">Formazioni probabili.</p>');}
@@ -159,7 +159,7 @@ V.mount=function(ctx,cfg){
   function drawTable(){const c=cards.table,T=S.table||[];
     if(!T.length||!T[0].rows.length){c.body.innerHTML=UI.empty("Classifica non disponibile.");c.sub("");return;}
     const m=sel(),hi=new Set(m?[m.home.name,m.away.name]:[]),bk=sport==="basketball",draw=!bk&&T[0].rows.some(r=>+r.d>0);
-    c.body.innerHTML=T.map(t=>(T.length>1&&t.name?'<h4>'+h(t.name)+'</h4>':"")+'<div class="scroll"><table class="tbl lsm-tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th>'+(draw?'<th>N</th>':"")+'<th>P</th><th>'+(bk?"PF:PS":"GF:GS")+'</th><th>PT</th></tr></thead><tbody>'+
+    c.body.innerHTML=T.map(t=>(T.length>1&&t.name?'<h3 data-h4>'+h(t.name)+'</h3>':"")+'<div class="scroll"><table class="tbl lsm-tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th>'+(draw?'<th>N</th>':"")+'<th>P</th><th>'+(bk?"PF:PS":"GF:GS")+'</th><th>PT</th></tr></thead><tbody>'+
       t.rows.map(r=>'<tr class="'+(hi.has(r.name)?"me":"")+'"><td>'+h(r.rk)+'</td><td class="l"><span class="tn">'+logo(r.logo)+'<span class="nm">'+h(r.name)+'</span></span></td><td>'+h(r.pld)+'</td><td>'+h(r.w)+'</td>'+(draw?'<td>'+h(r.d)+'</td>':"")+'<td>'+h(r.l)+'</td><td>'+h((r.gf==null?"":r.gf)+":"+(r.ga==null?"":r.ga))+'</td><td><b>'+h(r.pts==null?"":r.pts)+'</b></td></tr>').join("")+'</tbody></table></div>').join("");
     c.sub(T[0].rows.length+" squadre");}
 

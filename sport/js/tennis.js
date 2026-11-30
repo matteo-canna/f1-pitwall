@@ -157,7 +157,7 @@ M.mount=function(ctx){
     if(!ms.length){c.body.innerHTML=UI.empty("Tabellone non disponibile.");return;}
     const R={};ms.forEach(m=>{(R[m.round]=R[m.round]||[]).push(m);});
     const order=Object.keys(R).sort((a,b)=>Math.min(...R[a].map(m=>+new Date(m.date)))-Math.min(...R[b].map(m=>+new Date(m.date))));
-    c.body.innerHTML='<div class="rounds">'+order.map(r=>'<div class="col"><h4>'+h(r)+' · '+R[r].length+'</h4>'+R[r].sort((a,b)=>new Date(a.date)-new Date(b.date)).map(m=>tm(m)).join("")+'</div>').join("")+'</div>';
+    c.body.innerHTML='<div class="rounds">'+order.map(r=>'<div class="col"><h3 data-h4>'+h(r)+' · '+R[r].length+'</h3>'+R[r].sort((a,b)=>new Date(a.date)-new Date(b.date)).map(m=>tm(m)).join("")+'</div>').join("")+'</div>';
     const ev=T();c.sub(ev?ev.name.replace(/ presented by.*$/i,""):"");}
   async function loadRank(){const d=await SL.tryGet(BASE+"rankings",{ttl:36e5});const c=cards.rank;
     const R=d&&d.rankings&&d.rankings[0]&&d.rankings[0].ranks;if(!R){c.body.innerHTML=UI.empty("Ranking non disponibile.");return;}

@@ -241,7 +241,7 @@ UI.hscrollIn=function(box){if(!box)return;
   const run=()=>box.querySelectorAll(".chips,.strip").forEach(UI.hscroll);run();
   const mo=new MutationObserver(run);mo.observe(box,{childList:true,subtree:true});SL.onCleanup(()=>mo.disconnect());};
 UI.chips=function(items,cur,on,extraCls){const w=document.createElement("div");w.className="chips "+(extraCls||"");
-  w.innerHTML=items.map(it=>'<button type="button" class="chip'+(it.hot?" hot"+(it.c?"":" zero"):"")+'"'+(it.hot?' data-sp="'+h(it.hot)+'"':"")+' data-v="'+h(it.k)+'" aria-pressed="'+(it.k===cur)+'">'+(it.live||it.hot?'<i class="lv" title="in diretta"></i>':"")+(it.ic?SL.ico(it.ic):"")+h(it.n)+(it.c!=null?' <span class="n">'+it.c+'</span>':"")+'</button>').join("");
+  w.innerHTML=items.map(it=>'<button type="button" class="chip'+(it.hot?" hot"+(it.c?"":" zero"):"")+'"'+(it.hot?' data-sp="'+h(it.hot)+'"':"")+' data-v="'+h(it.k)+'" aria-pressed="'+(it.k===cur)+'">'+(it.live||it.hot?'<i class="lv" title="in diretta"></i>':"")+(it.ic?SL.ico(it.ic):"")+h(it.n)+(it.c!=null?' <span class="n">'+it.c+'</span>':"")+(it.ext?SL.ico("ext","sfx"):"")+'</button>').join("");
   w.addEventListener("click",e=>{const b=e.target.closest("button");if(b)on(b.dataset.v);});return w;};
 /* filtro "Live ora": eventi in corso adesso in tutte le competizioni dello sport; il numero si aggiorna da solo */
 UI.liveCount=sport=>(SL.live.bySport[sport]||[]).filter(x=>x.live).length;
@@ -446,7 +446,7 @@ UI.tv=function(c,sport,variant){
       SL.inFrame?'<b>Qui dentro '+h(s.n)+' non si può mostrare nel riquadro.</b> Apri Sport LIVE in una scheda normale.':
       '<b>Per vedere '+h(s.n)+' qui dentro serve l\'estensione «Diretta TV», ma in questa pagina non la trovo.</b>'+
       '<span>Già installata? Apri <b>chrome://extensions</b> (Edge: edge://extensions), controlla che «Pit Wall – Diretta TV» sia attiva e che in Dettagli → Accesso ai siti ci sia «Su tutti i siti», poi ricarica la pagina.</span>'+
-      '<span class="tvwarn-b"><button type="button" class="btn rl">↻ RICARICA LA PAGINA</button><button type="button" class="btn ist">⚙ INSTALLARLA</button></span>'+
+      '<span class="tvwarn-b"><button type="button" class="btn rl">↻ RICARICA LA PAGINA</button><button type="button" class="btn ist">'+SL.ico("gear")+' INSTALLARLA</button></span>'+
       '<span>Senza estensione '+h(s.n)+' si può aprire solo in una finestra a parte, con il pulsante ↗ qui sotto.</span>';
     q(".stop").hidden=!(win||playing);q(".fs").hidden=!playing;
     const st=playing?name+" nel riquadro"+(other?" · da "+sportName(TV.from.sport):""):win?name+" in finestra agganciata"+(other?" · da "+sportName(TV.from.sport):""):"spenta";
@@ -464,9 +464,9 @@ UI.tv=function(c,sport,variant){
     const L=(SL.live.bySport[sport]||[]);const live=L.filter(x=>x.live).sort((a,b)=>b.important-a.important).slice(0,4);
     const fmt=x=>{const l=x.lines||[];if(x.sport==="moto")return l.slice(0,2).map(y=>y.n).join(" · ");const a=l[0]||{},b=l[1]||{};const num=v=>v!==""&&v!=null&&!isNaN(+v);
       return h(a.n||"")+(num(a.v)&&num(b.v)?" <b>"+h(a.v)+"-"+h(b.v)+"</b> ":" – ")+h(b.n||"");};
-    if(live.length){box.innerHTML='<h4><span class="tag live">LIVE</span> In diretta ora · tocca per aprire</h4>'+live.map(x=>'<button type="button" class="tvl" data-go="'+h(JSON.stringify(x.go||{sport}))+'">'+SL.ico(x.sport)+'<span class="tvl-t">'+fmt(x)+(x.sport==="calcio"&&x.ev&&SL.espn.lastGoal&&SL.espn.lastGoal(x.ev)?'<small class="tvl-g">⚽ '+h(SL.espn.lastGoal(x.ev))+'</small>':"")+'</span><span class="tvl-s">'+h(x.status||"")+'</span></button>').join("");return;}
+    if(live.length){box.innerHTML='<h3 data-h4><span class="tag live">LIVE</span> In diretta ora · tocca per aprire</h3>'+live.map(x=>'<button type="button" class="tvl" data-go="'+h(JSON.stringify(x.go||{sport}))+'">'+SL.ico(x.sport)+'<span class="tvl-t">'+fmt(x)+(x.sport==="calcio"&&x.ev&&SL.espn.lastGoal&&SL.espn.lastGoal(x.ev)?'<small class="tvl-g">⚽ '+h(SL.espn.lastGoal(x.ev))+'</small>':"")+'</span><span class="tvl-s">'+h(x.status||"")+'</span></button>').join("");return;}
     const nx=L.filter(x=>x.state==="pre").sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
-    box.innerHTML=nx?'<h4>Nessuna partita in diretta · la prossima</h4><button type="button" class="tvl" data-go="'+h(JSON.stringify(nx.go||{sport}))+'">'+SL.ico(nx.sport)+'<span class="tvl-t">'+fmt(nx)+'</span><span class="tvl-s">'+h(SL.when(nx.date))+'</span></button>':'<h4>Nessuna partita in diretta in questo momento</h4>';};
+    box.innerHTML=nx?'<h3 data-h4>Nessuna partita in diretta · la prossima</h3><button type="button" class="tvl" data-go="'+h(JSON.stringify(nx.go||{sport}))+'">'+SL.ico(nx.sport)+'<span class="tvl-t">'+fmt(nx)+'</span><span class="tvl-s">'+h(SL.when(nx.date))+'</span></button>':'<h3 data-h4>Nessuna partita in diretta in questo momento</h3>';};
   P.addEventListener("click",e=>{const g=e.target.closest(".tvl[data-go]");if(g){UI.menuClose();try{SL.go(JSON.parse(g.dataset.go));}catch(x){}return;}
     if(e.target.closest(".tvwarn .rl")){location.reload();return;}
     if(e.target.closest(".tvwarn .ist")){UI.menuClose();UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);return;}

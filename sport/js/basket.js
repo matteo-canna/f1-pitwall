@@ -206,7 +206,7 @@ function mountNBA(ctx,liveMode,euLive){
     if(!L.length){c.body.innerHTML=UI.empty("Disponibili durante la partita.");return;}
     const nm={points:"Punti",rebounds:"Rimbalzi",assists:"Assist"};
     c.body.innerHTML=["a","h"].map(w=>{const tid=w==="h"?t.hid:t.aid,blk=L.find(x=>String(x.team&&x.team.id)===tid);if(!blk)return"";
-      return'<h4 class="muted" style="margin:6px 0">'+h(w==="h"?t.ev.home.name:t.ev.away.name)+'</h4>'+(blk.leaders||[]).filter(x=>nm[x.name]).map(x=>{const l=(x.leaders||[])[0];if(!l)return"";
+      return'<h3 data-h4 class="muted" style="margin:6px 0">'+h(w==="h"?t.ev.home.name:t.ev.away.name)+'</h3>'+(blk.leaders||[]).filter(x=>nm[x.name]).map(x=>{const l=(x.leaders||[])[0];if(!l)return"";
         return'<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>'+h(nm[x.name])+'</span><span><b>'+h(l.displayValue)+'</b> '+h(l.athlete&&l.athlete.shortName||"")+'</span></div>';}).join("");}).join("");}
   const BX={MIN:"MIN",PTS:"PT",FG:"TIRI",["3PT"]:"3P",FT:"TL",REB:"RIM",AST:"AST",TO:"PP",STL:"REC",BLK:"STOP",OREB:"RO",DREB:"RD",PF:"F","+/-":"+/-"};
   function drawBox(){const c=cards.box,t=T(),P=((S.sum||{}).boxscore||{}).players||[];
@@ -227,7 +227,7 @@ function mountNBA(ctx,liveMode,euLive){
     if(!d){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     const G=E.groups(d),ev=sel();
     c.body.innerHTML='<div class="scroll">'+G.map(g=>{const rows=g.entries.slice().sort((a,b)=>E.stat(b,"winPercent")-E.stat(a,"winPercent")||E.stat(b,"wins")-E.stat(a,"wins"));
-      return'<h4 class="muted" style="margin:8px 0 4px">'+h(g.name.replace("Eastern Conference","Est").replace("Western Conference","Ovest"))+'</h4><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>GB</th><th>SERIE</th></tr></thead><tbody>'+
+      return'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name.replace("Eastern Conference","Est").replace("Western Conference","Ovest"))+'</h3><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>GB</th><th>SERIE</th></tr></thead><tbody>'+
         rows.map((x,i)=>{const id=String(x.team.id),me=ev&&(id===ev.home.id||id===ev.away.id);return'<tr class="'+(i<6?"zone-cl":i<10?"zone-el":"")+(me?" me":"")+'"><td>'+(i+1)+'</td><td class="l"><span class="tn"><img class="logo-t" src="'+h(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href||"")+'" alt="" loading="lazy">'+h(x.team.displayName)+SL.star("basket","team",id,x.team.displayName)+'</span></td><td>'+E.stat(x,"wins")+'</td><td>'+E.stat(x,"losses")+'</td><td>'+h(E.statD(x,"winPercent"))+'</td><td>'+h(E.statD(x,"gamesBehind"))+'</td><td>'+h(E.statD(x,"streak"))+'</td></tr>';}).join("")+'</tbody></table>';}).join("")+'</div><div class="legend"><span><i style="background:var(--blue)"></i>Playoff</span><span><i style="background:var(--orange)"></i>Play-in</span></div>';}
   const anyLive=()=>S.evs.some(x=>x.live)||S.evs.some(x=>x.state==="pre"&&new Date(x.date)-Date.now()<15*60000);
   SL.every(async()=>{await loadBoard();if(!S.sum)await loadGame(true);},()=>liveMode||anyLive()?15000:180000);

@@ -271,9 +271,13 @@ SL.route=function(){
   SL.syncOut();
   if(SL.ticker)SL.ticker.page(mod.tickerAs||st.sport);
   document.title=(st.sport==="home"?"Live ora":mod.name)+" · Sport LIVE APP";
+  /* cambio pagina: lo annuncio ai lettori di schermo senza spostare il fuoco */
+  const ann=$("srAnn");if(ann&&SL.routeId>1){ann.textContent="";setTimeout(()=>{ann.textContent="Pagina: "+(st.sport==="home"?"Live ora":mod.name);},60);}
 };
 SL.liveCount={};
-SL.setLive=(sport,n)=>{SL.liveCount[sport]=n;document.querySelectorAll('#tabs [data-s="'+sport+'"] .ln,#bnav [data-s="'+sport+'"] .ln').forEach(b=>{b.textContent=n?String(n):"";});};
+SL.setLive=(sport,n)=>{SL.liveCount[sport]=n;document.querySelectorAll('#tabs [data-s="'+sport+'"] .ln,#bnav [data-s="'+sport+'"] .ln').forEach(b=>{b.textContent=n?String(n):"";});
+  /* il numero lo legge anche il lettore di schermo, con la parola che lo spiega */
+  const m=SL.sports[sport];if(m)document.querySelectorAll('#tabs [data-s="'+sport+'"],#bnav [data-s="'+sport+'"]').forEach(b=>b.setAttribute("aria-label",m.name+(n?", "+n+(n===1?" evento in diretta":" eventi in diretta"):"")));};
 const TABSHORT={home:"Live",moto:"Motori"};
 SL.renderTabs=function(){
   const t=$("tabs");
@@ -295,6 +299,12 @@ SL.fitTabs=function(){const t=$("tabs");if(!t||!t.offsetParent)return;t.classLis
 
 SL.start=function(){
   SL.icons.init();
+  /* tastiera: «Vai al contenuto» come primo tasto; zona per gli annunci dei lettori di schermo */
+  {const sk=document.createElement("button");sk.type="button";sk.className="skip";sk.textContent="Vai al contenuto";
+    sk.addEventListener("click",()=>{const m=$("main");if(m){m.focus();m.scrollIntoView({block:"start"});}});document.body.prepend(sk);
+    const an=document.createElement("div");an.id="srAnn";an.className="sr-only";an.setAttribute("role","status");an.setAttribute("aria-live","polite");document.body.appendChild(an);}
+  /* altezza della barra in alto: serve a non nascondere sotto di lei il pulsante con il fuoco */
+  {const setTop=()=>{const t=$("top");if(t&&!t.hidden)document.documentElement.style.setProperty("--toph",t.offsetHeight+"px");};setTop();addEventListener("resize",setTop);setTimeout(setTop,800);}
   SL.applyLook();
   window.addEventListener("resize",()=>{if(SL.settings.couch==="auto")SL.applyLook();});
   window.addEventListener("popstate",SL.route);

@@ -157,7 +157,7 @@ EU.mount=function(ctx,k,liveOnly){
     if(!S.box||!(S.box.Stats||[]).length){c.body.innerHTML=UI.empty("Disponibili durante la partita.");return;}
     const nm=[["Points","Punti"],["TotalRebounds","Rimbalzi"],["Assistances","Assist"],["Valuation","Valutazione"]];
     c.body.innerHTML=["h","a"].map(w=>{const t=teamStats(w);if(!t)return"";const P=(t.PlayersStats||[]).filter(p=>p.Minutes&&p.Minutes!=="DNP");
-      return'<h4 class="muted" style="margin:6px 0">'+h(w==="h"?ev.home.name:ev.away.name)+'</h4>'+nm.map(([key,lab])=>{const b=P.slice().sort((x,y)=>(y[key]||0)-(x[key]||0))[0];if(!b)return"";
+      return'<h3 data-h4 class="muted" style="margin:6px 0">'+h(w==="h"?ev.home.name:ev.away.name)+'</h3>'+nm.map(([key,lab])=>{const b=P.slice().sort((x,y)=>(y[key]||0)-(x[key]||0))[0];if(!b)return"";
         return'<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>'+h(lab)+'</span><span><b>'+h(b[key])+'</b> '+h(nice(b.Player))+'</span></div>';}).join("");}).join("");}
   function drawBox(){const c=cards.box,ev=sel();if(!ev)return;
     boxSeg.querySelectorAll("button").forEach(b=>b.textContent=b.dataset.v==="h"?ev.home.abbr:ev.away.abbr);
@@ -180,7 +180,7 @@ EU.mount=function(ctx,k,liveOnly){
     const st=await EU.standings(k,S.round);S.stand=st.teams;if(!st.teams.length){c.body.innerHTML=UI.empty("La classifica compare dopo la prima giornata.");return;}
     c.sub("dopo la giornata "+st.round);drawMatch();
     const G={};st.teams.forEach(t=>{const g=t.groupName||"";(G[g]=G[g]||[]).push(t);});const ev=sel(),many=Object.keys(G).length>1;
-    c.body.innerHTML='<div class="scroll">'+Object.keys(G).sort().map(g=>(many?'<h4 class="muted" style="margin:8px 0 4px">'+h(g.replace("Group","Girone"))+'</h4>':"")+'<table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>+/-</th><th>FORMA</th></tr></thead><tbody>'+
+    c.body.innerHTML='<div class="scroll">'+Object.keys(G).sort().map(g=>(many?'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.replace("Group","Girone"))+'</h3>':"")+'<table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>+/-</th><th>FORMA</th></tr></thead><tbody>'+
       G[g].sort((a,b)=>a.position-b.position).map((t,i)=>{const cl=t.club||{},me=ev&&(cl.code===ev.home.code||cl.code===ev.away.code),it=ITA.test((cl.name||"")+" "+(cl.abbreviatedName||""));
         const zone=many?(i<2?"zone-cl":i<6?"zone-el":""):(i<6?"zone-cl":i<10?"zone-el":"");
         return'<tr class="'+zone+(me?" me":"")+(it?" ita":"")+'"><td>'+t.position+'</td><td class="l"><span class="tn"><img class="logo-t" src="'+h(cl.images&&cl.images.crest||"")+'" alt="" loading="lazy">'+h(cl.abbreviatedName||cl.name)+SL.star("basket","team","eu:"+cl.code,cl.abbreviatedName||cl.name)+'</span></td><td>'+t.gamesWon+'</td><td>'+t.gamesLost+'</td><td>'+h(t.winPercentage)+'</td><td>'+h(t.pointsDifference)+'</td><td>'+(t.last5Form||[]).map(f=>'<span class="'+(f==="W"?"up":"dn")+'">'+(f==="W"?"V":"P")+'</span>').join(" ")+'</td></tr>';}).join("")+'</tbody></table>').join("")+'</div>'+
