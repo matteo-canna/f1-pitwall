@@ -154,7 +154,7 @@ function mountTour(ctx,tour,evId,others){
     let L=T.P;if(S.f==="ita")L=L.filter(p=>p.ita);if(S.f==="fav")L=L.filter(p=>p.fav);
     const nR=Math.max(4,...T.P.map(p=>p.R.length));
     c.sub(T.name+" · "+(T.live?"in diretta · ":"")+T.P.filter(p=>!p.out).length+" in gara");
-    c.body.innerHTML=L.length?'<div class="scroll"><table class="tbl gboard"><thead><tr><th>POS</th><th class="l">Giocatore</th><th>TOT</th><th>OGGI</th><th>BUCA</th>'+Array.from({length:nR},(_,i)=>'<th class="rr">R'+(i+1)+'</th>').join("")+'<th class="rr">COLPI</th></tr></thead><tbody>'+
+    c.body.innerHTML=L.length?'<div class="scroll"><table class="tbl gboard srt" data-sk="board" data-asc><thead><tr><th>POS</th><th class="l">Giocatore</th><th>TOT</th><th>OGGI</th><th>BUCA</th>'+Array.from({length:nR},(_,i)=>'<th class="rr">R'+(i+1)+'</th>').join("")+'<th class="rr">COLPI</th></tr></thead><tbody>'+
       L.map(p=>'<tr data-p="'+h(p.id)+'" class="'+(p.ita?"ita":"")+(p.fav?" me":"")+(p.id===S.p?" sel":"")+(p.out?" out":"")+'"><td><b>'+h(p.pos)+'</b></td><td class="l"><span class="tn" style="max-width:none">'+(p.flag?'<img class="flag" src="'+h(p.flag)+'" alt="'+h(p.cc)+'" loading="lazy">':"")+h(p.name)+SL.star("golf","player",p.id,p.name)+'</span></td>'+
         '<td class="gpar '+(p.score<0?"un":p.score>0?"ov":"")+'"><b>'+h(fmtPar(p.score))+'</b></td><td class="gpar '+(p.today<0?"un":p.today>0?"ov":"")+'">'+h(p.today==null?"–":fmtPar(p.today))+'</td><td>'+h(p.thru||"–")+'</td>'+
         Array.from({length:nR},(_,i)=>{const rr=p.R[i];return'<td class="rr">'+h(rr&&rr.holes.length===18?rr.v:"")+'</td>';}).join("")+'<td class="rr">'+h(p.strokes||"")+'</td></tr>').join("")+'</tbody></table></div>'

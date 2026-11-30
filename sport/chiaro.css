@@ -60,3 +60,6 @@ html[data-scheme="light"] .rcl{color:var(--red)}
 html[data-scheme="light"] .skip{background:#ffffff;color:#0d1320;border-color:#0d1320}
 html[data-scheme="light"] .k-lb .first .pos{background:color-mix(in srgb,var(--sa) 84%,#000)}
 html[data-scheme="light"] .tabs button.sp-moto[aria-pressed="true"]{background:#c8232c;color:#ffffff}
+
+/* 1.56 · sagome di caricamento nell'aspetto chiaro */
+html[data-scheme="light"]{--sk:rgba(13,19,32,.085);--sk2:rgba(13,19,32,.055);--skbg:rgba(255,255,255,.6);--skh:rgba(255,255,255,.65)}

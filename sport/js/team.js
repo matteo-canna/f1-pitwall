@@ -70,7 +70,7 @@ SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx
   main.innerHTML='<div class="vpage tmpage sp-'+h(s)+'" style="--tc:'+col+'">'+
     '<div class="vhead"><div class="tmhead"><span class="tmlogo" id="tmLogo">'+SL.ico(s)+'</span><div><h1 id="tmName">'+h(n)+'</h1><p class="muted" id="tmSub">'+h(SPN[s])+(kind==="team"?" · squadra":kind==="player"?" · atleta":" · pilota")+'</p></div></div>'+
       '<div class="vacts">'+SL.star(s,kind,id,n).replace('class="star"','class="star tmstar"')+'<button type="button" class="btn" id="tmSport">'+SL.ico(s)+' '+h(SPN[s].toUpperCase())+'</button><button type="button" class="btn" id="tmBack">← INDIETRO</button></div></div>'+
-    '<div class="tmfacts" id="tmFacts"></div><div class="agl tmgrid" id="tmGrid"><div class="loading">Carico la scheda</div></div></div>';
+    '<div class="tmfacts" id="tmFacts"></div><div class="agl tmgrid" id="tmGrid">'+SL.skel("grid","Carico la scheda")+'</div></div>';
   setTimeout(()=>{document.title=n+" · Sport LIVE APP";},0);
   const $=x=>main.querySelector("#"+x),rid=SL.routeId,alive=()=>rid===SL.routeId;
   const facts=F=>{$("tmFacts").innerHTML=F.filter(f=>f&&f.v).map(f=>'<span class="fact"><small>'+h(f.l)+'</small><b>'+h(f.v)+'</b></span>').join("");};

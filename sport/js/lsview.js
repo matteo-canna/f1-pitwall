@@ -159,7 +159,7 @@ V.mount=function(ctx,cfg){
   function drawTable(){const c=cards.table,T=S.table||[];
     if(!T.length||!T[0].rows.length){c.body.innerHTML=UI.empty("Classifica non disponibile.");c.sub("");return;}
     const m=sel(),hi=new Set(m?[m.home.name,m.away.name]:[]),bk=sport==="basketball",draw=!bk&&T[0].rows.some(r=>+r.d>0);
-    c.body.innerHTML=T.map(t=>(T.length>1&&t.name?'<h3 data-h4>'+h(t.name)+'</h3>':"")+'<div class="scroll"><table class="tbl lsm-tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th>'+(draw?'<th>N</th>':"")+'<th>P</th><th>'+(bk?"PF:PS":"GF:GS")+'</th><th>PT</th></tr></thead><tbody>'+
+    c.body.innerHTML=T.map(t=>(T.length>1&&t.name?'<h3 data-h4>'+h(t.name)+'</h3>':"")+'<div class="scroll"><table class="tbl lsm-tab srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th>'+(draw?'<th>N</th>':"")+'<th>P</th><th>'+(bk?"PF:PS":"GF:GS")+'</th><th>PT</th></tr></thead><tbody>'+
       t.rows.map(r=>'<tr class="'+(hi.has(r.name)?"me":"")+'"><td>'+h(r.rk)+'</td><td class="l"><span class="tn">'+logo(r.logo)+'<span class="nm">'+h(r.name)+'</span></span></td><td>'+h(r.pld)+'</td><td>'+h(r.w)+'</td>'+(draw?'<td>'+h(r.d)+'</td>':"")+'<td>'+h(r.l)+'</td><td>'+h((r.gf==null?"":r.gf)+":"+(r.ga==null?"":r.ga))+'</td><td><b>'+h(r.pts==null?"":r.pts)+'</b></td></tr>').join("")+'</tbody></table></div>').join("");
     c.sub(T[0].rows.length+" squadre");}
 

@@ -24,7 +24,7 @@ UI.mount=function(main,defs){
     else if(hid.indexOf(d.k)>=0){show=false;hiddenUser.push(d);}
     else if(couch&&d.couch===false&&!all){show=false;hiddenCouch++;}
     const el=document.createElement("article");el.className="card";el.dataset.k=d.k;el.dataset.sz=String(d.fixed?d.sz:(sz[d.k]||d.sz||2));if(d.fixed)el.classList.add("fixed");if(d.hero)el.classList.add("hero");
-    el.innerHTML='<header><h2>'+h(d.n)+'</h2><span class="dtags"></span><span class="sub"></span><div class="tools"></div><button type="button" class="mbtn" aria-label="Opzioni sezione '+h(d.n)+'" title="Misura e schermo intero">⋯</button></header><div class="body'+(d.flush?" flush":"")+'"><div class="loading">Carico</div></div>';
+    el.innerHTML='<header><h2>'+h(d.n)+'</h2><span class="dtags"></span><span class="sub"></span><div class="tools"></div><button type="button" class="mbtn" aria-label="Opzioni sezione '+h(d.n)+'" title="Misura e schermo intero">⋯</button></header><div class="body'+(d.flush?" flush":"")+'">'+UI.skelFor(d.k)+'</div>';
     if(!show)el.hidden=true;
     main.appendChild(el);
     const c={el,def:d,body:el.querySelector(".body"),tools:el.querySelector(".tools"),shown:show,
@@ -218,6 +218,8 @@ UI.seg=function(c,opts,val,on){const w=document.createElement("div");w.className
   w.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));on(b.dataset.v);});
   c.tools.prepend(w);return w;};
 UI.empty=(t)=>'<div class="empty">'+t+'</div>';
+/* sagoma di caricamento adatta alla sezione: grafico, tabellone della partita, tabella o righe */
+UI.skelFor=k=>SL.skel(/^(momentum|wp|shots|pitch|gap)$/.test(k)?"chart":k==="tv"?"tv":/^(match|tie)$/.test(k)?"match":/^(table|standings|rank|board|box|results|timing|cal)$/.test(k)?"table":"rows");
 
 /* ---------- sottobarra: competizioni e giorno ---------- */
 /* file che scorrono di lato (filtri e partite): sfumatura e freccia solo dal lato dove c'è altro da vedere,
@@ -547,6 +549,70 @@ UI.tilt=function(){
 };
 
 /* ---------- avvio ---------- */
+/* ---------- classifiche ordinabili ----------
+   Le tabelle con classe "srt" hanno le intestazioni da toccare: primo tocco dal valore migliore
+   (più punti, posizione 1, tempo più basso), secondo tocco al contrario, terzo tocco di nuovo l'ordine ufficiale.
+   L'ordine scelto resta quando la tabella si aggiorna da sola (vale per pagina e competizione).
+   Le righe «TOTALE» e «Non ha giocato» restano in fondo. */
+UI.sort=(function(){
+  const ST={};
+  const keyOf=t=>(t.dataset.sk||"t")+"|"+(SL.state.sport||"")+"|"+(SL.state.c||SL.state.tour||SL.state.s||"");
+  const MISS=/^[–—\-−]?$/;
+  function num(t){t=t.replace(/[\u2212\u2013]/g,"-").replace(/\s+/g," ").trim();let m;
+    if(MISS.test(t))return null;
+    if(t==="E")return 0; /* golf: in par */
+    if(/^F\*?$/.test(t))return 18; /* golf: giro finito */
+    if((m=t.match(/^T(\d+)$/)))return +m[1]; /* golf: pari merito */
+    if((m=t.match(/^([WL])(\d+)$/)))return m[1]==="W"?+m[2]:-m[2]; /* serie NBA */
+    if(/^([VPN] ?)+$/.test(t))return (t.match(/V/g)||[]).length*3+(t.match(/N/g)||[]).length; /* forma: V=3, N=1 */
+    if((m=t.match(/^\+?(\d+):(\d{2}(?:[.,]\d+)?)$/)))return +m[1]*60+parseFloat(m[2].replace(",",".")); /* tempo m:ss.sss (o GF:GS: conta prima GF) */
+    if((m=t.match(/^\+(\d+) giri?$/)))return 1e6+ +m[1]; /* doppiati: dopo tutti i distacchi */
+    if(/^[+-]?\d{1,3}(\.\d{3})+$/.test(t)&&t[0]!=="+")return +t.replace(/\./g,""); /* migliaia all'italiana: 9.590 */
+    if((m=t.match(/^[+-]?(\d+(?:[.,]\d+)?|[.,]\d+)/)))return parseFloat(m[0].replace(",","."));
+    return NaN;}
+  function txt(td){const n=td.querySelector(".nm");return((n||td).textContent||"").replace(/^\s*\d+\s+/,"").trim();}
+  function colInfo(t,col){const R=rows(t).main,V=R.map(r=>r.cells[col]?num(r.cells[col].textContent):null);
+    const ok=V.filter(v=>v!=null),isNum=ok.length&&ok.filter(v=>!isNaN(v)).length>=ok.length*.6;
+    const th=t.tHead.rows[0].cells[col],lab=(th.textContent||"").trim().toUpperCase();
+    const timeLike=R.some(r=>r.cells[col]&&/^\+\d+[.,]\d{3}$|^\+\d+ giri?$|^\d+:\d\d[.,]\d/.test(r.cells[col].textContent.trim()));
+    /* primo tocco: dall'alto per i numeri (punti, vittorie), dal basso per posizione, tempi e golf; A→Z per i nomi */
+    const first=!isNum?1:(/^(#|POS\.?|RANK)$/.test(lab)||t.hasAttribute("data-asc")||timeLike&&!/^(PT|PUNTI)$/.test(lab))?1:-1;
+    return{isNum,first,lab:(th.textContent||"").trim()};}
+  function rows(t){const tb=t.tBodies[0],all=tb?[...tb.rows]:[];const pin=all.filter(r=>r.classList.contains("tot")||r.querySelector("td[colspan]"));
+    return{tb,main:all.filter(r=>pin.indexOf(r)<0),pin};}
+  function enhance(t){if(t.dataset.srtOk||!t.tHead||!t.tHead.rows[0]||!t.tBodies[0])return false;t.dataset.srtOk="1";
+    [...t.tHead.rows[0].cells].forEach((th,i)=>{if(!th.textContent.trim()||th.colSpan>1||th.hasAttribute("data-nosort"))return;
+      th.dataset.col=i;th.classList.add("srth");
+      th.innerHTML='<button type="button" class="srtb" title="Ordina per '+h(th.textContent.trim())+'">'+th.innerHTML+'<i class="srti" aria-hidden="true"></i></button>';});
+    [...t.tBodies[0].rows].forEach((r,i)=>r.dataset.o=i);
+    /* finché non l'hai usata una volta, una riga spiega che le intestazioni si toccano */
+    if(!SL.store.get("srtTip",false)){const box=t.closest(".body")||t.parentElement;if(box&&!box.querySelector(".srt-tip"))box.insertAdjacentHTML("beforeend",'<p class="note srt-tip">Tocca le intestazioni per ordinare; un terzo tocco torna all\'ordine ufficiale.</p>');}
+    return true;}
+  function apply(t,col,dir){const{tb,main,pin}=rows(t);if(!tb)return;const o=r=>+r.dataset.o;let order;
+    if(col==null||col<0||!dir||!t.tHead.rows[0].cells[col])order=main.slice().sort((a,b)=>o(a)-o(b));
+    else{const ci=colInfo(t,col),val=r=>{const c=r.cells[col];if(!c)return null;if(!ci.isNum){const x=txt(c);return x?x:null;}const v=num(c.textContent);return v==null||isNaN(v)?null:v;};
+      order=main.map(r=>({r,v:val(r)})).sort((a,b)=>{if(a.v==null||b.v==null)return(a.v==null)-(b.v==null)||o(a.r)-o(b.r);
+        const d=ci.isNum?a.v-b.v:a.v.localeCompare(b.v,"it",{sensitivity:"base",numeric:true});return d*dir||o(a.r)-o(b.r);}).map(x=>x.r);}
+    const f=document.createDocumentFragment();order.concat(pin.sort((a,b)=>o(a)-o(b))).forEach(r=>f.appendChild(r));tb.appendChild(f);
+    [...t.tHead.rows[0].cells].forEach((th,i)=>{if(i===col&&dir)th.setAttribute("aria-sort",dir>0?"ascending":"descending");else th.removeAttribute("aria-sort");});
+    t.classList.toggle("srt-on",!!dir&&col>=0);}
+  function scan(root){if(!root||root.nodeType!==1)return;
+    const L=root.matches&&root.matches("table.srt")?[root]:root.querySelectorAll?root.querySelectorAll("table.srt"):[];
+    L.forEach(t=>{if(enhance(t)){const s=ST[keyOf(t)];if(s)apply(t,s.col,s.dir);}});}
+  /* tabella appena disegnata (anche dagli aggiornamenti automatici): rimetto l'ordine scelto prima che si veda */
+  new MutationObserver(M=>{for(const m of M)for(const n of m.addedNodes)if(n.nodeType===1&&(n.tagName==="TABLE"||n.firstElementChild))scan(n);})
+    .observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("click",e=>{const b=e.target.closest(".srtb");if(!b)return;const th=b.closest("th"),t=b.closest("table");if(!th||!t)return;
+    const col=+th.dataset.col,k=keyOf(t),cur=ST[k],ci=colInfo(t,col);let dir;
+    if(!cur||cur.col!==col)dir=ci.first;else if(cur.dir===ci.first)dir=-ci.first;else dir=0;
+    if(dir)ST[k]={col,dir};else delete ST[k];
+    if(!SL.store.get("srtTip",false)){SL.store.set("srtTip",true);document.querySelectorAll(".srt-tip").forEach(x=>x.remove());}
+    document.querySelectorAll("table.srt").forEach(x=>{if(keyOf(x)===k)apply(x,dir?col:-1,dir);});
+    const ann=$("srAnn");if(ann){ann.textContent="";setTimeout(()=>{ann.textContent=dir?"Ordinata per "+ci.lab+(ci.isNum?(dir>0?", dal valore più basso":", dal valore più alto"):(dir>0?", dalla A alla Z":", dalla Z alla A")):"Ordine ufficiale";},40);}});
+  scan(document.body);
+  return{apply,scan,state:ST};
+})();
+
 UI.init=function(){
   UI.tilt();
   $("btnSettings").addEventListener("click",UI.openSettings);

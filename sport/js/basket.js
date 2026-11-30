@@ -130,7 +130,7 @@ function mountNBA(ctx,liveMode,euLive){
   cards.games.body.addEventListener("click",e=>{const b=e.target.closest(".mrow");if(b)select(b.dataset.ev);});
   SL.onPage("flash",id=>{if(!/^basket:/.test(id))return;document.querySelectorAll('[data-ev="'+CSS.escape(id.slice(7))+'"]').forEach(t=>{t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");});});
   SL.onPage("resize",()=>{drawWP();});
-  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawStrip();drawGames();S.sum=null;shots3D=null;["match","wp","shots","leaders","box","pbp"].forEach(k=>cards[k].body.innerHTML='<div class="loading">Carico</div>');loadGame(true);}
+  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawStrip();drawGames();S.sum=null;shots3D=null;["match","wp","shots","leaders","box","pbp"].forEach(k=>cards[k].body.innerHTML=UI.skelFor(k));loadGame(true);}
   async function loadBoard(){
     const all=await dayGames(day,15000);
     S.evs=liveMode?all.filter(x=>x.live||(x.id===S.sel&&x.done)):all;
@@ -216,8 +216,8 @@ function mountNBA(ctx,liveMode,euLive){
     const s0=blk.statistics[0],lab=s0.labels||[];const keep=["MIN","PTS","REB","AST","FG","3PT","FT","STL","BLK","TO","PF","+/-"];const ix=keep.map(k=>lab.indexOf(k)).filter(i=>i>=0);
     const rows=(s0.athletes||[]).map(a=>'<tr class="'+(a.starter?"":"")+'"><td class="l"><span class="tn">'+(a.starter?"<b>":"")+h(a.athlete&&a.athlete.displayName||"")+(a.starter?"</b>":"")+' <span class="dim">'+h(a.athlete&&a.athlete.position&&a.athlete.position.abbreviation||"")+'</span></span></td>'+
       (a.didNotPlay||!(a.stats||[]).length?'<td colspan="'+ix.length+'" class="l dim">'+h(a.reason||"Non ha giocato")+'</td>':ix.map(i=>'<td>'+(lab[i]==="PTS"?"<b>"+h(a.stats[i])+"</b>":h(a.stats[i]))+'</td>').join(""))+'</tr>').join("");
-    const tot=s0.totals?'<tr><td class="l"><b>TOTALE</b></td>'+ix.map(i=>'<td><b>'+h(s0.totals[i]||"")+'</b></td>').join("")+'</tr>':"";
-    c.body.innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th class="l">Giocatore</th>'+ix.map(i=>'<th>'+h(BX[lab[i]]||lab[i])+'</th>').join("")+'</tr></thead><tbody>'+rows+tot+'</tbody></table></div><p class="note">PT punti · RIM rimbalzi · TL tiri liberi · REC palle recuperate · PP palle perse · STOP stoppate · F falli. In grassetto il quintetto.</p>';
+    const tot=s0.totals?'<tr class="tot"><td class="l"><b>TOTALE</b></td>'+ix.map(i=>'<td><b>'+h(s0.totals[i]||"")+'</b></td>').join("")+'</tr>':"";
+    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="box"><thead><tr><th class="l">Giocatore</th>'+ix.map(i=>'<th>'+h(BX[lab[i]]||lab[i])+'</th>').join("")+'</tr></thead><tbody>'+rows+tot+'</tbody></table></div><p class="note">PT punti · RIM rimbalzi · TL tiri liberi · REC palle recuperate · PP palle perse · STOP stoppate · F falli. In grassetto il quintetto.</p>';
     c.sub(S.boxT==="h"?t.ev.home.name:t.ev.away.name);}
   function drawPbp(){const c=cards.pbp;if(!c.shown)return;const t=T(),P=((S.sum||{}).plays||[]).slice().reverse().slice(0,160);
     if(!P.length){c.body.innerHTML=UI.empty("Le azioni compaiono durante la partita.");return;}
@@ -227,7 +227,7 @@ function mountNBA(ctx,liveMode,euLive){
     if(!d){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     const G=E.groups(d),ev=sel();
     c.body.innerHTML='<div class="scroll">'+G.map(g=>{const rows=g.entries.slice().sort((a,b)=>E.stat(b,"winPercent")-E.stat(a,"winPercent")||E.stat(b,"wins")-E.stat(a,"wins"));
-      return'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name.replace("Eastern Conference","Est").replace("Western Conference","Ovest"))+'</h3><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>GB</th><th>SERIE</th></tr></thead><tbody>'+
+      return'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name.replace("Eastern Conference","Est").replace("Western Conference","Ovest"))+'</h3><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>GB</th><th>SERIE</th></tr></thead><tbody>'+
         rows.map((x,i)=>{const id=String(x.team.id),me=ev&&(id===ev.home.id||id===ev.away.id);return'<tr class="'+(i<6?"zone-cl":i<10?"zone-el":"")+(me?" me":"")+'"><td>'+(i+1)+'</td><td class="l"><span class="tn"><img class="logo-t" src="'+h(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href||"")+'" alt="" loading="lazy">'+h(x.team.displayName)+SL.star("basket","team",id,x.team.displayName)+'</span></td><td>'+E.stat(x,"wins")+'</td><td>'+E.stat(x,"losses")+'</td><td>'+h(E.statD(x,"winPercent"))+'</td><td>'+h(E.statD(x,"gamesBehind"))+'</td><td>'+h(E.statD(x,"streak"))+'</td></tr>';}).join("")+'</tbody></table>';}).join("")+'</div><div class="legend"><span><i style="background:var(--blue)"></i>Playoff</span><span><i style="background:var(--orange)"></i>Play-in</span></div>';}
   const anyLive=()=>S.evs.some(x=>x.live)||S.evs.some(x=>x.state==="pre"&&new Date(x.date)-Date.now()<15*60000);
   SL.every(async()=>{await loadBoard();if(!S.sum)await loadGame(true);},()=>liveMode||anyLive()?15000:180000);

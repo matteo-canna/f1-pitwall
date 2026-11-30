@@ -8,6 +8,20 @@ SL.$=$;
 SL.flagUrl=f=>typeof f==="string"?f:(f&&f.href)||"";
 SL.flagAlt=a=>a?((a.flag&&typeof a.flag==="object"&&a.flag.alt)||a.flagAltText||""):"";
 SL.h=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* sagome di caricamento: forme grigie che somigliano a ciò che sta arrivando (righe, tabella, grafico, tabellone, caselle).
+   Il testo «Carico…» resta per i lettori di schermo. Classe "loading" tenuta: altri pezzi dell'app la riconoscono. */
+SL.skel=(kind,label)=>{kind=kind||"rows";const row='<span class="skr"><i></i><i></i><b></b></span>';let x="";
+  if(kind==="chart")x='<span class="skblk"></span>';
+  else if(kind==="tv")x='<span class="skblk sk169"></span>';
+  else if(kind==="qr")x='<span class="skblk skqr"></span>';
+  else if(kind==="match")x='<span class="skm"><b></b><i></i><u></u><i></i><b></b></span><span class="skr skc"><i></i></span>';
+  else if(kind==="table")x='<span class="skr skh"><i></i><b></b></span>'+row.replace("skr","skr skt").repeat(6);
+  else if(kind==="cards")x=('<span class="skcard">'+row+row+'</span>').repeat(3);
+  else if(kind==="days")x=('<span class="skday"><span class="skr skh"><i></i></span>'+row.repeat(3)+'</span>').repeat(2);
+  else if(kind==="grid")x=('<span class="skcard">'+'<span class="skr skh"><i></i></span>'+row.repeat(3)+'</span>').repeat(2);
+  else if(kind==="line")x=row;
+  else x=row.repeat(4);
+  return'<div class="loading sk sk-'+kind+'"><span class="sr-only">'+SL.h(label||"Carico")+'…</span>'+x+'</div>';};
 SL.qs=new URLSearchParams(location.search);
 
 /* ---------- memoria locale (può mancare: navigazione privata, TV) ---------- */
@@ -113,14 +127,64 @@ SL.hashOf=st=>{const q=new URLSearchParams();Object.keys(st).forEach(k=>{if(k!==
 SL.go=function(patch,replace){
   const st=Object.assign({},patch.sport&&patch.sport!==SL.state.sport?{}:SL.state,patch);
   const h=SL.hashOf(st);if(h===location.hash)return;
-  if(replace)history.replaceState(null,"",h);else history.pushState(null,"",h);
+  if(replace)history.replaceState(history.state,"",h);else SL.pos.push(h);
   SL.route();
+  if(!replace)SL.pos.top(); /* pagina nuova: si parte dall'alto */
 };
 /* apre la pagina iniziale di uno sport; se ci sei già torna in cima */
 SL.goSport=function(s){const h="#/"+s;if(SL.state.sport===s&&location.hash===h){scrollTo({top:0,behavior:"smooth"});return;}
-  if(SL.state.sport===s){history.pushState(null,"",h);SL.route();scrollTo(0,0);return;}SL.go({sport:s});};
+  if(SL.state.sport===s){SL.pos.push(h);SL.route();SL.pos.top();return;}SL.go({sport:s});};
 /* aggiorna l'indirizzo senza ridisegnare (es. partita selezionata) */
-SL.setQuiet=function(patch){Object.assign(SL.state,patch);history.replaceState(null,"",SL.hashOf(SL.state));SL.syncOut();};
+SL.setQuiet=function(patch){Object.assign(SL.state,patch);history.replaceState(history.state,"",SL.hashOf(SL.state));SL.syncOut();};
+
+/* ---------- ritorno alla posizione ----------
+   Tornando indietro (pulsante o gesto del browser) la pagina riprende da dove l'avevi lasciata:
+   scorrimento della pagina e delle zone che scorrono da sole (colonne dei giorni, sezioni, tabelle larghe).
+   Ogni voce della cronologia ha una chiave; le posizioni restano in sessionStorage, così valgono anche dopo un ricaricamento.
+   I dati arrivano dopo: riprovo finché la pagina è abbastanza lunga, e smetto appena tocchi o scorri tu. */
+SL.pos=(function(){
+  const KEY="sl.pos",INNER="[data-day]>.dbody,.dcols,.card[data-k]>.body,.card[data-k] .scroll";
+  let map={},cur=null,uid=0,run=null;
+  try{map=JSON.parse(sessionStorage.getItem(KEY)||"{}")||{};}catch(e){}
+  try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}
+  const newKey=()=>Date.now().toString(36)+"."+(uid++);
+  const keyNow=()=>{const s=history.state;return s&&typeof s==="object"&&s.slk?s.slk:null;};
+  /* zone interne con un nome stabile: giorno, sezione, tipo e numero d'ordine */
+  function inner(){const m=document.getElementById("main"),out={},n={};if(!m)return out;
+    m.querySelectorAll(INNER).forEach(el=>{const d=el.closest("[data-day]"),c=el.closest(".card[data-k]");
+      const b=(d&&d!==el?"d"+d.dataset.day:"")+(c?"c"+c.dataset.k:"")+(el.classList.contains("scroll")?"s":el.classList.contains("dcols")?"x":"b");
+      n[b]=(n[b]||0)+1;out[b+n[b]]=el;});return out;}
+  function persist(){const k=Object.keys(map);if(k.length>60)k.sort((a,b)=>map[a].t-map[b].t).slice(0,k.length-60).forEach(x=>delete map[x]);
+    try{sessionStorage.setItem(KEY,JSON.stringify(map));}catch(e){}}
+  function save(){if(!cur||window.isFollower&&window.isFollower())return;const I=inner(),i=[];
+    Object.keys(I).forEach(id=>{const el=I[id];if(el.scrollTop>0||el.scrollLeft>0)i.push([id,Math.round(el.scrollTop),Math.round(el.scrollLeft)]);});
+    map[cur]={y:Math.round(scrollY),i,t:Date.now()};persist();}
+  function stop(){if(!run)return;clearInterval(run.iv);["wheel","touchstart","pointerdown","keydown"].forEach(e=>removeEventListener(e,stop,true));run=null;}
+  function restore(p){stop();const t0=Date.now();let last=0,h0=-1;
+    const tick=()=>{const H=document.documentElement.scrollHeight,max=H-innerHeight;if(H!==h0){h0=H;last=Date.now();}
+      let ok=max>=p.y-2;if(ok&&Math.abs(scrollY-p.y)>1)scrollTo(0,p.y);
+      const I=inner();(p.i||[]).forEach(([id,t,l])=>{const el=I[id];
+        if(!el||el.scrollHeight-el.clientHeight<t-2||el.scrollWidth-el.clientWidth<l-2){ok=false;return;}
+        if(Math.abs(el.scrollTop-t)>1)el.scrollTop=t;if(Math.abs(el.scrollLeft-l)>1)el.scrollLeft=l;});
+      /* finito quando tutto è al suo posto e la pagina non cambia più da un attimo; al massimo 6 secondi */
+      if(ok&&Date.now()-last>1200)return stop();
+      if(Date.now()-t0>6000){if(scrollY<p.y)scrollTo(0,Math.min(p.y,max));stop();}};
+    run={iv:setInterval(tick,120)};["wheel","touchstart","pointerdown","keydown"].forEach(e=>addEventListener(e,stop,{capture:true,passive:true}));tick();}
+  addEventListener("pagehide",save);
+  return{
+    /* nuova voce della cronologia (prima salvo dove sei) */
+    push(h){save();history.pushState({slk:newKey()},"",h);},
+    /* chiamate da SL.route: prima di cambiare pagina e appena la pagina nuova è montata */
+    leave(){save();stop();},
+    arrive(back,first){let k=keyNow(),fresh=false;if(!k){fresh=true;k=newKey();try{history.replaceState(Object.assign({},history.state||{},{slk:k}),"",location.href);}catch(e){}}
+      /* stessa voce ridisegnata (impostazioni, sezione nascosta, aggiornamento automatico): resto dove sono */
+      const same=k===cur;cur=k;const p=map[k];
+      if((back||same||first)&&p&&(p.y>0||(p.i&&p.i.length)))restore(p);
+      else if(back&&fresh&&!first)SL.pos.top(); /* link interno (es. il logo): pagina nuova dall'alto */},
+    top(){stop();scrollTo(0,0);},
+    stop,map:()=>map
+  };
+})();
 
 /* ---------- preferiti ---------- */
 SL.fav={
@@ -253,6 +317,7 @@ if(SL.chan)SL.chan.onmessage=ev=>{const m=ev.data||{};
 SL.routeId=0;
 SL.route=function(){
   const st=SL.parseHash();SL.state=st;SL.routeId++;
+  const back=SL.pos.popping;SL.pos.popping=false;SL.pos.leave();
   SL.clearTimers();
   document.body.dataset.sport=st.sport;
   SL.renderTabs();
@@ -271,13 +336,17 @@ SL.route=function(){
   SL.syncOut();
   if(SL.ticker)SL.ticker.page(mod.tickerAs||st.sport);
   document.title=(st.sport==="home"?"Live ora":mod.name)+" · Sport LIVE APP";
+  /* indietro/avanti o pagina ricaricata: riprendo la posizione salvata */
+  SL.pos.arrive(back,SL.routeId===1);
   /* cambio pagina: lo annuncio ai lettori di schermo senza spostare il fuoco */
   const ann=$("srAnn");if(ann&&SL.routeId>1){ann.textContent="";setTimeout(()=>{ann.textContent="Pagina: "+(st.sport==="home"?"Live ora":mod.name);},60);}
 };
 SL.liveCount={};
 SL.setLive=(sport,n)=>{SL.liveCount[sport]=n;document.querySelectorAll('#tabs [data-s="'+sport+'"] .ln,#bnav [data-s="'+sport+'"] .ln').forEach(b=>{b.textContent=n?String(n):"";});
   /* il numero lo legge anche il lettore di schermo, con la parola che lo spiega */
-  const m=SL.sports[sport];if(m)document.querySelectorAll('#tabs [data-s="'+sport+'"],#bnav [data-s="'+sport+'"]').forEach(b=>b.setAttribute("aria-label",m.name+(n?", "+n+(n===1?" evento in diretta":" eventi in diretta"):"")));};
+  const m=SL.sports[sport];if(m)document.querySelectorAll('#tabs [data-s="'+sport+'"],#bnav [data-s="'+sport+'"]').forEach(b=>b.setAttribute("aria-label",m.name+(n?", "+n+(n===1?" evento in diretta":" eventi in diretta"):"")));
+  /* i numeri cambiano la larghezza della barra: ricontrollo se i nomi ci stanno */
+  clearTimeout(SL.fitT);SL.fitT=setTimeout(()=>SL.fitTabs&&SL.fitTabs(),120);};
 const TABSHORT={home:"Live",moto:"Motori"};
 SL.renderTabs=function(){
   const t=$("tabs");
@@ -293,7 +362,10 @@ SL.renderTabs=function(){
   requestAnimationFrame(SL.fitTabs);
 };
 /* barra degli sport: se i nomi non ci stanno tutti, gli sport non scelti mostrano solo l'icona (il nome compare passandoci sopra) */
-SL.fitTabs=function(){const t=$("tabs");if(!t||!t.offsetParent)return;t.classList.remove("compact");if(t.scrollWidth>t.clientWidth+2)t.classList.add("compact");
+SL.fitTabs=function(){const t=$("tabs");if(!t||!t.offsetParent)return;t.classList.remove("compact","tight");const over=()=>t.scrollWidth>t.clientWidth+2;
+  /* prima i numeri delle dirette diventano bollini sopra l'icona; se ancora non basta, solo icone per gli sport non scelti */
+  if(over()&&t.querySelector(".ln:not(:empty)"))t.classList.add("tight");
+  if(over())t.classList.add("compact");
   const a=t.querySelector('[aria-pressed="true"]');if(a&&t.scrollWidth>t.clientWidth+2)a.scrollIntoView({block:"nearest",inline:"nearest"});};
 {let ft=0;addEventListener("resize",()=>{clearTimeout(ft);ft=setTimeout(SL.fitTabs,150);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>SL.fitTabs());}
 
@@ -307,7 +379,7 @@ SL.start=function(){
   {const setTop=()=>{const t=$("top");if(t&&!t.hidden)document.documentElement.style.setProperty("--toph",t.offsetHeight+"px");};setTop();addEventListener("resize",setTop);setTimeout(setTop,800);}
   SL.applyLook();
   window.addEventListener("resize",()=>{if(SL.settings.couch==="auto")SL.applyLook();});
-  window.addEventListener("popstate",SL.route);
+  window.addEventListener("popstate",()=>{SL.pos.popping=true;SL.route();});
   window.addEventListener("hashchange",()=>{if(SL.hashOf(SL.parseHash())!==SL.hashOf(SL.state))SL.route();});
   const tick=()=>{const c=$("clock");if(c)c.textContent=SL.fmtDay(Date.now())+" · "+fT.format(new Date());};tick();setInterval(tick,15000);
   SL.ui.init();

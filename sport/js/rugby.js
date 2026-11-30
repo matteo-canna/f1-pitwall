@@ -62,7 +62,7 @@ M.mount=function(ctx){
   const S={evs:[],sel:st.e||"",sum:null};
   const sel=()=>S.evs.find(x=>x.id===S.sel);
   cards.matches.body.addEventListener("click",e=>{const b=e.target.closest(".mrow");if(b)select(b.dataset.ev);});
-  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawList();S.sum=null;["match","lineup","form"].forEach(k=>cards[k].body.innerHTML='<div class="loading">Carico</div>');loadMatch();loadTable();}
+  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawList();S.sum=null;["match","lineup","form"].forEach(k=>cards[k].body.innerHTML=UI.skelFor(k));loadMatch();loadTable();}
   async function loadList(){
     const y=new Date().getFullYear(),list=comp==="ita"||liveMode?L:L.filter(x=>x.k===comp),all=[],seen=new Set();const today=SL.dayKey(Date.now());
     await Promise.all(list.map(async c=>{
@@ -130,7 +130,7 @@ M.mount=function(ctx){
     const d=await SL.tryGet(SL.ESPN2+"rugby/"+lg+"/standings",{ttl:600000});const G=d?E.groups(d):[];
     if(!G.length){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     c.sub(compN(lg));
-    c.body.innerHTML='<div class="scroll">'+G.map(g=>'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name)+'</h3><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DIFF</th><th>METE</th><th>BONUS</th><th>PT</th></tr></thead><tbody>'+
+    c.body.innerHTML='<div class="scroll">'+G.map(g=>'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name)+'</h3><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DIFF</th><th>METE</th><th>BONUS</th><th>PT</th></tr></thead><tbody>'+
       g.entries.slice().sort((a,b)=>E.stat(b,"points")-E.stat(a,"points")||E.stat(b,"pointsDifference")-E.stat(a,"pointsDifference")).map((x,i)=>{const n=SL.tr.team(x.team.displayName),me=ev&&(String(x.team.id)===ev.home.id||String(x.team.id)===ev.away.id);
         return'<tr class="'+(n==="Italia"?"ita":"")+(me?" me":"")+'"><td>'+(i+1)+'</td><td class="l"><span class="tn"><img class="logo-t" src="'+h(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href||"")+'" alt="" loading="lazy">'+h(n)+SL.star("rugby","team",String(x.team.id),n)+'</span></td><td>'+E.stat(x,"gamesPlayed")+'</td><td>'+E.stat(x,"gamesWon")+'</td><td>'+E.stat(x,"gamesDrawn")+'</td><td>'+E.stat(x,"gamesLost")+'</td><td>'+h(E.statD(x,"pointsDifference"))+'</td><td>'+E.stat(x,"triesFor")+'</td><td>'+E.stat(x,"bonusPoints")+'</td><td><b>'+E.stat(x,"points")+'</b></td></tr>';}).join("")+'</tbody></table>').join("")+'</div><p class="note">Bonus: punti extra per 4+ mete o sconfitta di misura.</p>';}
   const anyLive=()=>S.evs.some(x=>x.live)||S.evs.some(x=>x.state==="pre"&&new Date(x.date)-Date.now()<15*60000&&new Date(x.date)>Date.now());
