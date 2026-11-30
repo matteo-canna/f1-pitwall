@@ -3,7 +3,7 @@
    - i dati (ESPN, LiveScore, F1…) arrivano sempre dalla rete; se la rete manca, l'ultima risposta salvata,
      segnata con l'intestazione X-SL-Offline (l'ora in cui era stata salvata) così l'app lo dice chiaramente
    - niente salvataggi di dirette TV, immagini di altri siti o del telecomando */
-const V="1.54";
+const V="1.56";
 const STATIC="sl-static-"+V,DATA="sl-data",FONTS="sl-fonts";
 const DATA_HOSTS=/^(site\.api\.espn\.com|site\.web\.api\.espn\.com|sports\.core\.api\.espn\.com|prod-public-api\.livescore\.com|api\.jolpi\.ca|api\.openf1\.org|feeds\.incrowdsports\.com|live\.euroleague\.net|api\.motogp\.pulselive\.com|api\.pulselive\.worldsbk\.com|[\w-]+\.[\w-]+\.workers\.dev)$/;
 const FONT_HOSTS=/^(fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
@@ -48,7 +48,7 @@ self.addEventListener("fetch",e=>{const req=e.request;if(req.method!=="GET")retu
   if(req.mode==="navigate"&&u.origin===location.origin){e.respondWith(page(req));return;}
   if(u.origin===location.origin){
     if(u.searchParams.has("vc"))return; /* controllo della versione nuova: sempre dalla rete */
-    if(/\.(css|js|png|jpg|svg|webmanifest)$/.test(u.pathname)&&u.pathname.indexOf("/sport/")>=0){e.respondWith(asset(req,STATIC).catch(()=>fetch(req)));return;}
+    if(/\.(css|js|png|jpg|webp|svg|webmanifest)$/.test(u.pathname)&&u.pathname.indexOf("/sport/")>=0){e.respondWith(asset(req,STATIC).catch(()=>fetch(req)));return;}
     return;}
   if(FONT_HOSTS.test(u.hostname)){e.respondWith(asset(req,FONTS).catch(()=>fetch(req)));return;}
   if(DATA_HOSTS.test(u.hostname)){e.respondWith(data(req));return;}

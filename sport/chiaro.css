@@ -53,3 +53,15 @@ html[data-scheme="light"] .vhead h1{text-shadow:none}
 /* agenda e 2×2: i filtri scelti restano neutri (scuri su chiaro) */
 html[data-scheme="light"] body:is([data-sport="agenda"],[data-sport="multi"]) .chip[aria-pressed="true"],
 html[data-scheme="light"] body:is([data-sport="agenda"],[data-sport="multi"]) .btn.pri{background:#0d1320;border-color:#0d1320;color:#ffffff}
+/* rifiniture dopo la revisione: anello di fuoco scurito, rosso pieno con testo bianco, testi rossi leggibili */
+html[data-scheme="light"] :focus-visible{outline-color:color-mix(in srgb,var(--sa) 50%,#000)}
+html[data-scheme="light"] .is-live .ht-st,html[data-scheme="light"] .tag.live,html[data-scheme="light"] .tk-tag.live,html[data-scheme="light"] .spt-live{color:#ffffff}
+html[data-scheme="light"] .rcl{color:var(--red)}
+html[data-scheme="light"] .skip{background:#ffffff;color:#0d1320;border-color:#0d1320}
+html[data-scheme="light"] .k-lb .first .pos{background:color-mix(in srgb,var(--sa) 84%,#000)}
+html[data-scheme="light"] .tabs button.sp-moto[aria-pressed="true"]{background:#c8232c;color:#ffffff}
+
+/* 1.56 · sagome di caricamento nell'aspetto chiaro */
+html[data-scheme="light"]{--sk:rgba(13,19,32,.085);--sk2:rgba(13,19,32,.055);--skbg:rgba(255,255,255,.6);--skh:rgba(255,255,255,.65)}
+/* Stato fonti: «non risponde» leggibile anche sul fondo chiaro */
+html[data-scheme="light"] .src.ko em{color:#b42318;opacity:1}

@@ -166,7 +166,7 @@ const ONLYK="home.only"; /* "" tutti, "ita" solo Italia, "fav" solo preferiti */
 SL.dayDeck=function(o){
   const OPEN={},id=o.id||"d";
   o.box.innerHTML='<div class="dswitch" id="'+id+'Switch">'+DAYS.map(d=>'<button type="button" data-day="'+d+'" aria-pressed="'+(d===0)+'">'+dayName(d)+'</button>').join("")+'</div>'+
-    '<div class="dcols dstage" id="'+id+'Cols">'+DAYS.map(d=>'<section class="dcol'+(d===0?" dtoday today":" dside"+(d<0?" past":""))+'" data-day="'+d+'" aria-label="'+dayName(d)+'"><header class="dch"><span class="dn">'+dayName(d)+'</span><span class="dd">'+h(SL.fmtDayLong(SL.addDays(Date.now(),d)))+'</span><span class="dc"></span></header><div class="dbody"><div class="loading">Carico</div></div></section>').join("")+'</div>';
+    '<div class="dcols dstage" id="'+id+'Cols">'+DAYS.map(d=>'<section class="dcol'+(d===0?" dtoday today":" dside"+(d<0?" past":""))+'" data-day="'+d+'" aria-label="'+dayName(d)+'"><header class="dch"><h2 class="dn">'+dayName(d)+'</h2><span class="dd">'+h(SL.fmtDayLong(SL.addDays(Date.now(),d)))+'</span><span class="dc"></span></header><div class="dbody">'+SL.skel("cards")+'</div></section>').join("")+'</div>';
   const cols=o.box.querySelector(".dcols"),sw=o.box.querySelector(".dswitch");
   const imp=x=>x.important?1:0;
   const byTime=(a,b)=>(new Date(a.date)-new Date(b.date))||(imp(b)-imp(a))||(SPORTS.indexOf(a.sport)-SPORTS.indexOf(b.sport));
@@ -182,7 +182,7 @@ SL.dayDeck=function(o){
     return html+'</div>';}
   let front=0; /* scheda dei giorni in primo piano (schermi larghi): Oggi, finché non ne scegli un'altra */
   function drawCol(d){const col=cols.querySelector('section[data-day="'+d+'"]');if(!col)return;const body=col.querySelector(".dbody"),cnt=col.querySelector(".dc");
-    const all=o.items(d);if(!all){body.innerHTML='<div class="loading">Carico</div>';return;}
+    const all=o.items(d);if(!all){body.innerHTML=SL.skel("cards");return;}
     const nl=all.filter(x=>x.live).length;cnt.innerHTML=(nl?'<span class="live"><i class="dot"></i>'+nl+' live</span> · ':"")+all.length+(all.length===1?" evento":" eventi");
     const firstAll=x=>x.allDay?0:x.tbd?2:1;
     const sortP=(a,b)=>(firstAll(a)-firstAll(b))||byTime(a,b);
@@ -195,7 +195,7 @@ SL.dayDeck=function(o){
       html=group("live",'<i class="dot"></i> In diretta ora',live,{cls:"g-live",big:bigLive})+group("pre","Prossime",pre,{slots:true,max:30,big})+group("done","Finite oggi",done,{max:8,big});}
     else if(d<0){const done=all.slice().sort(sortP);html=group("y","Risultati",done,{slots:true,max:30,big});}
     else{const pre=all.slice().sort(sortP);html=group("d"+d,"In programma",pre,{slots:true,max:30,big});}
-    if(d===0&&!html&&wait.length){body.innerHTML=note+'<div class="loading">Carico</div>';return;}
+    if(d===0&&!html&&wait.length){body.innerHTML=note+SL.skel("cards");return;}
     body.innerHTML=(d===0?note:"")+(html||'<div class="dempty">'+SL.ico(o.icon?o.icon():"home")+'<span>'+o.empty(d)+'</span></div>');}
   function drawCols(){DAYS.forEach(drawCol);relayoutSoon();}
   /* il contenuto cambia (dati arrivati, "mostra altri"): ricalcolo l'altezza del mazzo */
@@ -301,7 +301,7 @@ function mount(ctx){
       const f=(facts[s]||[])[0];
       return'<button type="button" class="sptile sp-'+s+'" data-go=\'{"sport":"'+s+'"}\' style="--tc:'+COL[s]+'">'+
         '<span class="spt-top">'+SL.ico(s,"spt-ic")+'<span class="spt-name" title="'+h(m.name)+'">'+h(s==="moto"?"Motori":m.name)+'</span></span>'+
-        '<span class="spt-count">'+(nl?'<span class="spt-live"><i class="dot"></i>'+nl+' LIVE</span>':"")+(L.length?L.length+(L.length===1?" evento":" eventi")+" oggi":"Niente oggi")+'</span>'+
+        '<span class="spt-count">'+(nl?'<span class="spt-live"><i class="dot"></i>'+nl+' LIVE</span>':"")+(L.length?L.length+(L.length===1?" evento":" eventi")+" oggi":LIVE.loaded[s]?"Niente oggi":'<span class="skinl"><span class="sr-only">Carico…</span></span>')+'</span>'+
         (next?'<span class="spt-info"><small>'+h(next.l)+'</small><b>'+h(next.v)+'</b></span>':"")+
         (f?'<span class="spt-info"><small>'+h(f.l)+'</small><b>'+h(f.v)+'</b></span>':"")+
         '<span class="spt-go" aria-hidden="true">APRI →</span></button>';}).join("");}
@@ -323,7 +323,9 @@ function mount(ctx){
     const L=dayItems(0)||[],n=[].concat(...SPORTS.map(s=>LIVE.bySport[s]||[])).filter(x=>x.live).length,tot=[].concat(...SPORTS.map(s=>LIVE.bySport[s]||[])).length;
     const tm=DAYC[1]?[].concat(...SPORTS.map(s=>DAYC[1].res[s]||[])).length:null;
     $("hSub").innerHTML=h(SL.fmtDayLong(Date.now()))+' · aggiornato alle '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';
-    $("hStats").innerHTML='<span class="hs live"><b>'+n+'</b><small>in diretta</small></span><span class="hs"><b>'+tot+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
+    /* prima dei dati niente «0»: una sagoma al posto del numero */
+    const any=SPORTS.some(s=>LIVE.loaded[s]),num=v=>any?v:'<span class="skinl skn"></span><span class="sr-only">…</span>';
+    $("hStats").innerHTML='<span class="hs live"><b>'+num(n)+'</b><small>in diretta</small></span><span class="hs"><b>'+num(tot)+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
   /* clic: casella → pagina dello sport; "mostra altri" → apre il gruppo */
   main.addEventListener("click",e=>{const gt=e.target.closest("[data-goto]");if(gt){SL.go({sport:gt.dataset.goto});return;}if(e.target.closest(".dmore"))return;
     const b=e.target.closest(".htile,.sptile");if(!b)return;try{SL.go(JSON.parse(b.dataset.go));}catch(x){}});

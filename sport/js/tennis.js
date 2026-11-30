@@ -157,15 +157,15 @@ M.mount=function(ctx){
     if(!ms.length){c.body.innerHTML=UI.empty("Tabellone non disponibile.");return;}
     const R={};ms.forEach(m=>{(R[m.round]=R[m.round]||[]).push(m);});
     const order=Object.keys(R).sort((a,b)=>Math.min(...R[a].map(m=>+new Date(m.date)))-Math.min(...R[b].map(m=>+new Date(m.date))));
-    c.body.innerHTML='<div class="rounds">'+order.map(r=>'<div class="col"><h4>'+h(r)+' · '+R[r].length+'</h4>'+R[r].sort((a,b)=>new Date(a.date)-new Date(b.date)).map(m=>tm(m)).join("")+'</div>').join("")+'</div>';
+    c.body.innerHTML='<div class="rounds">'+order.map(r=>'<div class="col"><h3 data-h4>'+h(r)+' · '+R[r].length+'</h3>'+R[r].sort((a,b)=>new Date(a.date)-new Date(b.date)).map(m=>tm(m)).join("")+'</div>').join("")+'</div>';
     const ev=T();c.sub(ev?ev.name.replace(/ presented by.*$/i,""):"");}
   async function loadRank(){const d=await SL.tryGet(BASE+"rankings",{ttl:36e5});const c=cards.rank;
     const R=d&&d.rankings&&d.rankings[0]&&d.rankings[0].ranks;if(!R){c.body.innerHTML=UI.empty("Ranking non disponibile.");return;}
     S.rank=R;drawIta();drawMatch();
     c.sub((d.rankings[0].headline||"").replace(/(ATP|WTA): Week/,"settimana"));
-    c.body.innerHTML='<div class="scroll"><table class="tbl trank"><thead><tr><th>#</th><th></th><th class="l">Giocatore</th><th>PUNTI</th><th>ETÀ</th></tr></thead><tbody>'+R.slice(0,100).map(r=>{const a=r.athlete||{},mv=(r.previous||r.current)-r.current;
+    c.body.innerHTML='<div class="scroll"><table class="tbl trank srt" data-sk="rank"><thead><tr><th>#</th><th></th><th class="l">Giocatore</th><th>PUNTI</th><th>ETÀ</th></tr></thead><tbody>'+R.slice(0,100).map(r=>{const a=r.athlete||{},mv=(r.previous||r.current)-r.current;
       return'<tr class="'+(isIta(a)?"ita":"")+(SL.fav.has(SL.fav.key("tennis","player",String(a.id)))?" me":"")+'"><td>'+r.current+'</td><td>'+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+Math.abs(mv)+'</span>':'<span class="dim">–</span>')+'</td><td class="l"><span class="tn" style="max-width:none">'+(SL.flagUrl(a.flag)?'<img class="flag" src="'+h(SL.flagUrl(a.flag))+'" alt="'+h(SL.flagAlt(a))+'">':"")+'<span class="nm">'+h(a.displayName||"")+'</span>'+SL.star("tennis","player",String(a.id),a.displayName||"")+'</span></td><td>'+Number(r.points||0).toLocaleString("it-IT")+'</td><td>'+h(a.age||"")+'</td></tr>';}).join("")+'</tbody></table></div>';}
-  function drawIta(){const c=cards.ita;if(!S.rank){c.body.innerHTML='<div class="loading">Carico</div>';return;}
+  function drawIta(){const c=cards.ita;if(!S.rank){c.body.innerHTML=SL.skel("table");return;}
     const I=S.rank.filter(r=>isIta(r.athlete));
     c.sub(I.length+(W?" italiane":" italiani")+" nei primi "+S.rank.length);
     c.body.innerHTML='<div style="display:flex;flex-direction:column;gap:6px">'+I.map(r=>{const a=r.athlete,id=String(a.id);

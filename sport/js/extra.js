@@ -55,7 +55,7 @@ function shareUrl(){const st=Object.assign({},SL.state);delete st.fav;delete st.
 function shareWhat(){const st=SL.state,m=SL.sports[st.sport]||{};let t=st.sport==="home"?"La home con gli eventi di oggi":"La pagina "+(m.name||"");
   if(st.e)t+=", con la partita aperta";else if(st.c)t+=", con la competizione scelta";if(st.d)t+=" e lo stesso giorno";return t+".";}
 function refreshShare(){$("shUrl").value=shareUrl();if(!$("shQr").hidden)drawShareQr();}
-async function drawShareQr(){const box=$("shQr");box.hidden=false;box.innerHTML='<div class="loading">Creo il QR</div>';
+async function drawShareQr(){const box=$("shQr");box.hidden=false;box.innerHTML=SL.skel("qr","Creo il QR");
   try{box.innerHTML=await X.qr($("shUrl").value,260)+'<small>Inquadralo col telefono per aprire la stessa pagina.</small>';}catch(e){box.innerHTML='<p class="hint">QR non disponibile: copia il link.</p>';}}
 X.openShare=function(){const d=$("dlgShare");
   $("shWhat").textContent=shareWhat();$("shLookN").textContent=SL.settings.style==="regia"?"Regia TV":"Pit Wall";
@@ -66,7 +66,7 @@ X.openShare=function(){const d=$("dlgShare");
 function applyLinkLook(){const st=SL.parseHash();const msg=[];
   if(st.look==="regia"||st.look==="pitwall"){if(SL.settings.style!==st.look){SL.settings.style=st.look;msg.push("stile "+(st.look==="regia"?"Regia TV":"Pit Wall"));}}
   if(st.sync!=null&&st.sync!==""){const v=Math.max(0,Math.min(90,Math.round(+st.sync)||0));if(v!==Math.round(SL.syncMs()/1000)){SL.settings.sync=v;msg.push("TV SYNC "+v+" s");}}
-  if(st.look!=null||st.sync!=null){delete st.look;delete st.sync;history.replaceState(null,"",SL.hashOf(st));SL.saveSettings();}
+  if(st.look!=null||st.sync!=null){delete st.look;delete st.sync;history.replaceState(history.state,"",SL.hashOf(st));SL.saveSettings();}
   return msg;}
 
 /* =====================================================================
@@ -167,7 +167,7 @@ function init(){
   const lk=applyLinkLook();
   const st0=SL.parseHash();let favIn=null;
   if(st0.fav){try{favIn=parseFav(st0.fav);}catch(e){setTimeout(()=>SL.toast("Il link dei preferiti non è valido o è incompleto."),800);}
-    delete st0.fav;history.replaceState(null,"",SL.hashOf(st0));}
+    delete st0.fav;history.replaceState(history.state,"",SL.hashOf(st0));}
   setTimeout(()=>{if(lk.length)SL.toast("Aperto con "+lk.join(" e ")+" (lo cambi in ⚙).");if(favIn&&favIn.length)openImport(favIn);},900);
 
   /* avviso nuova versione */
@@ -197,7 +197,7 @@ function init(){
   $("favLink").addEventListener("click",async()=>{if(!SL.fav.list.length){SL.toast("Non hai ancora preferiti da portare altrove.");return;}
     const ok=await X.copy(favUrl());SL.toast(ok?"Link dei preferiti copiato: aprilo sull'altro dispositivo.":"Non riesco a copiare il link.");});
   $("favQrB").addEventListener("click",async()=>{const box=$("favQr");if(!SL.fav.list.length){SL.toast("Non hai ancora preferiti da portare altrove.");return;}
-    if(!box.hidden){box.hidden=true;return;}box.hidden=false;box.innerHTML='<div class="loading">Creo il QR</div>';
+    if(!box.hidden){box.hidden=true;return;}box.hidden=false;box.innerHTML=SL.skel("qr","Creo il QR");
     try{box.innerHTML=await X.qr(favUrl(),260)+'<small>Inquadralo con il telefono o il tablet: si apre Sport LIVE e ti chiede se importare.</small>';}catch(e){box.innerHTML='<p class="hint">QR non disponibile: usa COPIA IL LINK.</p>';}});
   $("favPasteB").addEventListener("click",()=>{const r=$("favPasteRow");r.hidden=!r.hidden;if(!r.hidden)$("favPaste").focus();});
   $("favPasteGo").addEventListener("click",()=>{try{const L=parseFav($("favPaste").value);if(!L.length)throw 0;$("dlgFav").close();openImport(L);}catch(e){SL.toast("Codice non valido: incolla il link copiato dall'altro dispositivo.");}});

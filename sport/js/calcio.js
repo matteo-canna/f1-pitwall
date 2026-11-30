@@ -103,7 +103,7 @@ function mountHub(ctx){
   const r2=document.createElement("div");r2.className="row chub-acts";
   ctx.sub.append(r1,r2);
   const drawChips=()=>{r1.innerHTML="";const liveBy={};(SL.live.bySport.calcio||[]).forEach(x=>{if(x.live)liveBy[x.ev.compK]=(liveBy[x.ev.compK]||0)+1;});
-    r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(MAIN.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]})),LSC.map(c=>({k:c.k,n:c.n+" ↗"})),[{k:"more",n:"Esteri ↗"}]),S.f,v=>{
+    r1.appendChild(UI.chips([UI.liveChip("calcio"),{k:"all",n:"Tutte",live:Object.keys(liveBy).length>0}].concat(MAIN.map(c=>({k:c.k,n:c.n,live:!!liveBy[c.k]})),LSC.map(c=>({k:c.k,n:c.n,ext:true})),[{k:"more",n:"Esteri",ext:true}]),S.f,v=>{
       if(v==="live"){SL.go({c:"live"});return;}
       /* Serie C, Serie D, Primavera ed esteri hanno la loro pagina */
       if(lsOf(v)){SL.go({c:v});return;}if(v==="more"){SL.store.set("calcio.more",true);SL.go({c:EXTRA[0].k});return;}
@@ -142,11 +142,11 @@ function mountHub(ctx){
     /* senza partite in corso: riquadro basso a tutta larghezza e le prossime su due colonne */
     main.querySelector(".chub-lists").classList.toggle("quiet",!loading&&!live.length);
     $("cLive").innerHTML='<h2 class="dt-h"><i class="dot"></i> In diretta ora'+(live.length?' <span class="c">'+live.length+'</span>':"")+'</h2>'+
-      (loading?'<div class="loading">Carico</div>':live.length?'<div class="crl">'+live.map(row).join("")+'</div>':'<p class="muted chub-none">Nessuna partita in corso adesso'+h(cname())+'.'+(next[0]?' La prossima: <b>'+h(next[0].ev.home.name+" – "+next[0].ev.away.name)+'</b>, '+h(SL.when(next[0].date))+'.':"")+'</p>');
+      (loading?SL.skel("rows"):live.length?'<div class="crl">'+live.map(row).join("")+'</div>':'<p class="muted chub-none">Nessuna partita in corso adesso'+h(cname())+'.'+(next[0]?' La prossima: <b>'+h(next[0].ev.home.name+" – "+next[0].ev.away.name)+'</b>, '+h(SL.when(next[0].date))+'.':"")+'</p>');
     /* prossime: raggruppate per giorno */
     let html='<h2 class="dt-h">'+SL.ico("clock")+' Prossime partite</h2>',last="";
     if(next.length){html+='<div class="crl">';next.forEach(it=>{const k=SL.relDay(it.date);if(k!==last){last=k;html+='<div class="crd">'+h(k==="Oggi"||k==="Domani"?k+" · "+SL.fmtDay(it.date):SL.fmtDayLong(it.date))+'</div>';}html+=row(it);});html+='</div>';}
-    else html+=Object.keys(C).length<3?'<div class="loading">Carico</div>':'<p class="muted chub-none">Nessuna partita in programma nei prossimi giorni'+h(cname())+'.</p>';
+    else html+=Object.keys(C).length<3?SL.skel("rows"):'<p class="muted chub-none">Nessuna partita in programma nei prossimi giorni'+h(cname())+'.</p>';
     $("cNext").innerHTML=html;}
   function draw(){if(rid!==SL.routeId)return;deck.drawCols();drawLists();}
   draw();
@@ -205,7 +205,7 @@ M.mount=function(ctx){
   SL.onPage("resize",()=>{drawMomentum();drawShots();});
 
   const sel=()=>S.evs.find(x=>x.id===S.sel);
-  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawStrip();drawMulti();S.sum=null;S.ls=null;["match","stats","momentum","pitch","shots","events","cronaca"].forEach(k=>cards[k].body.innerHTML='<div class="loading">Carico</div>');loadMatch(true);loadTable();}
+  function select(id){if(id===S.sel)return;S.sel=id;SL.setQuiet({e:id});drawStrip();drawMulti();S.sum=null;S.ls=null;["match","stats","momentum","pitch","shots","events","cronaca"].forEach(k=>cards[k].body.innerHTML=UI.skelFor(k));loadMatch(true);loadTable();}
 
   /* tabellone del giorno */
   async function loadBoard(){
@@ -433,7 +433,7 @@ M.mount=function(ctx){
         (m.r?'<rect x="-3.9" y="-3.6" width="1.5" height="2.1" fill="#ef4444" rx=".2"/>':m.y?'<rect x="-3.9" y="-3.6" width="1.5" height="2.1" fill="#f2c230" rx=".2"/>':"")+
         (m.out?'<text x="2.5" y="3.4" font-size="2" fill="#ef4444" class="svgtxt">▼'+h(m.out)+'</text>':"")+'</g>';});
     const bench=(L,mkr)=>L?L.bench.map(p=>{const a=p.athlete||{},m=mkr[a.displayName]||{};return'<div'+(m.inn?' class="in"':"")+'>'+h((p.jersey||"")+" "+(a.displayName||""))+(m.inn?" ▲"+h(m.inn):"")+(m.g?" "+SL.ico("calcio"):"")+'</div>';}).join(""):"";
-    c.body.innerHTML=V.pitch(s,{label:"Formazioni"})+'<div class="bench"><div><h4>PANCHINA '+h(T.hn.toUpperCase())+'</h4>'+bench(LH,mk)+'</div><div><h4>PANCHINA '+h(T.an.toUpperCase())+'</h4>'+bench(LA,mk)+'</div></div>';
+    c.body.innerHTML=V.pitch(s,{label:"Formazioni"})+'<div class="bench"><div><h3 data-h4>PANCHINA '+h(T.hn.toUpperCase())+'</h3>'+bench(LH,mk)+'</div><div><h3 data-h4>PANCHINA '+h(T.an.toUpperCase())+'</h3>'+bench(LA,mk)+'</div></div>';
   }
   function contrast(hex){const n=parseInt(String(hex).slice(1),16);const l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return l>150?"#0b0f19":"#ffffff";}
   async function draw3D(c,P,mk,T){
@@ -524,7 +524,7 @@ M.mount=function(ctx){
     const n=rows.length;
     c.sub((g.name&&groups.length>1?g.name+" · ":"")+(live.length?"proiezione live":"ufficiale"));
     c.tag("est",live.length?["PROVVISORIA","Classifica ricalcolata dall'app con i risultati delle partite in corso: diventa ufficiale a fine partita."]:null);
-    c.body.innerHTML='<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF:GS</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
+    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF:GS</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
       rows.map((r,i)=>{const pos=i+1,mv=live.length?r.off-pos:0,me=ev&&(r.id===ev.home.id||r.id===ev.away.id);
         return'<tr class="'+[zone(lg,pos,n),r.live!=null?"liv":"",me?"me":""].join(" ")+'"><td>'+pos+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+'</span>':"")+'</td><td class="l"><span class="tn">'+(r.logo?'<img class="logo-t" src="'+h(r.logo)+'" alt="" loading="lazy">':"")+h(r.n)+(r.live!=null?' <span class="tag live" style="padding:1px 5px">'+h(r.live)+'</span>':"")+SL.star("calcio","team",r.id,r.n)+'</span></td><td>'+r.gp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td>'+V.sgn(r.gf-r.ga)+'</td><td><b>'+r.pts+'</b></td></tr>';}).join("")+'</tbody></table></div>'+
       (/^(ita|eng|esp|ger|fra)\.1$/.test(lg)?'<div class="legend"><span><i style="background:var(--blue)"></i>Champions</span><span><i style="background:var(--orange)"></i>Europa League</span><span><i style="background:var(--green)"></i>Conference</span><span><i style="background:var(--red)"></i>Retrocessione</span></div>':

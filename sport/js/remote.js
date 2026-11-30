@@ -44,7 +44,7 @@ function corner(){const b=$("rmCorner");if(!b)return;b.hidden=!RM.on();if(b.hidd
 RM.start=function(){if(!key())SL.store.set("remote.k",newKey());SL.store.set("remote.on",true);
   if(rx)rx.close();rx=listen(key(),exec);corner();sendState();};
 RM.stop=function(){SL.store.set("remote.on",false);if(rx){rx.close();rx=null;}corner();SL.toast("Telecomando spento.");};
-RM.openQr=async function(){if(!RM.on())RM.start();const d=$("dlgRemote");$("rmLink").textContent=link(key());$("rmQrBig").innerHTML='<div class="loading">Creo il QR</div>';if(!d.open)d.showModal();
+RM.openQr=async function(){if(!RM.on())RM.start();const d=$("dlgRemote");$("rmLink").textContent=link(key());$("rmQrBig").innerHTML=SL.skel("qr","Creo il QR");if(!d.open)d.showModal();
   try{$("rmQrBig").innerHTML=await SL.extra.qr(link(key()),300)+'<small>Inquadralo con la fotocamera del telefono</small>';}catch(e){$("rmQrBig").innerHTML='<p class="hint">QR non disponibile: apri il link qui sotto sul telefono.</p>';}};
 
 /* =====================================================================
@@ -64,7 +64,7 @@ SL.sports.remote={name:"Telecomando",page:true,noHead:true,tickerAs:"home",mount
       '<button type="button" class="rmb" data-c="scroll" data-d="-1">▲<span>Su</span></button><button type="button" class="rmb" data-c="scroll" data-d="1">▼<span>Giù</span></button>'+
       '<button type="button" class="rmb" data-c="ticker">≡<span>Notizie</span></button><button type="button" class="rmb" data-c="style">◐<span id="rmStyle">Stile</span></button>'+
       '<button type="button" class="rmb" data-c="sync" data-d="-5">−5 s<span>TV SYNC</span></button><button type="button" class="rmb" data-c="sync" data-d="5">+5 s<span id="rmSync">TV SYNC</span></button></div>'+
-    '<h2 class="rmh">In diretta adesso</h2><div class="rmlive" id="rmLive"><div class="loading">Carico</div></div></div>';
+    '<h2 class="rmh">In diretta adesso</h2><div class="rmlive" id="rmLive">'+SL.skel("rows")+'</div></div>';
   let tv=null;
   const drawTv=()=>{$("rmTv").innerHTML=tv?'Sullo schermo: <b>'+h(tv.title)+'</b>':"Cerco lo schermo… (deve avere il telecomando attivo)";$("rmStat").classList.toggle("ok",!!tv);
     $("rmStyle").textContent=tv&&tv.style==="regia"?"Pit Wall":"Regia TV";$("rmSync").textContent=tv?"ora "+(tv.sync||0)+" s":"TV SYNC";

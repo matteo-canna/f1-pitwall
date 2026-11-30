@@ -59,7 +59,7 @@ function itemHtml(it){const L=it.lines||[],two=L.length>=2&&L.every(l=>l.pos==nu
   const sc=two&&it.state!=="pre"&&num(L[0].v)?'<span class="tmsc">'+h(L[0].v)+"–"+h(L[1].v)+'</span>':"";
   return'<div class="tmrow'+(it.live?" live":"")+'"><span class="agt">'+(it.live?'<i class="dot"></i>LIVE':it.done?SL.fmtDay(it.date):SL.relDay(it.date)+"<br>"+SL.fmtTime(it.date))+'</span>'+
     '<button type="button" class="agmain" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'"><span class="agmain-t"><b>'+h(evTitle(it))+'</b><small>'+h((it.comp||"")+(it.done&&it.status?" · "+it.status:""))+'</small></span></button>'+sc+'</div>';}
-const sec=(title,inner,cls)=>'<section class="agday tmsec'+(cls?" "+cls:"")+'"><header class="agd"><b>'+title+'</b></header>'+inner+'</section>';
+const sec=(title,inner,cls)=>'<section class="agday tmsec'+(cls?" "+cls:"")+'"><header class="agd"><h2>'+title+'</h2></header>'+inner+'</section>';
 
 SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx){
   const st=ctx.st,k=String(st.k||""),parts=k.split(":"),s=parts[0],kind=parts[1],id=parts.slice(2).join(":"),n=st.n||id;
@@ -70,7 +70,7 @@ SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx
   main.innerHTML='<div class="vpage tmpage sp-'+h(s)+'" style="--tc:'+col+'">'+
     '<div class="vhead"><div class="tmhead"><span class="tmlogo" id="tmLogo">'+SL.ico(s)+'</span><div><h1 id="tmName">'+h(n)+'</h1><p class="muted" id="tmSub">'+h(SPN[s])+(kind==="team"?" · squadra":kind==="player"?" · atleta":" · pilota")+'</p></div></div>'+
       '<div class="vacts">'+SL.star(s,kind,id,n).replace('class="star"','class="star tmstar"')+'<button type="button" class="btn" id="tmSport">'+SL.ico(s)+' '+h(SPN[s].toUpperCase())+'</button><button type="button" class="btn" id="tmBack">← INDIETRO</button></div></div>'+
-    '<div class="tmfacts" id="tmFacts"></div><div class="agl tmgrid" id="tmGrid"><div class="loading">Carico la scheda</div></div></div>';
+    '<div class="tmfacts" id="tmFacts"></div><div class="agl tmgrid" id="tmGrid">'+SL.skel("grid","Carico la scheda")+'</div></div>';
   setTimeout(()=>{document.title=n+" · Sport LIVE APP";},0);
   const $=x=>main.querySelector("#"+x),rid=SL.routeId,alive=()=>rid===SL.routeId;
   const facts=F=>{$("tmFacts").innerHTML=F.filter(f=>f&&f.v).map(f=>'<span class="fact"><small>'+h(f.l)+'</small><b>'+h(f.v)+'</b></span>').join("");};

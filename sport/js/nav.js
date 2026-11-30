@@ -1,5 +1,5 @@
 /* Sport LIVE APP — navigazione
-   1. Barra in basso del telefono: Live, gli sport che scegli tu (fino a 4) e «Altro» con tutto il resto
+   1. Barra in basso del telefono: Live, gli sport che scegli tu (fino a 3) e «Altro» con tutto il resto: al massimo 5 voci
       (linee guida Apple, tab-bars.md: pochi elementi, personalizzabili, niente schede nascoste).
    2. Ricerca unica: squadre, atleti, piloti, competizioni, eventi e pagine di tutti gli sport. */
 (function(){
@@ -8,7 +8,7 @@ const h=SL.h,$=id=>document.getElementById(id);
 const SP=["calcio","basket","tennis","rugby","moto","golf","hockey"];
 const SHORT={home:"Live",moto:"Motori"};
 const SPN={calcio:"Calcio",basket:"Basket",tennis:"Tennis",rugby:"Rugby",moto:"Motori",golf:"Golf",hockey:"Hockey"};
-const MAX=4,DEF=["calcio","tennis","moto"];
+const MAX=3,DEF=["calcio","tennis","moto"];
 const N=SL.nav={MAX,DEF};
 const nameOf=k=>SHORT[k]||(SL.sports[k]&&(SL.sports[k].tab||SL.sports[k].name))||k;
 
@@ -28,26 +28,32 @@ N.bnav=function(force){const bn=$("bnav");if(!bn)return;const bar=N.bar(),key=ba
   mo.setAttribute("aria-pressed",String(!inBar));if(!inBar)mo.setAttribute("aria-current","page");else mo.removeAttribute("aria-current");
   mo.style.setProperty("--tabc",hid?SL.sports[cur].color:"var(--text)");
   mo.querySelector(".bmi").innerHTML=SL.ico(hid?cur:"more");mo.querySelector(".bl").textContent=hid?nameOf(cur):"Altro";
-  mo.setAttribute("aria-label",hid?nameOf(cur)+": altri sport e pagine":"Altro: altri sport e pagine");
+  mo.setAttribute("aria-label",hid?nameOf(cur):"Altro");
   N.moreCount();};
 /* sugli sport fuori dalla barra il numero delle dirette finisce su «Altro» */
 N.moreCount=function(){const bn=$("bnav"),mo=bn&&bn.querySelector(".bmore .ln");if(!mo)return;const bar=N.bar();
-  const n=SP.filter(s=>bar.indexOf(s)<0).reduce((a,s)=>a+(+SL.liveCount[s]||0),0);mo.textContent=n?String(n):"";};
+  const n=SP.filter(s=>bar.indexOf(s)<0).reduce((a,s)=>a+(+SL.liveCount[s]||0),0);mo.textContent=n?String(n):"";
+  const b=mo.parentNode,base=(b.getAttribute("aria-label")||"Altro").split(",")[0];b.setAttribute("aria-label",base+(n?", "+n+" in diretta negli altri sport":"")+", altri sport e pagine");};
 {const orig=SL.setLive;SL.setLive=(s,n)=>{orig(s,n);N.moreCount();if($("dlgMore")&&$("dlgMore").open)drawMore();};}
 
 /* foglio «Altro»: tutti gli sport, le altre pagine e la scelta della barra */
 function sheet(){let d=$("dlgMore");if(d)return d;d=document.createElement("dialog");d.id="dlgMore";d.className="sheet";d.setAttribute("aria-labelledby","moH");
-  d.innerHTML='<form method="dialog" class="dlg"><div class="dlgh"><h2 id="moH" class="disp">Tutti gli sport</h2><button class="x" value="close" aria-label="Chiudi">✕</button></div>'+
+  d.innerHTML='<form method="dialog" class="dlg"><div class="sheet-grab" aria-hidden="true"></div><div class="dlgh"><h2 id="moH" class="disp">Tutti gli sport</h2><button class="x" value="close" aria-label="Chiudi">✕</button></div>'+
     '<div class="mo-grid" id="moGrid"></div>'+
     '<h3>Altre pagine</h3><div class="mo-links">'+
       '<button type="button" class="chip" data-p="search">'+SL.ico("search")+'Cerca</button>'+
       '<button type="button" class="chip" data-p="agenda">'+SL.ico("cal")+'La mia settimana</button>'+
       '<button type="button" class="chip" data-p="multi">'+SL.ico("grid")+'Vista 2×2</button>'+
       '<button type="button" class="chip" data-p="fav">'+SL.ico("star")+'Preferiti</button>'+
-      '<button type="button" class="chip" data-p="settings">⚙ Impostazioni</button></div>'+
+      '<button type="button" class="chip" data-p="settings">'+SL.ico("gear")+'Impostazioni</button></div>'+
     '<h3>Barra in basso <small id="moN"></small></h3><p class="hint">Scegli fino a '+MAX+' sport da tenere sempre a portata di pollice. Gli altri restano qui, in «Altro».</p>'+
     '<div class="mo-pick" id="moPick" role="group" aria-label="Sport nella barra in basso"></div></form>';
   document.body.appendChild(d);
+  /* sul telefono si chiude anche trascinandolo in basso dalla maniglia o dal titolo */
+  let y0=null,dy=0;const form=d.firstChild;
+  d.addEventListener("touchstart",e=>{if(!e.target.closest(".sheet-grab,.dlgh")||e.target.closest("button"))return;y0=e.touches[0].clientY;dy=0;form.style.transition="none";},{passive:true});
+  d.addEventListener("touchmove",e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);form.style.transform="translateY("+dy+"px)";},{passive:true});
+  d.addEventListener("touchend",()=>{if(y0==null)return;y0=null;form.style.transition="";form.style.transform="";if(dy>70)d.close();});
   d.addEventListener("click",e=>{
     const s=e.target.closest("[data-go]");if(s){e.preventDefault();d.close();SL.goSport(s.dataset.go);return;}
     const p=e.target.closest("[data-p]");if(p){e.preventDefault();d.close();const v=p.dataset.p;
@@ -112,9 +118,12 @@ function rowEv(it){const L=it.lines||[],sc=L.length>=2&&L.every(l=>l.pos==null)&
   return'<div class="sr-row'+(it.live?" live":"")+'" style="--tc:'+COL(it.sport)+'"><button type="button" class="sr-main" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'"><span class="sr-ic">'+SL.ico(it.sport)+'</span><span class="sr-tx"><b>'+h(evTitle(it))+'</b><small>'+
     (it.live?'<em class="sr-lv"><i class="dot"></i>LIVE</em> ':"")+h((it.live?"":it.done?"Finita":SL.when(it.date))+sc+" · "+(it.comp||SPN[it.sport]||""))+'</small></span></button></div>';}
 
+const recent=()=>SL.store.get("srRecent",[]);
+function remember(q){q=String(q||"").trim();if(q.length<2)return;const L=recent().filter(x=>SL.norm(x)!==SL.norm(q));L.unshift(q);SL.store.set("srRecent",L.slice(0,6));}
 function drawSearch(){const qv=$("srQ").value,box=$("srRes"),R=find(qv);
-  if(!R){const F=SL.fav.list.slice(0,12);
-    box.innerHTML='<p class="hint">Scrivi il nome di una squadra, di un tennista, di un pilota o di una competizione. Premi <kbd>/</kbd> da qualsiasi pagina per tornare qui.</p>'+
+  if(!R){const F=SL.fav.list.slice(0,12),RC=recent();
+    box.innerHTML='<p class="hint">Scrivi il nome di una squadra, di un tennista, di un pilota o di una competizione. '+(matchMedia("(hover:hover)").matches?'Premi <kbd>/</kbd> da qualsiasi pagina per tornare qui.':"")+'</p>'+
+      (RC.length?'<h3>Cercati di recente</h3><div class="sr-recent">'+RC.map(q=>'<button type="button" class="chip" data-q="'+h(q)+'">'+SL.ico("search")+h(q)+'</button>').join("")+'</div>':"")+
       (F.length?'<h3>I tuoi preferiti</h3>'+F.map(f=>rowWho({k:f.k,n:f.n,s:f.s})).join(""):"")+
       '<h3>Competizioni</h3><div class="sr-chips">'+["Serie A","Champions League","NBA","ATP · uomini","Formula 1","MotoGP","Sei Nazioni","Coppa Davis"].map(n=>{const c=comps().find(x=>x.n===n);return c?'<button type="button" class="chip" data-go="'+h(JSON.stringify(c.go))+'">'+SL.ico(c.s)+h(n)+'</button>':"";}).join("")+'</div>';
     return;}
@@ -136,6 +145,8 @@ function searchDlg(){let d=$("dlgSearch");if(d)return d;d=document.createElement
     if(e.key==="ArrowDown"){const b=$("srRes").querySelector("button");if(b){e.preventDefault();b.focus();}}});
   d.addEventListener("click",e=>{
     if(e.target.closest("[data-fav]")){setTimeout(drawSearch,0);return;} /* la ★ la gestisce core.js */
+    const rq=e.target.closest("[data-q]");if(rq){e.preventDefault();$("srQ").value=rq.dataset.q;drawSearch();$("srQ").focus();return;}
+    if(e.target.closest(".sr-main,[data-go]"))remember($("srQ").value);
     const tm=e.target.closest("[data-team]");if(tm){e.preventDefault();d.close();SL.openTeam(tm.dataset.team,tm.dataset.n);return;}
     const a=e.target.closest("[data-act]");if(a){e.preventDefault();d.close();if(a.dataset.act==="fav")SL.openFavs&&SL.openFavs();else SL.ui.openSettings();return;}
     const g=e.target.closest("[data-go]");if(g){e.preventDefault();d.close();try{SL.go(JSON.parse(g.dataset.go));}catch(x){}return;}

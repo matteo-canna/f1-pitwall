@@ -46,7 +46,7 @@ def map_colors(v, fn):
 
 BG_PROPS = {'background', 'background-color', 'background-image', 'border', 'border-color', 'border-top', 'border-bottom', 'border-left', 'border-right',
             'border-top-color', 'border-bottom-color', 'border-left-color', 'border-right-color', 'fill', 'stroke', 'outline', 'outline-color', '--ring'}
-SAT_BG = re.compile(r'var\(--(red|sa|accent|green|tc|tabc|ita|yellow|cyan|orange|purple|blue)\)|#e5383b|#ef4444|#2fbf71|#c9dc3c|#f5803e|#3fa7d6|#d8b45a|#5bc0eb')
+SAT_BG = re.compile(r'var\(--(live-bg|red|sa|accent|green|tc|tabc|ita|yellow|cyan|orange|purple|blue)\)|#e5383b|#ef4444|#2fbf71|#c9dc3c|#f5803e|#3fa7d6|#d8b45a|#5bc0eb')
 
 def convert(decls):
     out = []

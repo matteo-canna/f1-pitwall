@@ -55,15 +55,15 @@ SL.sports.agenda={name:"La mia settimana",page:true,noHead:true,tickerAs:"home",
     '<div class="vtools"><div class="chips" id="agMode" role="group" aria-label="Quali eventi">'+
       [["mine","Preferiti e Italia"],["fav","Solo preferiti"],["all","Tutti"]].map(([k,n])=>'<button type="button" class="chip" data-m="'+k+'" aria-pressed="'+(k===mode)+'">'+(k==="fav"?"★ ":k==="mine"?SL.ico("ita")+" ":"")+h(n)+'</button>').join("")+'</div>'+
       '<div class="chips" id="agSp" role="group" aria-label="Sport"><button type="button" class="chip" data-s="" aria-pressed="'+(!sp)+'">Tutti gli sport</button>'+SPORTS.map(s=>'<button type="button" class="chip sp-'+s+'" data-s="'+s+'" aria-pressed="'+(s===sp)+'">'+SL.ico(s)+h(SPN[s])+'</button>').join("")+'</div></div>'+
-    '<div class="agl" id="agList"><div class="loading">Carico la settimana</div></div></div>';
+    '<div class="agl" id="agList">'+SL.skel("days","Carico la settimana")+'</div></div>';
   const $=id=>main.querySelector("#"+id),RES={};let shown=[];
   const sel=it=>(mode==="all"||(mode==="fav"?SL.homeFav(it):isMine(it)))&&(!sp||it.sport===sp);
   function draw(){const box=$("agList"),days=WEEK.filter(d=>RES[d]);shown=[];
     let html="";
     WEEK.forEach(d=>{const r=RES[d];const dd=SL.addDays(Date.now(),d);
       const long=SL.fmtDayLong(dd),wd=long.split(" ")[0];
-      const head='<header class="agd"><b>'+h(d===0?"Oggi":d===1?"Domani":wd.charAt(0).toUpperCase()+wd.slice(1))+'</b><span>'+h(d<2?long:long.split(" ").slice(1).join(" "))+'</span></header>';
-      if(!r){html+='<section class="agday">'+head+'<div class="loading">Carico</div></section>';return;}
+      const head='<header class="agd"><h2>'+h(d===0?"Oggi":d===1?"Domani":wd.charAt(0).toUpperCase()+wd.slice(1))+'</h2><span>'+h(d<2?long:long.split(" ").slice(1).join(" "))+'</span></header>';
+      if(!r){html+='<section class="agday">'+head+SL.skel("rows")+'</section>';return;}
       let L=[].concat(...SPORTS.map(s=>r[s]||[])).filter(sel);
       /* stessa gara/partita può arrivare due volte (es. golf in più giorni): tengo la prima */
       const seen=new Set();L=L.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;});

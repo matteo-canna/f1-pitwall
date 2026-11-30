@@ -6,7 +6,7 @@
    LIVE #e0262b con testo bianco 4,7:1; "spento" nella finestra Schermi #7f8aa5 5,2:1; filtro scelto in home #0b101b su #eef2fa 16,9:1.
    Caricato dopo app.css e screens.css; ":root" al posto di una classe tiene la stessa forza delle regole. */
 
-:root .sdlg,:root .soloBar{--dim:#7f8aa5}
+:root .sdlg,:root .soloBar{--dim:#8d98b2}
 
 /* 1. Materiali: la sfocatura solo sui livelli che galleggiano (barra in alto, barra in basso); il contenuto è pieno e leggibile */
 :root .card,:root .dcol,:root .dtoday,:root .chub-l,:root .agday,
@@ -160,7 +160,7 @@ body.free .tvdock .tvd-m{display:none!important}
 .tvmenu .msg{margin:0}
 .tvmenu .tvlive{display:flex;flex-direction:column;gap:6px}
 .tvmenu .tvlive:empty{display:none}
-.tvmenu .tvlive h4{margin:2px 2px 0}
+.tvmenu .tvlive :is(h4,h3[data-h4]){margin:2px 2px 0}
 .tvmenu .tvl{padding:6px 12px;background:var(--panel2);font-size:calc(13.5*var(--u));width:100%;min-height:44px}
 .tvmenu .tvm-sec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
 .tvmenu .tvm-sec button{min-height:40px}
@@ -247,7 +247,7 @@ body.free .tvdock .tvd-m{display:none!important}
 .lsm-pitch .sh.on{fill-opacity:.85}
 .lsm-pitch .sh.g{fill-opacity:1;stroke:#fff;stroke-width:.6}
 .lsm-lus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px}
-.lsm-lu h4{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:calc(13*var(--u))}
+.lsm-lu :is(h4,h3[data-h4]){display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:calc(13*var(--u))}
 .lsm-lu p{margin:0 0 6px;font-size:calc(12.5*var(--u));line-height:1.45;color:var(--text)}
 .lsm-lu ol{margin:0 0 6px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:3px}
 .lsm-lu .nb{display:inline-block;min-width:24px;font:800 calc(12*var(--u))/1 var(--f-mono);color:var(--muted)}
@@ -373,7 +373,7 @@ body.tv-playing .hdot{box-shadow:none;animation-play-state:paused}
 .tmfacts .fact small{font-size:calc(11*var(--u));color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
 .tmfacts .fact b{font-size:calc(14.5*var(--u))}
 .tmsec.live{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
-.tmsec .agd b .dot{width:9px;height:9px;vertical-align:2px}
+.tmsec .agd h2 .dot{width:9px;height:9px;vertical-align:2px}
 .tmrow{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:7px 8px;border-radius:10px;border-left:3px solid var(--tc);background:rgba(255,255,255,.03);min-height:48px}
 .tmrow.live{border-left-color:var(--red)}
 .tmrow .agt{font-size:calc(12*var(--u));line-height:1.25}
@@ -401,3 +401,158 @@ body.tv-playing .hdot{box-shadow:none;animation-play-state:paused}
   padding:8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--yellow);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font-size:calc(12.5*var(--u));line-height:1.35}
 .netbar b{flex:none;color:var(--yellow);letter-spacing:.06em;font-size:calc(11.5*var(--u))}
 @media (max-width:760px){.netbar{width:calc(100vw - 24px)}}
+
+/* ===== 1.55 · Revisione ui-ux-pro-max (accessibilità, tocco, navigazione) ===== */
+/* scelte premute con testo leggibile (contrasto ≥ 4,5:1) */
+.seg button[aria-pressed="true"]{color:#0b0f19}
+.tabs button.sp-moto[aria-pressed="true"]{background:#c8232c;color:#fff}
+.tag.srctag{background:transparent}
+/* bersagli di almeno 44 px sul telefono; dove l'aspetto deve restare piccolo, l'area toccabile si allarga senza cambiare il disegno */
+@media (max-width:760px){
+  :root .dlgh .x{min-width:44px;min-height:44px}
+  :root .seg button{min-height:44px}
+  :root .top .logo{min-height:44px}
+  :root .favq{font-size:calc(16*var(--u))} /* sotto i 16 px iPhone ingrandisce la pagina quando scrivi */
+}
+.syncbox input[type="range"]{height:44px;cursor:pointer}
+.srctag,.dtag[tabindex]{position:relative}
+.srctag::after,.dtag[tabindex]::after{content:"";position:absolute;inset:-12px -6px}
+/* tocco: niente attesa di 300 ms e risposta visibile alla pressione */
+button,a,[role="button"],input,select,summary,label{touch-action:manipulation}
+@media (hover:none) and (prefers-reduced-motion:no-preference){
+  .btn:active,.chip:active,.tbtn:active,.bnav button:active,.sr-main:active,.mo-sp:active,.agmain:active,.fv-main:active,.mrow:active,.tmatch:active{transform:scale(.97)}
+}
+@media (hover:none) and (prefers-reduced-motion:reduce){
+  .btn:active,.chip:active,.tbtn:active,.bnav button:active,.sr-main:active,.mo-sp:active,.agmain:active,.fv-main:active{opacity:.75}
+}
+/* titoli: i sottotitoli che erano h4 restano piccoli come prima */
+h3[data-h4]{font-size:1em;margin:1.33em 0;font-weight:700}
+.dch h2.dn{margin:0}
+.agd h2{margin:0}
+h1,h2,h3{text-wrap:balance}
+/* salta al contenuto (tastiera) e annunci per i lettori di schermo */
+.skip{position:fixed;left:12px;top:-80px;z-index:2147483001;padding:12px 16px;border-radius:10px;border:2px solid var(--text);background:var(--panel);color:var(--text);font-weight:800}
+.skip:focus{top:12px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* il pulsante con il fuoco non finisce sotto la barra in alto o in basso */
+html{scroll-padding-top:calc(var(--toph,64px) + 10px)}
+@media (max-width:760px){html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+/* altezze dello schermo che tengono conto delle barre del browser sul telefono */
+body{min-height:100dvh}
+dialog{max-height:calc(100dvh - 24px)}
+/* telefono in orizzontale: niente contenuti sotto la tacca */
+@media (orientation:landscape) and (max-height:520px){.grid,.subbar,.ticker{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+/* foglio «Altro»: maniglia per chiuderlo trascinando in basso */
+.sheet-grab{display:none}
+@media (max-width:760px){
+  dialog.sheet .sheet-grab{display:block;width:44px;height:5px;margin:-4px auto 2px;border-radius:99px;background:var(--line);touch-action:none}
+  dialog.sheet .dlgh{touch-action:none}
+}
+/* icona «pagina a parte» dopo il nome di una scheda */
+.chip .ico.sfx{width:14px;height:14px;margin-left:2px;opacity:.8}
+/* ricerche recenti */
+.sr-recent{display:flex;flex-wrap:wrap;gap:8px}
+.sr-recent .chip{min-height:44px;padding:0 14px}
+
+/* foto di sfondo in WebP (circa il 30% più leggere), con il JPEG per i browser che non lo leggono */
+@supports (background-image:image-set(url("img/x.webp") type("image/webp"))){
+  body[data-sport="calcio"]{--photo:image-set(url("img/bg-calcio.webp") type("image/webp"),url("img/bg-calcio.jpg") type("image/jpeg"))}
+  body[data-sport="basket"]{--photo:image-set(url("img/bg-basket.webp") type("image/webp"),url("img/bg-basket.jpg") type("image/jpeg"))}
+  body[data-sport="tennis"]{--photo:image-set(url("img/bg-tennis.webp") type("image/webp"),url("img/bg-tennis.jpg") type("image/jpeg"))}
+  body[data-sport="rugby"]{--photo:image-set(url("img/bg-rugby.webp") type("image/webp"),url("img/bg-rugby.jpg") type("image/jpeg"))}
+  body[data-sport="moto"]{--photo:image-set(url("img/bg-moto.webp") type("image/webp"),url("img/bg-moto.jpg") type("image/jpeg"))}
+  body[data-sport="golf"]{--photo:image-set(url("img/bg-golf.webp") type("image/webp"),url("img/bg-golf.jpg") type("image/jpeg"))}
+  @media (max-width:900px){
+    body[data-sport="calcio"]{--photo:image-set(url("img/bg-calcio-sm.webp") type("image/webp"),url("img/bg-calcio-sm.jpg") type("image/jpeg"))}
+    body[data-sport="basket"]{--photo:image-set(url("img/bg-basket-sm.webp") type("image/webp"),url("img/bg-basket-sm.jpg") type("image/jpeg"))}
+    body[data-sport="tennis"]{--photo:image-set(url("img/bg-tennis-sm.webp") type("image/webp"),url("img/bg-tennis-sm.jpg") type("image/jpeg"))}
+    body[data-sport="rugby"]{--photo:image-set(url("img/bg-rugby-sm.webp") type("image/webp"),url("img/bg-rugby-sm.jpg") type("image/jpeg"))}
+    body[data-sport="moto"]{--photo:image-set(url("img/bg-moto-sm.webp") type("image/webp"),url("img/bg-moto-sm.jpg") type("image/jpeg"))}
+    body[data-sport="golf"]{--photo:image-set(url("img/bg-golf-sm.webp") type("image/webp"),url("img/bg-golf-sm.jpg") type("image/jpeg"))}
+  }
+  .sp-calcio.sptile{--sp-photo:image-set(url("img/bg-calcio-sm.webp") type("image/webp"),url("img/bg-calcio-sm.jpg") type("image/jpeg"))}
+  .sp-basket.sptile{--sp-photo:image-set(url("img/bg-basket-sm.webp") type("image/webp"),url("img/bg-basket-sm.jpg") type("image/jpeg"))}
+  .sp-tennis.sptile{--sp-photo:image-set(url("img/bg-tennis-sm.webp") type("image/webp"),url("img/bg-tennis-sm.jpg") type("image/jpeg"))}
+  .sp-rugby.sptile{--sp-photo:image-set(url("img/bg-rugby-sm.webp") type("image/webp"),url("img/bg-rugby-sm.jpg") type("image/jpeg"))}
+  .sp-moto.sptile{--sp-photo:image-set(url("img/bg-moto-sm.webp") type("image/webp"),url("img/bg-moto-sm.jpg") type("image/jpeg"))}
+  .sp-golf.sptile{--sp-photo:image-set(url("img/bg-golf-sm.webp") type("image/webp"),url("img/bg-golf-sm.jpg") type("image/jpeg"))}
+}
+/* barra degli sport su PC: i nomi stanno tutti (prima gli sport non scelti restavano solo icona); i pulsanti di azione a destra restano icone con nome al passaggio del mouse */
+@media (min-width:761px){:root .tabs button{padding-left:9px;padding-right:9px;gap:5px;letter-spacing:.02em}:root .topr{gap:6px}}
+@media (min-width:761px) and (max-width:2100px){.topr .tbtn span{display:none}:root .topr .tbtn{padding:0 9px;min-width:36px;justify-content:center}}
+/* primo in classifica nelle caselle della home: fondo un filo più scuro, così anche il bianco sul rosso dei motori si legge */
+.k-lb .first .pos{background:color-mix(in srgb,var(--sa) 84%,#000)}
+
+/* ===== 1.56 · Sagome di caricamento, ritorno alla posizione, classifiche ordinabili ===== */
+/* sagome: forme grigie al posto di «Carico…» (SL.skel); stessa altezza circa del contenuto che arriva, così la pagina non salta */
+:root{--sk:rgba(255,255,255,.08);--sk2:rgba(255,255,255,.05);--skbg:rgba(255,255,255,.03);--skh:rgba(255,255,255,.07)}
+.loading.sk{display:flex;flex-direction:column;gap:14px;padding:14px 12px;text-align:left;position:relative;overflow:hidden;isolation:isolate;color:var(--dim)}
+.loading.sk::after,html[data-style] body .loading.sk::after{content:"";display:block;position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;border-radius:0;-webkit-mask:none;mask:none;
+  background:linear-gradient(100deg,transparent 35%,var(--skh) 50%,transparent 65%) 0 0/250% 100% no-repeat;animation:skx 1.5s linear infinite;pointer-events:none;vertical-align:0}
+@keyframes skx{from{background-position:130% 0}to{background-position:-130% 0}}
+@media (prefers-reduced-motion:reduce){.loading.sk::after,html[data-style] body .loading.sk::after{animation:none;background:none}}
+.sk i,.sk b,.sk u,.skblk{display:block;background:var(--sk);border-radius:6px}
+.skr{display:grid;grid-template-columns:1fr auto;column-gap:14px;row-gap:7px;align-items:center}
+.skr i:first-child{height:12px;width:62%}
+.skr i:nth-child(2){height:10px;width:36%;background:var(--sk2);grid-row:2}
+.skr b{grid-row:1/3;grid-column:2;width:44px;height:28px;border-radius:7px}
+.skr:nth-of-type(3n+2) i:first-child{width:48%}
+.skr:nth-of-type(3n) i:first-child{width:72%}
+.skr:nth-of-type(2n) i:nth-child(2){width:28%}
+/* tabella: intestazione e righe sottili */
+.sk-table{gap:11px}
+.skt{grid-template-columns:1fr 38%}
+.skt i:nth-child(2){display:none}
+.skt b{grid-row:auto;width:100%;height:11px;border-radius:4px;background:var(--sk2)}
+.skt i:first-child{height:11px}
+.skh{grid-template-columns:1fr 38%}
+.skh i{height:9px!important;width:24%!important;background:var(--sk2)!important}
+.skh b{grid-row:auto;width:100%;height:9px;border-radius:4px;background:var(--sk2)}
+/* grafico, video, QR */
+.skblk{width:100%;height:clamp(150px,24vw,240px);border-radius:10px}
+.skblk.sk169{height:auto;aspect-ratio:16/9}
+.skblk.skqr{width:min(220px,100%);height:auto;aspect-ratio:1;align-self:center}
+.qrbox .loading.sk{--sk:rgba(11,15,25,.1);--skh:rgba(255,255,255,.7);width:100%;align-items:center}
+/* tabellone della partita: stemmi, nomi, punteggio */
+.skm{display:grid;grid-template-columns:40px 1fr 70px 1fr 40px;align-items:center;gap:10px;padding:6px 0}
+.skm b{width:40px;height:40px;border-radius:50%}
+.skm i{height:14px}
+.skm u{height:36px;border-radius:8px}
+.skc{grid-template-columns:1fr}
+.skc i:first-child{width:38%!important;justify-self:center;height:10px;background:var(--sk2)}
+/* caselle (home), giorni (agenda), scheda squadra */
+.skcard{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:12px;background:var(--skbg);border:1px solid var(--sk2)}
+.dbody>.loading.sk{padding:0;gap:10px}
+.sk-days{gap:24px}
+.skday{display:flex;flex-direction:column;gap:13px}
+.skday .skh i,.skcard .skh i{width:34%!important;height:12px!important}
+.sk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+/* sagoma dentro una riga di testo (caselle della home, numeri in alto) */
+.skinl{display:inline-block;width:86px;max-width:100%;height:.8em;border-radius:5px;background:var(--sk);vertical-align:-.05em;animation:skp 1.4s ease-in-out infinite alternate}
+.skinl.skn{width:1.1em;height:.75em}
+@keyframes skp{from{opacity:1}to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.skinl{animation:none}}
+/* classifiche ordinabili: l'intestazione è un pulsante; la freccia dice in che verso è ordinata */
+.tbl th.srth{padding:0}
+.srtb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;gap:4px;width:100%;min-height:28px;padding:6px 6px;cursor:pointer;
+  font:inherit;letter-spacing:inherit;color:inherit;text-transform:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tbl th.l .srtb,.tbl th.srth.l .srtb{justify-content:flex-start}
+.srtb:hover{color:var(--text)}
+.srtb:focus-visible{outline:2px solid var(--sa);outline-offset:-2px;border-radius:4px}
+.srti{display:inline-flex;flex-direction:column;gap:2px;flex:0 0 auto;opacity:.5}
+.srti::before,.srti::after{content:"";border-left:3.5px solid transparent;border-right:3.5px solid transparent}
+.srti::before{border-bottom:4px solid currentColor}
+.srti::after{border-top:4px solid currentColor}
+th[aria-sort] .srtb{color:var(--text)}
+th[aria-sort] .srti{opacity:1;color:var(--sa)}
+th[aria-sort="ascending"] .srti::after{border-top-color:transparent}
+th[aria-sort="descending"] .srti::before{border-bottom-color:transparent}
+/* telefono: intestazione alta 44 px; le frecce stanno sopra la sigla, così le colonne restano larghe come prima */
+@media (pointer:coarse){.srtb{position:relative;min-height:44px;padding-top:12px}
+  .srti{position:absolute;top:6px;left:50%;transform:translateX(-50%);flex-direction:row;gap:3px}}
+.srt-tip{margin:6px 0 0}
+@media (hover:none){.srtb:active{background:color-mix(in srgb,var(--text) 8%,transparent)}}
+/* barra degli sport su PC stretta: il numero delle dirette diventa un bollino sopra l'icona e non ruba spazio ai nomi */
+.tabs.tight button{position:relative;gap:9px}
+.tabs.tight button .ln:not(:empty){position:absolute;top:0;left:14px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;font-size:calc(9.5*var(--u));line-height:15px;letter-spacing:0;box-shadow:0 0 0 2px var(--panel);z-index:1}
+.tabs.tight button[aria-pressed="true"]{clip-path:none}
