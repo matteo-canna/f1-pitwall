@@ -63,3 +63,5 @@ html[data-scheme="light"] .tabs button.sp-moto[aria-pressed="true"]{background:#
 
 /* 1.56 · sagome di caricamento nell'aspetto chiaro */
 html[data-scheme="light"]{--sk:rgba(13,19,32,.085);--sk2:rgba(13,19,32,.055);--skbg:rgba(255,255,255,.6);--skh:rgba(255,255,255,.65)}
+/* Stato fonti: «non risponde» leggibile anche sul fondo chiaro */
+html[data-scheme="light"] .src.ko em{color:#b42318;opacity:1}
