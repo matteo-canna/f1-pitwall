@@ -556,3 +556,41 @@ th[aria-sort="descending"] .srti::before{border-bottom-color:transparent}
 .tabs.tight button{position:relative;gap:9px}
 .tabs.tight button .ln:not(:empty){position:absolute;top:0;left:14px;min-width:15px;height:15px;padding:0 3px;border-radius:99px;font-size:calc(9.5*var(--u));line-height:15px;letter-spacing:0;box-shadow:0 0 0 2px var(--panel);z-index:1}
 .tabs.tight button[aria-pressed="true"]{clip-path:none}
+
+/* =====================================================================
+   1.57 · Classifica del calcio quando lo spazio è poco (telefono, tablet, sezione stretta)
+   Una riga per squadra con la stella accanto al nome, colonne strette, PT sempre visibile senza scorrere di lato.
+   Si regola sulla larghezza della sezione, non dello schermo; le soglie sono in em, così con il testo di sistema
+   più grande le colonne meno importanti si nascondono prima invece di spingere fuori i punti.
+   ===================================================================== */
+.cstw{container:cst/inline-size;font-size:calc(13.5*var(--u))}
+.cst .tn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cst .tn .nmw{display:contents} /* su PC nome e risultato in corso restano in fila come prima */
+.cst .ns{display:none}
+@container cst (max-width:40em){
+  :root .cst th.srth .srtb{position:relative;min-height:44px;padding:13px 3px 5px}
+  :root .cst .srti{position:absolute;top:6px;left:50%;transform:translateX(-50%);flex-direction:row;gap:3px}
+  :root .cst th:not(.srth),:root .cst td{padding:0 3px}
+  :root .cst td:first-child,:root .cst th:first-child .srtb{padding-left:8px}
+  :root .cst td:last-child,:root .cst th:last-child .srtb{padding-right:8px}
+  :root .cst tbody td{height:44px}
+  :root .cst th:not(.l) .srtb{min-width:26px} /* anche la colonna di una sola cifra resta un bersaglio largo almeno 26 px */
+  /* il nome prende lo spazio che resta; il risultato in corso va sotto il nome */
+  :root .cst td.l{white-space:nowrap;width:100%;max-width:0}
+  :root .cst td.l .tn{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;max-width:none;white-space:nowrap;overflow:visible}
+  :root .cst .tn .logo-t{width:20px;height:20px}
+  :root .cst .tn .nmw{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 auto;min-width:0}
+  :root .cst .tn .nmw .nm{max-width:100%}
+  :root .cst .nl{display:none}
+  :root .cst .ns{display:inline}
+  :root .cst .tn .tag{line-height:1.25}
+  /* un nome di più parole che non ci sta va su due righe (la riga resta alta 44 px); una parola sola si accorcia con i puntini */
+  :root .cst .tn .nm.nm2{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
+  :root .cst .tn .nmw:has(.tag) .nm.nm2{-webkit-line-clamp:1}
+  :root .cst .tn .star{flex:none;min-width:36px;min-height:44px;margin-right:-6px;padding:0}
+}
+/* meno spazio: prima sparisce GF:GS (resta la differenza reti), poi lo stemma (i nomi restano leggibili), e solo sui telefoni
+   più stretti V N P (lo stemma torna) */
+@container cst (max-width:27em){:root .cst .c-g{display:none}}
+@container cst (min-width:21.01em) and (max-width:24em){:root .cst .tn .logo-t{display:none}}
+@container cst (max-width:21em){:root .cst .c-w{display:none}}
