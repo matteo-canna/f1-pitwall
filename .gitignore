@@ -1,2 +1,5 @@
 # generata da Chrome quando carica l estensione non pacchettizzata
 f1pw-tv/_metadata/
+
+# dipendenze npm
+node_modules/
