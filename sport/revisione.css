@@ -594,3 +594,6 @@ th[aria-sort="descending"] .srti::before{border-bottom-color:transparent}
 @container cst (max-width:27em){:root .cst .c-g{display:none}}
 @container cst (min-width:21.01em) and (max-width:24em){:root .cst .tn .logo-t{display:none}}
 @container cst (max-width:21em){:root .cst .c-w{display:none}}
+
+/* 1.59 · distacchi in pista: la sigla bianca resta leggibile anche sui colori di squadra chiari */
+.gapstrip .dot{text-shadow:0 0 2px #000,0 1px 2px #000}
