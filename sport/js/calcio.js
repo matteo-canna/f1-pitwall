@@ -510,13 +510,15 @@ M.mount=function(ctx){
     if(lg==="ita.1"||lg==="esp.1"||lg==="eng.1"){if(pos<=4)return"zone-cl";if(pos===5)return"zone-el";if(pos===6)return"zone-co";if(pos>n-3)return"zone-rel";return"";}
     if(lg==="ger.1"||lg==="fra.1"){if(pos<=(lg==="fra.1"?3:4))return"zone-cl";if(pos===(lg==="fra.1"?4:5))return lg==="fra.1"?"zone-cl":"zone-el";if(pos===6)return"zone-co";if(pos>n-2)return"zone-rel";if(pos===n-2)return"zone-el";return"";}
     return"";}
+  /* nome breve per la classifica stretta del telefono: «Man Utd», «PSG», «Gladbach»; per l'Inter quello che usiamo in Italia */
+  const shortNm=t=>{const a=t.displayName||"",b=t.shortDisplayName||"";return a==="Internazionale"?"Inter":b&&b.length<a.length?b:a;};
   function drawTable(){
     const c=cards.table,d=S.table,lg=S.tableLg;if(!d)return;
     let groups=E.groups(d);if(!groups.length){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     const ev=sel();
     let g=groups.find(gr=>gr.entries.some(x=>ev&&(String(x.team.id)===ev.home.id||String(x.team.id)===ev.away.id)))||groups[0];
     const live=S.evs.filter(x=>x.league===lg&&x.live);
-    const rows=g.entries.map(x=>({id:String(x.team.id),n:x.team.displayName,logo:(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href)||"",gp:E.stat(x,"gamesPlayed"),w:E.stat(x,"wins"),d:E.stat(x,"ties"),l:E.stat(x,"losses"),gf:E.stat(x,"pointsFor"),ga:E.stat(x,"pointsAgainst"),pts:E.stat(x,"points"),rank:E.stat(x,"rank")||0,live:null}));
+    const rows=g.entries.map(x=>({id:String(x.team.id),n:x.team.displayName,s:shortNm(x.team),logo:(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href)||"",gp:E.stat(x,"gamesPlayed"),w:E.stat(x,"wins"),d:E.stat(x,"ties"),l:E.stat(x,"losses"),gf:E.stat(x,"pointsFor"),ga:E.stat(x,"pointsAgainst"),pts:E.stat(x,"points"),rank:E.stat(x,"rank")||0,live:null}));
     rows.sort((a,b)=>(a.rank||99)-(b.rank||99));rows.forEach((r,i)=>r.off=i+1);
     live.forEach(ev=>{const H=rows.find(r=>r.id===ev.home.id),A=rows.find(r=>r.id===ev.away.id);if(!H||!A)return;const hs=+ev.home.score||0,as=+ev.away.score||0;
       [[H,hs,as],[A,as,hs]].forEach(([r,f,a])=>{r.gp++;r.gf+=f;r.ga+=a;if(f>a){r.w++;r.pts+=3;}else if(f===a){r.d++;r.pts+=1;}else r.l++;r.live=(r===H?"":"")+hs+"-"+as;});});
@@ -524,9 +526,9 @@ M.mount=function(ctx){
     const n=rows.length;
     c.sub((g.name&&groups.length>1?g.name+" · ":"")+(live.length?"proiezione live":"ufficiale"));
     c.tag("est",live.length?["PROVVISORIA","Classifica ricalcolata dall'app con i risultati delle partite in corso: diventa ufficiale a fine partita."]:null);
-    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF:GS</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
+    c.body.innerHTML='<div class="scroll cstw"><table class="tbl srt cst" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th class="c-w">V</th><th class="c-w">N</th><th class="c-w">P</th><th class="c-g">GF:GS</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
       rows.map((r,i)=>{const pos=i+1,mv=live.length?r.off-pos:0,me=ev&&(r.id===ev.home.id||r.id===ev.away.id);
-        return'<tr class="'+[zone(lg,pos,n),r.live!=null?"liv":"",me?"me":""].join(" ")+'"><td>'+pos+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+'</span>':"")+'</td><td class="l"><span class="tn">'+(r.logo?'<img class="logo-t" src="'+h(r.logo)+'" alt="" loading="lazy">':"")+h(r.n)+(r.live!=null?' <span class="tag live" style="padding:1px 5px">'+h(r.live)+'</span>':"")+SL.star("calcio","team",r.id,r.n)+'</span></td><td>'+r.gp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+':'+r.ga+'</td><td>'+V.sgn(r.gf-r.ga)+'</td><td><b>'+r.pts+'</b></td></tr>';}).join("")+'</tbody></table></div>'+
+        return'<tr class="'+[zone(lg,pos,n),r.live!=null?"liv":"",me?"me":""].join(" ")+'"><td>'+pos+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+'</span>':"")+'</td><td class="l"><span class="tn">'+(r.logo?'<img class="logo-t" src="'+h(r.logo)+'" alt="" loading="lazy">':"")+'<span class="nmw"><span class="nm'+(/ /.test(r.s||r.n)?" nm2":"")+'" title="'+h(r.n)+'">'+(r.s&&r.s!==r.n?'<span class="nl">'+h(r.n)+'</span><span class="ns">'+h(r.s)+'</span>':h(r.n))+'</span>'+(r.live!=null?' <span class="tag live" style="padding:1px 5px" title="Risultato in corso">'+h(r.live)+'</span>':"")+'</span>'+SL.star("calcio","team",r.id,r.n)+'</span></td><td>'+r.gp+'</td><td class="c-w">'+r.w+'</td><td class="c-w">'+r.d+'</td><td class="c-w">'+r.l+'</td><td class="c-g">'+r.gf+':'+r.ga+'</td><td>'+V.sgn(r.gf-r.ga)+'</td><td><b>'+r.pts+'</b></td></tr>';}).join("")+'</tbody></table></div>'+
       (/^(ita|eng|esp|ger|fra)\.1$/.test(lg)?'<div class="legend"><span><i style="background:var(--blue)"></i>Champions</span><span><i style="background:var(--orange)"></i>Europa League</span><span><i style="background:var(--green)"></i>Conference</span><span><i style="background:var(--red)"></i>Retrocessione</span></div>':
        /^uefa\./.test(lg)&&n>20?'<div class="legend"><span><i style="background:var(--green)"></i>Ottavi</span><span><i style="background:var(--blue)"></i>Spareggi</span><span><i style="background:var(--red)"></i>Eliminate</span></div>':"");
   }

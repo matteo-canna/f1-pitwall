@@ -570,7 +570,7 @@ UI.sort=(function(){
     if(/^[+-]?\d{1,3}(\.\d{3})+$/.test(t)&&t[0]!=="+")return +t.replace(/\./g,""); /* migliaia all'italiana: 9.590 */
     if((m=t.match(/^[+-]?(\d+(?:[.,]\d+)?|[.,]\d+)/)))return parseFloat(m[0].replace(",","."));
     return NaN;}
-  function txt(td){const n=td.querySelector(".nm");return((n||td).textContent||"").replace(/^\s*\d+\s+/,"").trim();}
+  function txt(td){const n=[...td.querySelectorAll(".nl,.ns")].find(e=>e.getClientRects().length)||td.querySelector(".nl")||td.querySelector(".nm"); /* nome lungo o breve: quello che si vede */return((n||td).textContent||"").replace(/^\s*\d+\s+/,"").trim();}
   function colInfo(t,col){const R=rows(t).main,V=R.map(r=>r.cells[col]?num(r.cells[col].textContent):null);
     const ok=V.filter(v=>v!=null),isNum=ok.length&&ok.filter(v=>!isNaN(v)).length>=ok.length*.6;
     const th=t.tHead.rows[0].cells[col],lab=(th.textContent||"").trim().toUpperCase();
