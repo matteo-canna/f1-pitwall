@@ -251,7 +251,7 @@ SL.light=()=>{try{return SL.settings.style!=="regia"&&!SL.isSmartTV()&&matchMedi
 SL.applyLook=()=>{const r=document.documentElement;r.dataset.style=SL.settings.style;r.dataset.couch=SL.couch()?"1":"0";
   r.dataset.frame="stadio3d"; /* riquadri: cornice da tabellone + spessore e inclinazione 3D */
   const light=SL.light();r.dataset.scheme=light?"light":"dark";
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=light?"#f4f6fa":SL.settings.style==="regia"?"#04060c":"#090d16";};
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=light?"#f4f6f9":SL.settings.style==="regia"?"#04060c":"#0f1318"; /* colore della barra del browser: fondo della grafica Equilibrata */};
 try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{SL.applyLook();SL.emit("scheme");});}catch(e){}
 
 /* ---------- estensione per PC ---------- */

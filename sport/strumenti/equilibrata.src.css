@@ -1,0 +1,248 @@
+/* Sport LIVE APP — grafica «Equilibrata» (1.60)
+   Sorgente: ogni regola che inizia con «E » vale solo per lo stile Pit Wall (quello predefinito);
+   lo stile «Regia TV» resta com'era. strumenti/genequi.py la trasforma in equilibrata.css.
+   Solo aspetto: nessuna regola nasconde pulsanti o cambia cosa fanno.
+   Riferimento: design system «Sport LIVE · Equilibrata» (colori, caratteri, componenti). */
+
+/* ---------- 1. colori e caratteri (tema scuro, quello di riferimento) ---------- */
+E {
+  --bg:#0f1318;--panel:#1a2029;--panel2:#171c23;--line:#262e3a;--line2:#2b3442;--nav:#141920;
+  --text:#eef1f5;--muted:#98a2b3;--dim:#8f99ab;--inverse:#0f1318;
+  --accent:#ff6b70;--live-bg:#d93a3f;--red:#ff6b70;--live:#ff6b70;--live-tint:rgba(255,107,112,.08);
+  --blue:#7aa7ff;--cyan:#7aa7ff;--yellow:#facc15;--green:#34d399;--orange:#f59e0b;
+  --home-team:#8ec5ff;--away-team:#5b7fc7;
+  --f-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --f-text:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:var(--f-text);--f-num:var(--f-text);
+  --r:18px;--veil:none;
+  --tabc:var(--text);
+}
+/* un solo accento per tutta l'app: azzurro per link e scelte, rosso solo per le dirette */
+E body,E body[data-sport],E .sp-home,E .sp-calcio,E .sp-basket,E .sp-tennis,E .sp-rugby,E .sp-moto,E .sp-golf,E .sp-hockey{
+  --sa:#7aa7ff;--sa2:#a8c5ff;--sa-ink:#0f1318;--tint:#7aa7ff;
+  --f-sport:var(--f-display);--f-score:var(--f-display);--fw:700;--fw2:700;--fst:normal;--fs:1;--fs2:1;--ls:-.01em;--stretch:100%;
+  --btn-r:12px;--btn-clip:none;--btn-bw:1px}
+E body{font:400 calc(14*var(--u))/1.4 var(--f-text);font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text)}
+/* niente foto e aloni dietro la pagina: le schede si staccano dal fondo con il bordo */
+E body[data-sport],E body[data-sport="home"]{--photo:none;--bgl:none}
+E body::before,E body::after{background:none!important}
+E :focus-visible{outline:2px solid var(--sa);outline-offset:2px}
+E .disp{font-family:var(--f-display);font-stretch:100%;font-weight:700;letter-spacing:-.01em;text-transform:none}
+E h1,E h2,E h3{font-family:var(--f-display);text-transform:none;letter-spacing:-.01em;font-stretch:100%}
+
+/* ---------- 2. barra in alto ---------- */
+E .top{background:color-mix(in srgb,var(--nav) 94%,transparent);border-top:0;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+E .logo{font:700 calc(18*var(--u))/1 var(--f-display);font-stretch:100%;letter-spacing:-.01em;border-radius:0;overflow:visible;gap:5px}
+E .logo span{background:none;color:var(--text);padding:0}
+E .logo b{background:none;color:var(--live);padding:0;font-weight:700}
+E .tabs{background:transparent;border:0;padding:0;gap:4px}
+E .tabs button{font:500 calc(14*var(--u))/1 var(--f-text);letter-spacing:0;text-transform:none;color:var(--muted);border-radius:10px;padding:10px 14px;min-height:40px}
+E .tabs button:hover{color:var(--text)}
+E .tabs button[aria-pressed="true"]{background:var(--panel);color:var(--text);font-weight:600}
+E .tabs button .ln{background:none;color:var(--live);padding:0;min-width:0;font-weight:600;font-size:calc(13*var(--u))}
+E .tabs.tight button .ln:not(:empty){background:var(--live-bg);color:#fff;padding:0 3px;min-width:15px}
+E .tbtn,E .ibtn,E .topr button{background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);font:500 calc(13*var(--u))/1 var(--f-text);letter-spacing:0;text-transform:none}
+E .tbtn:hover,E .topr button:hover{border-color:var(--line2);background:var(--panel)}
+E .tbtn.f1{background:var(--panel2);border-color:var(--line);color:var(--text)}
+E .clock{font:500 calc(13*var(--u))/1 var(--f-text);color:var(--muted)}
+
+/* ---------- 3. testata dello sport e striscia di notizie ---------- */
+E .sporthead h1{font:700 calc(28*var(--u))/1.15 var(--f-display);letter-spacing:-.01em;text-transform:none;font-style:normal;color:var(--text)}
+E .sporthead p{font-size:calc(13*var(--u));color:var(--muted)}
+E .sporthead .shico,E .sporthead .ico{background:var(--panel2);border-color:var(--line);color:var(--text)}
+E .fact{border-left:0;padding:8px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;gap:2px}
+E .fact small{font:500 calc(12*var(--u))/1.2 var(--f-text);letter-spacing:0;text-transform:none;color:var(--muted)}
+E .fact b{font:600 calc(14*var(--u))/1.25 var(--f-text)}
+E .ticker{background:var(--nav);border-bottom:1px solid var(--line);backdrop-filter:none}
+E .ticker *{font-family:var(--f-text);letter-spacing:0;text-transform:none}
+
+/* ---------- 4. filtri, pulsanti, controlli segmentati ---------- */
+E .chip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;clip-path:none;color:var(--text);font:500 calc(14*var(--u))/1 var(--f-text);letter-spacing:0;text-transform:none;padding:8px 14px;min-height:40px}
+E .chip:hover{border-color:var(--line2)}
+E .chip[aria-pressed="true"],E .chip.on{background:var(--text);border-color:var(--text);color:var(--inverse);font-weight:600}
+E .chip .n{color:var(--muted);font-weight:500}
+E .chip[aria-pressed="true"] .n{color:var(--inverse);opacity:.7}
+E .chip .lv{background:var(--live);box-shadow:none}
+E .seg2,E .daynav{background:var(--panel2);border:1px solid var(--line);border-radius:12px;clip-path:none;padding:3px;gap:2px}
+E .seg2 button,E .daynav button{font:500 calc(14*var(--u))/1 var(--f-text);letter-spacing:0;text-transform:none;color:var(--muted);border-radius:9px;padding:8px 12px}
+E .seg2 button[aria-pressed="true"],E .daynav button.cur{background:var(--line2);color:var(--text);font-weight:600}
+E .mbtn{background:transparent;border:1px solid transparent;border-radius:10px;color:var(--muted)}
+E .mbtn:hover{background:var(--panel2);color:var(--text)}
+E .btn,E .pbtn,E button.big,E .cta{border-radius:12px;clip-path:none;font-family:var(--f-text);letter-spacing:0;text-transform:none}
+
+/* ---------- 5. schede (sezioni) ---------- */
+E .grid{column-gap:16px}
+E[data-frame] .grid{column-gap:16px;padding-top:12px;perspective:none}
+E[data-frame] .grid.masonry,E .grid.masonry{row-gap:0;--gapy:16px}
+E[data-frame] .grid:not(.masonry){row-gap:16px}
+E .card,E[data-frame] .card{background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:none!important;transform:none!important;backdrop-filter:none}
+E[data-frame] .card:hover{box-shadow:none!important;border-color:color-mix(in srgb,var(--sa) 35%,var(--line2))}
+E[data-frame] .card::before,E[data-frame] .card::after{display:none!important}
+E .card>header,E[data-frame] .card>header,E[data-frame] .card:not(.hero)>header{background:none;border-bottom:0;margin:0;padding:16px 16px 4px;border-radius:0}
+E .card>header h2,E[data-frame] .card>header h2,E[data-frame] .card:not(.hero)>header h2{font:600 calc(17*var(--u))/1.25 var(--f-display);letter-spacing:-.01em;text-transform:none;font-stretch:100%;background:none;color:var(--text);padding:0;clip-path:none}
+E .card>header h2::before,E[data-frame] .card>header h2::before{display:none}
+E .card>header .sub{font:400 calc(13*var(--u))/1.3 var(--f-text);color:var(--muted);opacity:1}
+E .card .body{padding:12px 16px 16px}
+E[data-frame] .card.hero{box-shadow:none!important;border-color:var(--line2)}
+E[data-frame] .card.full{box-shadow:none!important}
+E[data-frame] .card[data-k="tv"].tv-on{box-shadow:none!important;border-color:var(--line2)}
+E .grid>.subbar.ingrid,E[data-frame] .grid>.subbar.ingrid{background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:none}
+E .empty{color:var(--muted);font-family:var(--f-text)}
+
+/* ---------- 6. etichette di stato ---------- */
+E .tag{font:600 calc(11*var(--u))/1.2 var(--f-text);letter-spacing:.02em;text-transform:none;border-radius:6px}
+E .tag.live{background:var(--live-bg);color:#fff}
+E .dtag,E .srctag{font-family:var(--f-text);letter-spacing:0;text-transform:none;border-radius:6px}
+
+/* ---------- 7. partite: striscia, righe, testata ---------- */
+E .mtile{background:var(--panel);border:1px solid var(--line2);border-radius:16px;font-family:var(--f-text)}
+E .mtile[aria-pressed="true"]{border-color:var(--sa);box-shadow:inset 0 0 0 1px var(--sa)}
+E .mtile .st{font:500 calc(12*var(--u))/1.2 var(--f-text);letter-spacing:0;text-transform:none;color:var(--muted)}
+E .mtile .st .live{color:var(--live);font-weight:600}
+E .mtile .tn{font:500 calc(14*var(--u))/1.25 var(--f-text)}
+E .mtile .sc{font:700 calc(17*var(--u))/1 var(--f-display)}
+E .mrow{background:var(--panel);border:1px solid var(--line2);border-radius:16px;font-family:var(--f-text)}
+E .mrow .min{font:600 calc(13*var(--u))/1.1 var(--f-text);color:var(--muted)}
+E .mrow .min.live{color:var(--live)}
+E .mrow .tt{font-weight:500}
+E .mrow .sc{font:700 calc(17*var(--u))/1 var(--f-display)}
+E .bug .tm .nm{font:600 calc(15*var(--u))/1.2 var(--f-text);text-transform:none;letter-spacing:0;font-stretch:100%}
+E .bug .score,E .score{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;font-style:normal}
+E .bug .clk{font:600 calc(13*var(--u))/1.2 var(--f-text);letter-spacing:0;text-transform:none}
+
+/* ---------- 8. tabelle ---------- */
+E .tbl{font:400 calc(14*var(--u))/1.3 var(--f-text);font-variant-numeric:tabular-nums}
+E .tbl th{font:600 calc(11.5*var(--u))/1.2 var(--f-text);letter-spacing:.02em;text-transform:none;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+E .tbl td{border-bottom:1px solid var(--line)}
+E .tbl td.l,E .tbl td.l .tn{font-family:var(--f-text);font-weight:500}
+E .tbl tr.liv td{background:var(--live-tint)}
+E .tbl tr.me td{background:color-mix(in srgb,var(--sa) 9%,transparent)}
+E .legend{font:400 calc(12*var(--u))/1.3 var(--f-text);color:var(--muted)}
+
+/* ---------- 9. home ---------- */
+E .sptile{background:var(--panel)!important;border:1px solid var(--line2);border-radius:18px;box-shadow:none;color:var(--text);min-height:150px}
+E .sptile::before{display:none}
+E .sptile::after{opacity:.1;background:var(--text)}
+E .sptile:hover,E .sptile:focus-visible{transform:none;box-shadow:none;border-color:var(--sa)}
+E .sptile h3,E .sptile .spt-name,E .sptile b{font-family:var(--f-display);font-style:normal;text-transform:none;letter-spacing:-.01em}
+E .sptile .spt-info small{font:500 calc(12*var(--u))/1.2 var(--f-text);letter-spacing:0;text-transform:none;color:var(--muted)}
+E .hx{background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+E .hx small{font:500 calc(12*var(--u))/1.2 var(--f-text);letter-spacing:0;text-transform:none}
+E .hx b{font:700 calc(20*var(--u))/1 var(--f-display)}
+E .dcol{background:var(--panel);border:1px solid var(--line2);border-radius:18px;box-shadow:none}
+E .dcol.today{border-color:var(--line2);box-shadow:none}
+E .dcol .dch,E .dcol.today .dch{background:none;border-bottom:1px solid var(--line)}
+E .dcol .dch .dn{font-family:var(--f-display);text-transform:none;letter-spacing:-.01em}
+
+/* ---------- 10. barra in basso del telefono ---------- */
+@media (max-width:760px){
+  E .bnav{background:color-mix(in srgb,var(--nav) 96%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+  E .bnav button,E:root .bnav button{font:500 calc(11*var(--u))/1 var(--f-text);color:var(--muted);background:transparent}
+  E .bnav button[aria-pressed="true"]{color:var(--text);font-weight:600;background:transparent}
+  E .bnav button[aria-pressed="true"]::before{display:none}
+  E .bnav .ln{background:var(--live-bg)}
+  E .sporthead h1{font-size:calc(26*var(--u))}
+}
+
+/* ---------- 11. aspetto chiaro (stessi ruoli, valori propri) ---------- */
+E[data-scheme="light"]{
+  --bg:#f4f6f9;--panel:#ffffff;--panel2:#eef1f5;--line:#e3e7ee;--line2:#d5dbe4;--nav:#ffffff;
+  --text:#11161d;--muted:#5b6576;--dim:#5f697b;--inverse:#ffffff;
+  --accent:#c8282e;--live-bg:#c8282e;--red:#c8282e;--live:#c8282e;--live-tint:rgba(200,40,46,.07);
+  --blue:#2f5fcc;--cyan:#2f5fcc;--yellow:#a16207;--green:#047857;--orange:#b45309;
+  --home-team:#2f6fb8;--away-team:#a9bde6;color-scheme:light}
+E[data-scheme="light"] body,E[data-scheme="light"] body[data-sport]{--sa:#2f5fcc;--sa2:#5a83db;--sa-ink:#ffffff;--tint:#2f5fcc;--panel:#ffffff;--panel2:#eef1f5}
+E[data-scheme="light"] body{background:var(--bg)}
+E[data-scheme="light"][data-frame] .card,E[data-scheme="light"] .card{background:var(--panel);box-shadow:none!important}
+E[data-scheme="light"][data-frame] .card>header{background:none}
+E[data-scheme="light"] .top{background:color-mix(in srgb,#ffffff 94%,transparent)}
+E[data-scheme="light"] .ticker{background:#ffffff}
+
+/* ---------- 12. via le pelli dei singoli sport: un solo carattere e nessuna decorazione ---------- */
+E body,E body[data-sport],E .sp-home,E .sp-calcio,E .sp-basket,E .sp-tennis,E .sp-rugby,E .sp-moto,E .sp-golf,E .sp-hockey{
+  --f-ui:var(--f-text);--ui-w:600;--ui-st:normal;--ui-tt:none;--ui-ls:0;--ui-stretch:100%;--stripe:none}
+E button,E .chip,E .mbtn,E .btn,E .tbtn,E .dmore,E .seg2 button,E .dswitch button{font-family:var(--f-text);font-style:normal;font-stretch:100%}
+E .spt-count,E .stat .lab,E .hs small,E .crd,E .lsm-t b,E .mbtn,E .seg2 button,E .dswitch button,E .btn,E .btn.pri,E .ht-st,E .ht-band .cmp,E .tk-label{text-transform:none;letter-spacing:0}
+E .btn.pri{background:var(--sa);border-color:var(--sa);color:var(--sa-ink);box-shadow:none;font-weight:600}
+E .tk-label{background:var(--panel2);color:var(--text);clip-path:none;font:600 calc(13*var(--u))/1 var(--f-text);border-right:1px solid var(--line)}
+E .tk-label .ico{color:var(--live)}
+E .spt-count{font:500 calc(12*var(--u))/1.2 var(--f-text);color:var(--muted)}
+E .spt-count .spt-live{background:var(--live-bg)}
+
+/* home: le partite del giorno come schede del design system (MatchCard) */
+E .htile,E .htile.sp-calcio,E .htile.sp-basket,E .htile.sp-tennis,E .htile.sp-rugby,E .htile.sp-moto,E .htile.sp-golf,E .htile.sp-hockey{
+  --ht-r:16px;--ht-tex:none;background:var(--panel);border:1px solid var(--line2);border-width:1px;border-radius:16px;box-shadow:none}
+E .htile::after{display:none}
+E .htile:hover,E .htile:focus-visible{transform:none;box-shadow:none;border-color:var(--sa)}
+E .ht-band,E .sp-calcio .ht-band,E .sp-basket .ht-band,E .sp-moto .ht-band,E .sp-golf .ht-band,E .sp-rugby .ht-band{
+  background:none;color:var(--muted);clip-path:none;border:0;border-radius:0;margin:0;padding:12px 14px 2px}
+E .ht-band .ico,E .sp-golf .ht-band .ico,E .sp-golf .ht-band .cmp{color:var(--muted)}
+E .sp-moto .ht-band::after{display:none}
+E .ht-band .cmp{font:500 calc(12*var(--u))/1.2 var(--f-text)}
+E .ht-st{background:none;color:var(--muted);font:600 calc(12*var(--u))/1 var(--f-text);padding:0}
+E .is-live .ht-st{background:none;color:var(--live)}
+E .is-live .ht-st .dot{background:var(--live)}
+E .is-done .ht-band{filter:none}
+E .ht-star{background:none;color:var(--yellow);padding:0}
+E .htile.fav,E .htile.sp-golf.fav{box-shadow:none;border-color:color-mix(in srgb,var(--yellow) 55%,var(--line2))}
+E .htile.is-live.fav{box-shadow:none;border-color:color-mix(in srgb,var(--live) 55%,var(--line2))}
+E .htile .n{font-family:var(--f-text);font-style:normal;font-weight:500;letter-spacing:0;text-transform:none}
+E .htile .v{font-family:var(--f-display);font-style:normal;font-weight:700;letter-spacing:-.01em}
+
+/* agenda e home del calcio: righe dell'elenco (ListRow), niente bordo colorato per sport */
+E .agev,E .crow{border:1px solid var(--line);border-left-width:1px;border-left-color:var(--line);background:var(--panel);border-radius:14px}
+E .agev.live,E .crow.live{border-color:color-mix(in srgb,var(--live) 45%,var(--line));border-left-color:color-mix(in srgb,var(--live) 45%,var(--line))}
+E .agev.clash{background:color-mix(in srgb,var(--yellow) 6%,var(--panel))}
+
+/* giorni sul telefono: scelta neutra, il rosso resta per le dirette */
+@media (max-width:760px){
+  E .dswitch button{background:var(--panel2);border-color:var(--line);border-radius:12px;color:var(--muted);font-weight:500}
+  E .dswitch button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--inverse);font-weight:600}
+}
+
+/* ---------- 13. rifiniture dal controllo automatico ---------- */
+/* il colore di sfondo delle schede non prende più la tinta dello sport */
+E body,E body[data-sport],E .sp-home,E .sp-calcio,E .sp-basket,E .sp-tennis,E .sp-rugby,E .sp-moto,E .sp-golf,E .sp-hockey{--tint:#1a2029}
+E[data-scheme="light"] body,E[data-scheme="light"] body[data-sport],E[data-scheme="light"] .sp-calcio,E[data-scheme="light"] .sp-basket,E[data-scheme="light"] .sp-tennis,E[data-scheme="light"] .sp-rugby,E[data-scheme="light"] .sp-moto,E[data-scheme="light"] .sp-golf,E[data-scheme="light"] .sp-hockey,E[data-scheme="light"] .sp-home{--tint:#ffffff}
+E body .chip,E body .chip .n,E body .tbtn,E body .mbtn,E body .dmore{font-family:var(--f-text)!important;font-style:normal!important}
+E body .ht-body .n{font-family:var(--f-text);font-weight:500}
+E .bnav button,E:root .bnav button{font-family:var(--f-text)}
+E .chip{border-color:var(--line)}
+E .chip.hot{border-color:color-mix(in srgb,var(--live) 50%,var(--line));font-weight:600}
+E .chip.hot .n{color:var(--live);font-weight:600}
+E .sptile::after{display:none}
+E .spt-info{border-left:0;padding-left:0}
+E .shicon{border-color:var(--line);background:var(--panel2);color:var(--text)}
+E .hs{background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+E .tmrow{border-color:var(--line)}
+E .agclash{font:600 calc(11*var(--u))/1.2 var(--f-text);letter-spacing:0;text-transform:none;border-color:color-mix(in srgb,var(--yellow) 45%,transparent);border-radius:6px}
+E .tk-tag{font-family:var(--f-text);letter-spacing:0;text-transform:none;border-radius:6px}
+E .grid>.subbar.ingrid,E .agday{background:var(--panel)}
+E .mbtn{font-family:var(--f-text)}
+/* titoletti di gruppo (Altre pagine, Barra in basso…): niente maiuscolo */
+E .sheet h3,E .sheet h4,E .msec>h3,E .mlabel,E .dlab,E small.lab{text-transform:none;letter-spacing:0;font-family:var(--f-text)}
+/* foglio «Altro» e finestre: sport come caselle neutre, titoletti in tondo */
+E .mo-sp,E .agev,E .tmrow,E .agday{--tc:var(--text)}
+E .mo-sp{border:1px solid var(--line2);border-left-width:1px;background:var(--panel);border-radius:14px}
+E .mo-sp[aria-current="page"]{box-shadow:inset 0 0 0 1px var(--sa);border-color:var(--sa)}
+E .mo-sp b{font:600 calc(15*var(--u))/1.2 var(--f-display);font-stretch:100%;text-transform:none}
+E .mo-live{color:var(--live);font-weight:600}
+E dialog h3,E #dlgMore h3,E .dlg h3{font:600 calc(13*var(--u))/1.3 var(--f-text);letter-spacing:0;text-transform:none;color:var(--muted)}
+E dialog .dlgh h2,E dialog h2.disp{font:700 calc(22*var(--u))/1.2 var(--f-display);letter-spacing:-.01em;text-transform:none}
+E dialog,E dialog.sheet{background:var(--panel);border:1px solid var(--line2);color:var(--text)}
+E dialog .x{border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+E .tmrow{border-left-width:1px;background:var(--panel2)}
+
+/* ---------- 14. home su PC ---------- */
+/* le icone che fluttuano dietro la home erano solo decorazione: in questa grafica il fondo resta pulito */
+E .hfloat{display:none}
+E .dstage .dtoday{border:1px solid var(--line2);background:var(--panel);box-shadow:none}
+E .dstage .dside{margin-top:0;opacity:1;filter:none}
+E .dcol .dch .dn,E .dstage .dtoday>.dch .dn{font-family:var(--f-display);font-weight:700;font-style:normal;letter-spacing:-.01em;text-transform:none}
+E .dcol .dch .dd{font-family:var(--f-text);text-transform:none;letter-spacing:0;color:var(--muted)}
+E .hlab,E .hhead small,E .dgroup>h4,E .dgroup>.dgh{text-transform:none;letter-spacing:0;font-family:var(--f-text)}
+E .tabs button .tl,E .tabs button .ts,E .tabs button .ln{text-transform:none;letter-spacing:0;font-family:var(--f-text)}
+/* filtro scelto uguale in tutti gli sport (prima: righe, scacchi e bordi diversi per sport) */
+E body .chip[aria-pressed="true"],E body[data-sport] .chip[aria-pressed="true"],E body .chip.on{background:var(--text)!important;border-color:var(--text)!important;color:var(--inverse)!important;box-shadow:none!important;background-image:none!important}
+E body .btn,E body .btn.pri,E body .tbtn{text-transform:none!important;letter-spacing:0!important;font-family:var(--f-text)!important}
+E body[data-sport] .btn.pri{background:var(--sa)!important;box-shadow:none!important;background-image:none!important;border-color:var(--sa)!important;color:var(--sa-ink)!important}
