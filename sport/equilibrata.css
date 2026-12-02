@@ -247,3 +247,10 @@ html[data-style="pitwall"] .tabs button .tl,html[data-style="pitwall"] .tabs but
 html[data-style="pitwall"] body .chip[aria-pressed="true"],html[data-style="pitwall"] body[data-sport] .chip[aria-pressed="true"],html[data-style="pitwall"] body .chip.on{background:var(--text)!important;border-color:var(--text)!important;color:var(--inverse)!important;box-shadow:none!important;background-image:none!important}
 html[data-style="pitwall"] body .btn,html[data-style="pitwall"] body .btn.pri,html[data-style="pitwall"] body .tbtn{text-transform:none!important;letter-spacing:0!important;font-family:var(--f-text)!important}
 html[data-style="pitwall"] body[data-sport] .btn.pri{background:var(--sa)!important;box-shadow:none!important;background-image:none!important;border-color:var(--sa)!important;color:var(--sa-ink)!important}
+
+/* ---------- 15. dal controllo accessibilità ---------- */
+/* fondi rossi con scritta bianca: rosso più scuro (5,6:1); il rosso chiaro resta per le scritte su fondo scuro */
+html[data-style="pitwall"]{--live-bg:#c8282e}
+html[data-style="pitwall"] .spt-live,html[data-style="pitwall"] .mvtag b.mvnow,html[data-style="pitwall"] .spt-live,html[data-style="pitwall"] .tag.live,html[data-style="pitwall"] .tag.live{background:var(--live-bg);color:#fff}
+html[data-style="pitwall"] .logo{min-height:40px;display:inline-flex;align-items:center}
+html[data-style="pitwall"] .dtag{min-height:24px;display:inline-flex;align-items:center}

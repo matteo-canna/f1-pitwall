@@ -246,3 +246,10 @@ E .tabs button .tl,E .tabs button .ts,E .tabs button .ln{text-transform:none;let
 E body .chip[aria-pressed="true"],E body[data-sport] .chip[aria-pressed="true"],E body .chip.on{background:var(--text)!important;border-color:var(--text)!important;color:var(--inverse)!important;box-shadow:none!important;background-image:none!important}
 E body .btn,E body .btn.pri,E body .tbtn{text-transform:none!important;letter-spacing:0!important;font-family:var(--f-text)!important}
 E body[data-sport] .btn.pri{background:var(--sa)!important;box-shadow:none!important;background-image:none!important;border-color:var(--sa)!important;color:var(--sa-ink)!important}
+
+/* ---------- 15. dal controllo accessibilità ---------- */
+/* fondi rossi con scritta bianca: rosso più scuro (5,6:1); il rosso chiaro resta per le scritte su fondo scuro */
+E{--live-bg:#c8282e}
+E .spt-live,E .mvtag b.mvnow,E:root .spt-live,E .tag.live,E:root .tag.live{background:var(--live-bg);color:#fff}
+E .logo{min-height:40px;display:inline-flex;align-items:center}
+E .dtag{min-height:24px;display:inline-flex;align-items:center}
