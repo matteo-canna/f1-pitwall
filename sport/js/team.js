@@ -24,7 +24,7 @@ function schedRow(e,sport,myId){const c=(e.competitions||[])[0]||{},st=(c.status
   let res="";if(state==="post"&&me&&home.score!==""&&away.score!==""){const a=+home.score,b=+away.score,mine=me==="home"?a:b,oth=me==="home"?b:a;
     res=(me==="home"?home.win:away.win)||mine>oth?"V":mine===oth&&!(home.win||away.win)?"N":"P";}
   return{id:String(e.id),date:e.date,state:state==="in"?"in":state==="post"?"post":"pre",live:state==="in",done:state==="post",home,away,me,comp,go,res,slug,cup:!!lg.isTournament,
-    status:state==="in"?(st.shortDetail||"LIVE"):state==="post"?(/pen/i.test(st.shortDetail||"")?"d.c.r.":/AET|OT/i.test(st.shortDetail||"")?"d.t.s.":""):""};}
+    status:state==="in"?(st.shortDetail||"Live"):state==="post"?(/pen/i.test(st.shortDetail||"")?"d.c.r.":/AET|OT/i.test(st.shortDetail||"")?"d.t.s.":""):""};}
 async function espnSchedule(sport,id){
   const base=sport==="calcio"?"soccer/all":sport==="basket"?"basketball/nba":"hockey/nhl";
   const urls=[SL.ESPN+base+"/teams/"+encodeURIComponent(id)+"/schedule"];if(sport==="calcio")urls.push(urls[0]+"?fixture=true");
@@ -49,7 +49,7 @@ const evTitle=it=>{const L=it.lines||[];if(L.length>=2&&L.every(l=>l.pos==null))
   const c=String(it.comp||"").split(" · ");return c.length>1?c.slice(-2).join(" · "):(it.comp||"");};
 
 /* ---------- disegno ---------- */
-function rowHtml(r){const t=r.live?'<i class="dot"></i>LIVE':r.done?SL.fmtDay(r.date):SL.relDay(r.date)+"<br>"+SL.fmtTime(r.date);
+function rowHtml(r){const t=r.live?'<i class="dot"></i>Live':r.done?SL.fmtDay(r.date):SL.relDay(r.date)+"<br>"+SL.fmtTime(r.date);
   const opp=r.me==="home"?r.away:r.me==="away"?r.home:null;
   const score=r.state!=="pre"&&r.home.score!==""?'<span class="tmsc'+(r.res?" r"+r.res:"")+'">'+h(r.home.score)+"–"+h(r.away.score)+(r.res?'<i>'+r.res+'</i>':"")+'</span>':'';
   const body='<span class="agmain-t"><b>'+(opp?(r.me==="home"?"":"@ ")+h(opp.name)+(r.me==="home"?" (casa)":""):h(r.home.name+" – "+r.away.name))+'</b><small>'+h(r.comp+(r.status?" · "+r.status:""))+'</small></span>';
@@ -57,19 +57,19 @@ function rowHtml(r){const t=r.live?'<i class="dot"></i>LIVE':r.done?SL.fmtDay(r.
     (opp&&opp.logo?'<img src="'+h(opp.logo)+'" alt="" loading="lazy">':"")+body+(r.go?'</button>':'</span>')+score+'</div>';}
 function itemHtml(it){const L=it.lines||[],two=L.length>=2&&L.every(l=>l.pos==null),num=v=>v!==""&&v!=null;
   const sc=two&&it.state!=="pre"&&num(L[0].v)?'<span class="tmsc">'+h(L[0].v)+"–"+h(L[1].v)+'</span>':"";
-  return'<div class="tmrow'+(it.live?" live":"")+'"><span class="agt">'+(it.live?'<i class="dot"></i>LIVE':it.done?SL.fmtDay(it.date):SL.relDay(it.date)+"<br>"+SL.fmtTime(it.date))+'</span>'+
+  return'<div class="tmrow'+(it.live?" live":"")+'"><span class="agt">'+(it.live?'<i class="dot"></i>Live':it.done?SL.fmtDay(it.date):SL.relDay(it.date)+"<br>"+SL.fmtTime(it.date))+'</span>'+
     '<button type="button" class="agmain" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'"><span class="agmain-t"><b>'+h(evTitle(it))+'</b><small>'+h((it.comp||"")+(it.done&&it.status?" · "+it.status:""))+'</small></span></button>'+sc+'</div>';}
 const sec=(title,inner,cls)=>'<section class="agday tmsec'+(cls?" "+cls:"")+'"><header class="agd"><h2>'+title+'</h2></header>'+inner+'</section>';
 
 SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx){
   const st=ctx.st,k=String(st.k||""),parts=k.split(":"),s=parts[0],kind=parts[1],id=parts.slice(2).join(":"),n=st.n||id;
   const main=ctx.main,col=(SL.sports[s]&&SL.sports[s].color)||"var(--accent)";
-  if(!s||!SPN[s]||!id){main.innerHTML='<div class="vpage"><div class="empty">Scheda non trovata. <button type="button" class="btn" data-srch>'+SL.ico("search")+' CERCA</button></div></div>';
+  if(!s||!SPN[s]||!id){main.innerHTML='<div class="vpage"><div class="empty">Scheda non trovata. <button type="button" class="btn" data-srch>'+SL.ico("search")+' Cerca</button></div></div>';
     main.addEventListener("click",e=>{if(e.target.closest("[data-srch]"))SL.nav.openSearch();});return;}
   document.body.style.setProperty("--sa",col);SL.onCleanup(()=>document.body.style.removeProperty("--sa"));
   main.innerHTML='<div class="vpage tmpage sp-'+h(s)+'" style="--tc:'+col+'">'+
     '<div class="vhead"><div class="tmhead"><span class="tmlogo" id="tmLogo">'+SL.ico(s)+'</span><div><h1 id="tmName">'+h(n)+'</h1><p class="muted" id="tmSub">'+h(SPN[s])+(kind==="team"?" · squadra":kind==="player"?" · atleta":" · pilota")+'</p></div></div>'+
-      '<div class="vacts">'+SL.star(s,kind,id,n).replace('class="star"','class="star tmstar"')+'<button type="button" class="btn" id="tmSport">'+SL.ico(s)+' '+h(SPN[s].toUpperCase())+'</button><button type="button" class="btn" id="tmBack">← INDIETRO</button></div></div>'+
+      '<div class="vacts">'+SL.star(s,kind,id,n).replace('class="star"','class="star tmstar"')+'<button type="button" class="btn" id="tmSport">'+SL.ico(s)+' '+h(SPN[s])+'</button><button type="button" class="btn" id="tmBack">← Indietro</button></div></div>'+
     '<div class="tmfacts" id="tmFacts"></div><div class="agl tmgrid" id="tmGrid">'+SL.skel("grid","Carico la scheda")+'</div></div>';
   setTimeout(()=>{document.title=n+" · Sport LIVE APP";},0);
   const $=x=>main.querySelector("#"+x),rid=SL.routeId,alive=()=>rid===SL.routeId;
@@ -100,7 +100,7 @@ SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx
       if(T&&T.me>=0){const a=Math.max(0,Math.min(T.me-3,T.rows.length-7)),W=T.rows.slice(a,a+7),cc=soccerComp(slug);
         table=sec("Classifica · "+h(cc?cc.n:slug),'<table class="tbl tmtbl"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
           W.map(r=>'<tr class="'+(r.id===String(id)?"me":"")+'"><td>'+r.rk+'</td><td class="l"><span class="tn">'+(r.logo?'<img class="logo-t" src="'+h(r.logo)+'" alt="" loading="lazy">':"")+h(r.name)+'</span></td><td>'+h(r.pld)+'</td><td>'+h(r.gd)+'</td><td><b>'+h(r.pts)+'</b></td></tr>').join("")+'</tbody></table>'+
-          (cc?'<p><button type="button" class="btn" data-go="'+h(JSON.stringify({sport:"calcio",c:cc.k}))+'">CLASSIFICA COMPLETA →</button></p>':""));}}}
+          (cc?'<p><button type="button" class="btn" data-go="'+h(JSON.stringify({sport:"calcio",c:cc.k}))+'">Classifica completa →</button></p>':""));}}}
     $("tmGrid").innerHTML=(live.length?sec('<i class="dot"></i> In diretta',live.map(rowHtml).join(""),"live"):"")+
       sec("Prossime partite",next.length?next.map(rowHtml).join(""):'<p class="muted agnone">Calendario non ancora pubblicato.</p>')+
       sec("Ultimi risultati",done.length?done.map(rowHtml).join(""):'<p class="muted agnone">Nessuna partita giocata in questa stagione.</p>')+table+
@@ -127,7 +127,7 @@ SL.sports.squadra={name:"Scheda",page:true,noHead:true,tickerAs:"home",mount(ctx
     const r=await SL.tryGet("https://api.jolpi.ca/ergast/f1/current/drivers/"+encodeURIComponent(me.Driver.driverId)+"/results.json?limit=100",{ttl:6e5});if(!alive())return;
     const R=((((r||{}).MRData||{}).RaceTable||{}).Races||[]).slice(-8).reverse();
     generic(R.length?sec("Ultime gare di F1",R.map(x=>{const q=(x.Results||[])[0]||{};const pos=q.positionText;return'<div class="tmrow"><span class="agt">'+h(SL.fmtDay(x.date))+'</span><span class="agmain"><span class="agmain-t"><b>'+h(x.raceName.replace(/Grand Prix/,"GP"))+'</b><small>'+h((q.status&&!/Finished|\+\d+ Lap/.test(q.status)?q.status+" · ":"")+(q.points||0)+" punti")+'</small></span></span><span class="tmsc'+(+pos===1?" rV":"")+'">'+h(/^\d+$/.test(pos||"")?pos+"°":pos||"–")+'</span></div>';}).join("")+
-      '<p><button type="button" class="btn" data-go="'+h(JSON.stringify({sport:"moto"}))+'">APRI LA F1 →</button></p>'):"");}
+      '<p><button type="button" class="btn" data-go="'+h(JSON.stringify({sport:"moto"}))+'">Apri la F1 →</button></p>'):"");}
 
   /* squadre ESPN (numero): calendario completo; quelle di LiveScore ("ls…") ed EuroLega ("eu:…") hanno la scheda con gli eventi dei prossimi giorni */
   const espnTeam=kind==="team"&&/^\d+$/.test(id)&&(s==="calcio"||s==="hockey"||s==="basket");

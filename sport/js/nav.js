@@ -65,7 +65,7 @@ function sheet(){let d=$("dlgMore");if(d)return d;d=document.createElement("dial
   });
   return d;}
 function drawMore(){const bar=N.bar(),cur=SL.state.sport;
-  $("moGrid").innerHTML=SP.map(k=>{const m=SL.sports[k],n=+SL.liveCount[k]||0;return'<button type="button" class="mo-sp sp-'+k+'" data-go="'+k+'" style="--tc:'+m.color+'"'+(k===cur?' aria-current="page"':"")+'>'+SL.ico(k)+'<b>'+h(m.name)+'</b>'+(n?'<span class="mo-live"><i class="dot"></i>'+n+' LIVE</span>':'<span class="mo-live off">'+(bar.indexOf(k)>=0?"nella barra":"")+'</span>')+'</button>';}).join("");
+  $("moGrid").innerHTML=SP.map(k=>{const m=SL.sports[k],n=+SL.liveCount[k]||0;return'<button type="button" class="mo-sp sp-'+k+'" data-go="'+k+'" style="--tc:'+m.color+'"'+(k===cur?' aria-current="page"':"")+'>'+SL.ico(k)+'<b>'+h(m.name)+'</b>'+(n?'<span class="mo-live"><i class="dot"></i>'+n+' Live</span>':'<span class="mo-live off">'+(bar.indexOf(k)>=0?"nella barra":"")+'</span>')+'</button>';}).join("");
   $("moPick").innerHTML=SP.map(k=>'<button type="button" class="chip mo-pk" data-pick="'+k+'" aria-pressed="'+(bar.indexOf(k)>=0)+'" style="--tc:'+SL.sports[k].color+'">'+SL.ico(k)+h(nameOf(k))+'</button>').join("");
   $("moN").textContent="("+bar.length+" di "+MAX+")";}
 N.openMore=function(){const d=sheet();drawMore();if(!d.open)d.showModal();};
@@ -116,7 +116,7 @@ function rowWho(p){const fav=SL.fav.has(p.k)||SL.fav.hasName(p.s,p.n);
 function rowGo(x,sub,ic){return'<div class="sr-row" style="--tc:'+COL(x.s||(x.go&&x.go.sport))+'"><button type="button" class="sr-main" '+(x.act?'data-act="'+x.act+'"':'data-go="'+h(JSON.stringify(x.go))+'"')+'><span class="sr-ic">'+SL.ico(ic)+'</span><span class="sr-tx"><b>'+h(x.n)+'</b><small>'+h(sub)+'</small></span></button></div>';}
 function rowEv(it){const L=it.lines||[],sc=L.length>=2&&L.every(l=>l.pos==null)&&it.state!=="pre"&&L[0].v!==""&&L[0].v!=null?" · "+L[0].v+"–"+L[1].v:"";
   return'<div class="sr-row'+(it.live?" live":"")+'" style="--tc:'+COL(it.sport)+'"><button type="button" class="sr-main" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'"><span class="sr-ic">'+SL.ico(it.sport)+'</span><span class="sr-tx"><b>'+h(evTitle(it))+'</b><small>'+
-    (it.live?'<em class="sr-lv"><i class="dot"></i>LIVE</em> ':"")+h((it.live?"":it.done?"Finita":SL.when(it.date))+sc+" · "+(it.comp||SPN[it.sport]||""))+'</small></span></button></div>';}
+    (it.live?'<em class="sr-lv"><i class="dot"></i>Live</em> ':"")+h((it.live?"":it.done?"Finita":SL.when(it.date))+sc+" · "+(it.comp||SPN[it.sport]||""))+'</small></span></button></div>';}
 
 const recent=()=>SL.store.get("srRecent",[]);
 function remember(q){q=String(q||"").trim();if(q.length<2)return;const L=recent().filter(x=>SL.norm(x)!==SL.norm(q));L.unshift(q);SL.store.set("srRecent",L.slice(0,6));}

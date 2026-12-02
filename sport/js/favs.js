@@ -35,7 +35,7 @@ function drawMine(){const L=SL.fav.list,box=$("favMine"),items=allItems();
   const order=Object.keys(SPN);
   box.innerHTML=L.slice().sort((a,b)=>(order.indexOf(a.s)-order.indexOf(b.s))||a.n.localeCompare(b.n)).map(f=>{const ev=eventOf(f,items);
     const st=!ev?'<span class="fv-st muted">Nessun evento da ieri a dopodomani</span>':
-      '<span class="fv-st'+(ev.live?" live":"")+'">'+(ev.live?'<i class="dot"></i>LIVE · ':ev.done?"Ultima: ":SL.when(ev.date)+" · ")+h(summary(ev))+(ev.done&&ev.status?" · "+h(ev.status):"")+'</span>';
+      '<span class="fv-st'+(ev.live?" live":"")+'">'+(ev.live?'<i class="dot"></i>Live · ':ev.done?"Ultima: ":SL.when(ev.date)+" · ")+h(summary(ev))+(ev.done&&ev.status?" · "+h(ev.status):"")+'</span>';
     /* sotto: i marcatori della squadra preferita (calcio), le mete (rugby), il migliore (NBA) */
     let more="";if(ev&&ev.ev&&(ev.live||ev.done)){const e=ev.ev,id=f.k.split(":")[2],w=e.home&&String(e.home.id)===id?"home":e.away&&String(e.away.id)===id?"away":null;
       if(w&&f.s==="calcio"){const g=SL.espn.goalsText(e,w,true);more=g?"⚽ "+g:"";}

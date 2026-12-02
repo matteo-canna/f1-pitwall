@@ -98,7 +98,7 @@ let imp=[];
 function openImport(list){imp=list;const d=$("dlgImp");const have=new Set(SL.fav.list.map(f=>f.k)),nuovi=list.filter(f=>!have.has(f.k));
   $("imTxt").textContent=list.length+(list.length===1?" preferito":" preferiti")+" nel link"+(SL.fav.list.length?": "+nuovi.length+" nuovi rispetto ai tuoi "+SL.fav.list.length+".":".");
   $("imList").innerHTML=list.map(f=>'<span class="chip'+(have.has(f.k)?" off":"")+'">'+SL.ico(f.s)+h(f.n)+'</span>').join("");
-  $("imMerge").hidden=!SL.fav.list.length;$("imRepl").textContent=SL.fav.list.length?"SOSTITUISCI I MIEI":"IMPORTA";
+  $("imMerge").hidden=!SL.fav.list.length;$("imRepl").textContent=SL.fav.list.length?"Sostituisci i miei":"Importa";
   if(!d.open)d.showModal();}
 function doImport(replace){const have=new Set(SL.fav.list.map(f=>f.k));
   if(replace)SL.fav.list.splice(0,SL.fav.list.length,...imp);else imp.forEach(f=>{if(!have.has(f.k))SL.fav.list.push(f);});
@@ -177,7 +177,7 @@ function init(){
   setTimeout(tick,60000);updT=setInterval(tick,10*60000);
   let lastVis=Date.now();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastVis>5*60000)tick();if(document.hidden)lastVis=Date.now();});
   $("setUpd").addEventListener("click",async()=>{const m=$("setUpdMsg");m.textContent="Controllo…";
-    try{const v=await X.checkUpdate(true);m.textContent=v&&cmpVer(v,X.ver())>0?"C'è la v"+v+": premi AGGIORNA in basso.":"Hai già l'ultima versione (v"+X.ver()+").";}
+    try{const v=await X.checkUpdate(true);m.textContent=v&&cmpVer(v,X.ver())>0?"C'è la v"+v+": premi Aggiorna in basso.":"Hai già l'ultima versione (v"+X.ver()+").";}
     catch(e){m.textContent="Non riesco a controllare adesso: riprova più tardi.";}});
 
   /* condividi */
@@ -198,7 +198,7 @@ function init(){
     const ok=await X.copy(favUrl());SL.toast(ok?"Link dei preferiti copiato: aprilo sull'altro dispositivo.":"Non riesco a copiare il link.");});
   $("favQrB").addEventListener("click",async()=>{const box=$("favQr");if(!SL.fav.list.length){SL.toast("Non hai ancora preferiti da portare altrove.");return;}
     if(!box.hidden){box.hidden=true;return;}box.hidden=false;box.innerHTML=SL.skel("qr","Creo il QR");
-    try{box.innerHTML=await X.qr(favUrl(),260)+'<small>Inquadralo con il telefono o il tablet: si apre Sport LIVE e ti chiede se importare.</small>';}catch(e){box.innerHTML='<p class="hint">QR non disponibile: usa COPIA IL LINK.</p>';}});
+    try{box.innerHTML=await X.qr(favUrl(),260)+'<small>Inquadralo con il telefono o il tablet: si apre Sport LIVE e ti chiede se importare.</small>';}catch(e){box.innerHTML='<p class="hint">QR non disponibile: usa Copia il link.</p>';}});
   $("favPasteB").addEventListener("click",()=>{const r=$("favPasteRow");r.hidden=!r.hidden;if(!r.hidden)$("favPaste").focus();});
   $("favPasteGo").addEventListener("click",()=>{try{const L=parseFav($("favPaste").value);if(!L.length)throw 0;$("dlgFav").close();openImport(L);}catch(e){SL.toast("Codice non valido: incolla il link copiato dall'altro dispositivo.");}});
   $("favPaste").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("favPasteGo").click();}});

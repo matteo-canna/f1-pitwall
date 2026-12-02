@@ -42,7 +42,7 @@ const NHL={src:["site.api.espn.com"],
 
 /* ---------- home, "Live ora", avvisi ---------- */
 function item(m,c){const sc=m.state!=="pre";
-  return{id:"hockey:"+m.id,sport:"hockey",comp:c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.status,important:m.home.ita||m.away.ita,
+  return{id:"hockey:"+m.id,sport:"hockey",comp:c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"Live":m.status,important:m.home.ita||m.away.ita,
     ev:{state:m.state,home:{id:(m.src==="espn"?"":"ls")+m.home.id,name:m.home.name,score:m.home.score,logo:m.home.logo},away:{id:(m.src==="espn"?"":"ls")+m.away.id,name:m.away.name,score:m.away.score,logo:m.away.logo},comp:c.n,ita:m.home.ita||m.away.ita},
     sig:m.home.score+"-"+m.away.score+"|"+m.state+"|"+m.periods.length,
     lines:[{n:m.home.name,img:m.home.logo,v:sc?m.home.score:"",lose:m.done&&+m.home.score<+m.away.score},{n:m.away.name,img:m.away.logo,v:sc?m.away.score:"",lose:m.done&&+m.away.score<+m.home.score}],
@@ -55,7 +55,7 @@ M.homeFeed=async function(day,ttl){
   return out;};
 M.onChange=function(p,it){const a=p.ev,b=it.ev,t=b.home.name+" "+b.home.score+"–"+b.away.score+" "+b.away.name;
   if((+b.home.score||0)+(+b.away.score||0)>(+a.home.score||0)+(+a.away.score||0)&&b.state==="in")return{id:"g:"+it.id+":"+b.home.score+"-"+b.away.score,big:"GOL",title:t,text:b.comp,color:"var(--sa)",important:b.ita};
-  if(a.state==="in"&&b.state==="post")return{id:"f:"+it.id,big:"FINALE",title:t,text:b.comp,color:"var(--muted)"};
+  if(a.state==="in"&&b.state==="post")return{id:"f:"+it.id,big:"Finale",title:t,text:b.comp,color:"var(--muted)"};
   if(a.state==="pre"&&b.state==="in")return{id:"k:"+it.id,big:"VIA",title:b.home.name+" – "+b.away.name,text:"Ingaggio iniziale · "+b.comp,color:"var(--cyan)",important:b.ita};
   return null;};
 M.facts=async function(st){

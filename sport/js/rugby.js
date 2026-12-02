@@ -16,12 +16,12 @@ M.homeFeed=async function(day,ttl){const key=SL.dayKey(SL.addDays(Date.now(),day
   await Promise.all(L.map(async c=>{const d=await SL.tryGet(SL.ESPN+"rugby/"+c.k+"/scoreboard?dates="+key,{ttl});if(!d)return;
     (d.events||[]).forEach(e=>{const ev=E.norm(e,"rugby",c.k,c.n);if(SL.dayKey(ev.date)===key||(day===0&&ev.live))out.push(item(ev));});}));
   return out;};
-const KIND=d=>d===5?"META":d===2?"TRASFORMAZIONE":d===3?"PIAZZATO":d===7?"META + TRASF.":d===8?"META + PIAZZATO":"+"+d;
+const KIND=d=>d===5?"Meta":d===2?"Trasformazione":d===3?"Piazzato":d===7?"Meta + trasf.":d===8?"Meta + piazzato":"+"+d;
 M.onChange=function(p,it){const a=p.ev,b=it.ev,t=b.home.name+" "+E.score(b)+" "+b.away.name;
   const dh=(+b.home.score||0)-(+a.home.score||0),da=(+b.away.score||0)-(+a.away.score||0);
   if(dh>0||da>0){const d=dh>0?dh:da,who=dh>0?b.home.name:b.away.name;return{id:"p:"+b.id+":"+E.score(b),big:KIND(d),title:t,text:who+" · "+b.comp,color:who==="Italia"?"var(--ita)":"var(--cyan)",icon:who==="Italia"?"ita":"rugby"};}
   if(a.state==="pre"&&b.state==="in")return{id:"k:"+b.id,big:"VIA",title:b.home.name+" – "+b.away.name,text:b.comp,color:"var(--cyan)"};
-  if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"FINALE",title:t,text:b.comp,color:"var(--muted)"};
+  if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"Finale",title:t,text:b.comp,color:"var(--muted)"};
   return null;};
 
 /* cronologia punti ricavata dai cambi di punteggio (ESPN non dà gli eventi del rugby) */
@@ -81,7 +81,7 @@ M.mount=function(ctx){
     if(!S.evs.length){c.body.innerHTML=UI.empty("Nessuna partita trovata per questa scelta.");return;}
     const now=Date.now(),live=S.evs.filter(x=>x.live),next=S.evs.filter(x=>x.state==="pre"&&new Date(x.date)>now-36e5).slice(0,8),past=S.evs.filter(x=>x.done).slice(-12).reverse();
     const row=ev=>{const sc=ev.state!=="pre";const ita=ev.home.name==="Italia"||ev.away.name==="Italia";
-      return'<button type="button" class="mrow'+(ev.id===S.sel?" sel":"")+(ita?" ":"")+'" data-ev="'+ev.id+'"'+(ita?' style="border-left:3px solid var(--ita)"':"")+'><span class="min'+(ev.live?" live":"")+'">'+h(ev.live?ev.clock||"LIVE":ev.done?SL.fmtDay(ev.date):SL.fmtDay(ev.date))+'</span>'+
+      return'<button type="button" class="mrow'+(ev.id===S.sel?" sel":"")+(ita?" ":"")+'" data-ev="'+ev.id+'"'+(ita?' style="border-left:3px solid var(--ita)"':"")+'><span class="min'+(ev.live?" live":"")+'">'+h(ev.live?ev.clock||"Live":ev.done?SL.fmtDay(ev.date):SL.fmtDay(ev.date))+'</span>'+
         '<span class="tt"><img class="logo-t" src="'+h(ev.home.logo)+'" alt="" loading="lazy"><span>'+h(ev.home.name)+'</span></span><span class="s">'+(sc?h(ev.home.score):"")+'</span>'+
         '<span class="tt"><img class="logo-t" src="'+h(ev.away.logo)+'" alt="" loading="lazy"><span>'+h(ev.away.name)+'</span></span><span class="s">'+(sc?h(ev.away.score):"")+'</span>'+
         '<span class="last">'+(E.scoreLine(ev)||h([comp==="ita"?ev.comp:"",ev.state==="pre"?SL.fmtTime(ev.date):"",ev.venue].filter(Boolean).join(" · ")))+'</span></button>';};
@@ -95,11 +95,11 @@ M.mount=function(ctx){
     drawMatch();drawLineup();drawForm();}
   function drawMatch(){const c=cards.match,ev=sel();if(!ev)return;const [ch,ca]=V.pair(ev.home.color,ev.away.color);
     const tm=t=>'<div class="tm">'+(t.logo?'<img src="'+h(t.logo)+'" alt="">':"")+'<div class="nm">'+h(t.name)+' '+SL.star("rugby","team",t.id,t.name)+'</div><div class="rec">'+h(t.rec||"")+'</div></div>';
-    let s='<div class="bug">'+tm(ev.home)+'<div class="mid"><div class="score">'+(ev.state!=="pre"?h(ev.home.score)+'<i>–</i>'+h(ev.away.score):'<span style="font-size:.55em">'+h(SL.fmtTime(ev.date))+'</span>')+'</div><div class="clk">'+(ev.live?'<span class="tag live">'+h(ev.clock||"LIVE")+'</span>':ev.done?'<span class="tag">FINALE</span>':'<span class="tag">'+h(SL.when(ev.date))+'</span>')+'</div></div>'+tm(ev.away)+'</div>';
+    let s='<div class="bug">'+tm(ev.home)+'<div class="mid"><div class="score">'+(ev.state!=="pre"?h(ev.home.score)+'<i>–</i>'+h(ev.away.score):'<span style="font-size:.55em">'+h(SL.fmtTime(ev.date))+'</span>')+'</div><div class="clk">'+(ev.live?'<span class="tag live">'+h(ev.clock||"Live")+'</span>':ev.done?'<span class="tag">Finale</span>':'<span class="tag">'+h(SL.when(ev.date))+'</span>')+'</div></div>'+tm(ev.away)+'</div>';
     const tl=SL.store.sget("rgtl."+ev.id,null),P=ev.plays||[];
     if(P.length){const KN={meta:"Meta",trasf:"Trasformazione",piazz:"Piazzato",drop:"Drop"},KP={meta:5,trasf:2,piazz:3,drop:3};
-      s+='<h3 data-h4 class="muted" style="margin:12px 0 4px;font-size:calc(11*var(--u));letter-spacing:.08em">PUNTI SEGNATI</h3><ul class="feed">'+P.slice().reverse().map(x=>'<li class="'+(x.kind==="meta"?"goal":"")+'"><span class="t">'+h(x.m)+'</span><span>'+SL.ico(x.kind==="meta"?"rugby":"posts")+'</span><span class="x"><b>'+h(KN[x.kind])+'</b> · '+h(x.n)+' <span class="muted">(+'+KP[x.kind]+')</span><small>'+h(ev[x.side].name)+'</small></span></li>').join("")+'</ul>';}
-    else if(tl&&tl.ev.length){s+='<h3 data-h4 class="muted" style="margin:12px 0 4px;font-size:calc(11*var(--u));letter-spacing:.08em">PUNTI SEGNATI (visti in diretta)</h3><ul class="feed">'+tl.ev.slice().reverse().map(x=>'<li class="'+(x.d>=5?"goal":"")+'"><span class="t">'+h(x.c||"")+'</span><span>'+SL.ico(x.d>=5?"rugby":"posts")+'</span><span class="x"><b>'+h(KIND(x.d))+'</b> '+h(x.s==="h"?ev.home.name:ev.away.name)+'<small>'+h(x.sc)+'</small></span></li>').join("")+'</ul>';}
+      s+='<h3 data-h4 class="muted" style="margin:12px 0 4px;font-size:calc(11*var(--u));letter-spacing:.08em">Punti segnati</h3><ul class="feed">'+P.slice().reverse().map(x=>'<li class="'+(x.kind==="meta"?"goal":"")+'"><span class="t">'+h(x.m)+'</span><span>'+SL.ico(x.kind==="meta"?"rugby":"posts")+'</span><span class="x"><b>'+h(KN[x.kind])+'</b> · '+h(x.n)+' <span class="muted">(+'+KP[x.kind]+')</span><small>'+h(ev[x.side].name)+'</small></span></li>').join("")+'</ul>';}
+    else if(tl&&tl.ev.length){s+='<h3 data-h4 class="muted" style="margin:12px 0 4px;font-size:calc(11*var(--u));letter-spacing:.08em">Punti segnati (visti in diretta)</h3><ul class="feed">'+tl.ev.slice().reverse().map(x=>'<li class="'+(x.d>=5?"goal":"")+'"><span class="t">'+h(x.c||"")+'</span><span>'+SL.ico(x.d>=5?"rugby":"posts")+'</span><span class="x"><b>'+h(KIND(x.d))+'</b> '+h(x.s==="h"?ev.home.name:ev.away.name)+'<small>'+h(x.sc)+'</small></span></li>').join("")+'</ul>';}
     else if(ev.live)s+='<p class="note">I punti segnati compaiono qui mentre segui la partita: i dati gratuiti danno solo il punteggio, l\'app ricava mete, trasformazioni e piazzati dai cambi.</p>';
     if(ev.state==="pre")s+='<p class="note" style="text-align:center">Calcio d\'inizio tra <b class="cdown">'+h(SL.countdown(new Date(ev.date)-Date.now()))+'</b></p>';
     const gi=(S.sum&&S.sum.gameInfo)||{};s+='<p class="note" style="text-align:center">'+[ev.comp,(gi.venue&&gi.venue.fullName)||ev.venue,gi.attendance?"Spettatori "+Number(gi.attendance).toLocaleString("it-IT"):""].filter(Boolean).map(h).join(" · ")+'</p>';
@@ -116,7 +116,7 @@ M.mount=function(ctx){
       if(j>=1&&j<=15&&POS[j]){let [x,y]=POS[j];if(w==="a"){x=100-x;y=70-y;}const last=(a.lastName||a.displayName||"").slice(0,10);
         g+='<g transform="translate('+x+' '+y+')"><circle r="2.4" fill="'+col+'" stroke="#0b0f19" stroke-width=".3"/><text y=".9" font-size="2.3" text-anchor="middle" fill="#fff" class="svgtxt">'+j+'</text><text y="4.6" font-size="1.75" text-anchor="middle" fill="#fff" class="svgtxt" style="paint-order:stroke;stroke:#000a;stroke-width:.5">'+h(last)+'</text>'+(p.captain?'<text x="2.6" y="-1.6" font-size="2" fill="#f2c230" class="svgtxt">C</text>':"")+'</g>';}
       else bench[w].push(p);});});
-    const bl=(w,n)=>'<div><h3 data-h4>'+h(n.toUpperCase())+' · PANCHINA</h3>'+bench[w].map(p=>'<div>'+h(p.jersey+" "+((p.athlete||{}).displayName||""))+(/replacement/i.test(p.position&&(p.position.displayName||p.position.name)||"")?"":' <span class="dim">'+h(SL.tr.rpos(p.position&&(p.position.displayName||p.position.name)))+'</span>')+'</div>').join("")+'</div>';
+    const bl=(w,n)=>'<div><h3 data-h4>'+h(n)+' · panchina</h3>'+bench[w].map(p=>'<div>'+h(p.jersey+" "+((p.athlete||{}).displayName||""))+(/replacement/i.test(p.position&&(p.position.displayName||p.position.name)||"")?"":' <span class="dim">'+h(SL.tr.rpos(p.position&&(p.position.displayName||p.position.name)))+'</span>')+'</div>').join("")+'</div>';
     c.body.innerHTML=V.rugby(g)+'<div class="bench">'+bl("h",ev.home.name)+bl("a",ev.away.name)+'</div><p class="note">1-3 prima linea · 4-5 seconde linee · 6-8 terza linea · 9 mediano di mischia · 10 apertura · 12-13 centri · 11-14 ali · 15 estremo.</p>';
     c.sub(ev.home.name+" a sinistra");}
   function drawForm(){const c=cards.form,ev=sel(),sum=S.sum||{};if(!ev)return;
@@ -130,7 +130,7 @@ M.mount=function(ctx){
     const d=await SL.tryGet(SL.ESPN2+"rugby/"+lg+"/standings",{ttl:600000});const G=d?E.groups(d):[];
     if(!G.length){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     c.sub(compN(lg));
-    c.body.innerHTML='<div class="scroll">'+G.map(g=>'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name)+'</h3><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>DIFF</th><th>METE</th><th>BONUS</th><th>PT</th></tr></thead><tbody>'+
+    c.body.innerHTML='<div class="scroll">'+G.map(g=>'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name)+'</h3><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th>V</th><th>N</th><th>P</th><th>Diff</th><th>Mete</th><th>Bonus</th><th>PT</th></tr></thead><tbody>'+
       g.entries.slice().sort((a,b)=>E.stat(b,"points")-E.stat(a,"points")||E.stat(b,"pointsDifference")-E.stat(a,"pointsDifference")).map((x,i)=>{const n=SL.tr.team(x.team.displayName),me=ev&&(String(x.team.id)===ev.home.id||String(x.team.id)===ev.away.id);
         return'<tr class="'+(n==="Italia"?"ita":"")+(me?" me":"")+'"><td>'+(i+1)+'</td><td class="l"><span class="tn"><img class="logo-t" src="'+h(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href||"")+'" alt="" loading="lazy">'+h(n)+SL.star("rugby","team",String(x.team.id),n)+'</span></td><td>'+E.stat(x,"gamesPlayed")+'</td><td>'+E.stat(x,"gamesWon")+'</td><td>'+E.stat(x,"gamesDrawn")+'</td><td>'+E.stat(x,"gamesLost")+'</td><td>'+h(E.statD(x,"pointsDifference"))+'</td><td>'+E.stat(x,"triesFor")+'</td><td>'+E.stat(x,"bonusPoints")+'</td><td><b>'+E.stat(x,"points")+'</b></td></tr>';}).join("")+'</tbody></table>').join("")+'</div><p class="note">Bonus: punti extra per 4+ mete o sconfitta di misura.</p>';}
   const anyLive=()=>S.evs.some(x=>x.live)||S.evs.some(x=>x.state==="pre"&&new Date(x.date)-Date.now()<15*60000&&new Date(x.date)>Date.now());

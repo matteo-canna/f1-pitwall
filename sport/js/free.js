@@ -366,11 +366,11 @@ F.menuPrep=function(c,m){
   if(on&&own)m.querySelectorAll("[data-sz]").forEach(b=>b.remove());
   m.classList.add("fr-mn");
   m.insertAdjacentHTML("beforeend",'<span class="fr-mh">Disposizione libera</span>'+
-    (on?'':'<button type="button" data-fr="start" title="Sposta e ridimensiona le sezioni come vuoi">✥ LIBERA</button>')+
-    '<button type="button" data-fr="kb" title="Sposta e ridimensiona con le frecce">⌨ TASTIERA</button>'+
-    (on?'<button type="button" data-fr="front">▲ DAVANTI</button>':'')+
-    (on||canUndo()?'<button type="button" data-fr="undo"'+(canUndo()?'':' aria-disabled="true"')+'>↶ ANNULLA</button>':'')+
-    (on?'<button type="button" data-fr="reset" title="Torna alla griglia automatica">⊞ GRIGLIA</button>':''));
+    (on?'':'<button type="button" data-fr="start" title="Sposta e ridimensiona le sezioni come vuoi">✥ Libera</button>')+
+    '<button type="button" data-fr="kb" title="Sposta e ridimensiona con le frecce">⌨ Tastiera</button>'+
+    (on?'<button type="button" data-fr="front">▲ Davanti</button>':'')+
+    (on||canUndo()?'<button type="button" data-fr="undo"'+(canUndo()?'':' aria-disabled="true"')+'>↶ Annulla</button>':'')+
+    (on?'<button type="button" data-fr="reset" title="Torna alla griglia automatica">⊞ Griglia</button>':''));
 };
 F.act=function(v,c){
   const ctx=ctxOf();
@@ -387,7 +387,7 @@ F.act=function(v,c){
 
 /* ---------- pastiglia in basso a destra quando la libera è attiva: annulla e torna alla griglia ---------- */
 const pill=document.createElement("div");pill.id="frPill";pill.hidden=true;pill.setAttribute("role","toolbar");pill.setAttribute("aria-label","Disposizione libera");
-pill.innerHTML='<span class="fr-pl" title="Sposti dalla barra del titolo, ridimensioni dai bordi o dall\'angolo">✥ LIBERA</span><button type="button" data-fr="undo" title="Annulla l\'ultima modifica (Ctrl+Z)">↶ ANNULLA</button><button type="button" data-fr="reset" title="Torna alla griglia automatica">⊞ GRIGLIA</button>';
+pill.innerHTML='<span class="fr-pl" title="Sposti dalla barra del titolo, ridimensioni dai bordi o dall\'angolo">✥ Libera</span><button type="button" data-fr="undo" title="Annulla l\'ultima modifica (Ctrl+Z)">↶ Annulla</button><button type="button" data-fr="reset" title="Torna alla griglia automatica">⊞ Griglia</button>';
 document.body.appendChild(pill);
 pill.addEventListener("click",e=>{const b=e.target.closest("[data-fr]");if(b)F.act(b.dataset.fr,null);});
 function ui(){
@@ -403,7 +403,7 @@ function ui(){
 (function(){const opts=document.querySelector("#dlgScr .scr-opts");if(!opts)return;
   const b=document.createElement("button");b.type="button";b.className="scr-opt";b.id="scrOptFree";
   b.innerHTML='<svg viewBox="0 0 160 96" aria-hidden="true"><rect class="il-fr" x="2" y="2" width="156" height="80" rx="7"/><rect class="il-a" x="12" y="10" width="62" height="38" rx="3"/><rect class="il-b" x="82" y="10" width="66" height="22" rx="3"/><rect class="il-b" x="96" y="38" width="52" height="36" rx="3"/><rect class="il-a" x="12" y="54" width="76" height="20" rx="3"/><path d="M126 50l8 8m0-8v8h-8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'+
-    '<b>Disposizione libera</b><span>Sposta ogni sezione dove vuoi tenendo premuta la barra del titolo e ridimensionala dai bordi, come nell\'app F1.</span><em>PC, TABLET E TV</em>';
+    '<b>Disposizione libera</b><span>Sposta ogni sezione dove vuoi tenendo premuta la barra del titolo e ridimensionala dai bordi, come nell\'app F1.</span><em>PC, tablet e TV</em>';
   opts.appendChild(b);
   b.addEventListener("click",()=>{const d=$("dlgScr");if(d&&d.open)d.close();setTimeout(()=>F.act("start",null),60);});
 })();

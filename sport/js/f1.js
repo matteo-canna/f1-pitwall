@@ -35,14 +35,14 @@ F1.items=async function(day,ttl){
     const all=st==="post"?await F1.result(s.session_key).catch(()=>[]):[],ib=all.slice(3).find(r=>r.ita),top=all.slice(0,3).concat(ib?[ib]:[]);
     const won=/Gara|Sprint$/.test(sn)?"vince":/Qualifiche/.test(sn)?"pole":"";
     return{id:"moto:f1:"+s.session_key,sport:"moto",comp:"F1 · "+gp,date:s.date_start,state:st,live:st==="in",done:st==="post",
-      status:st==="in"?sn.toUpperCase():st==="post"?(top.length?sn.toUpperCase():"FINITA"):SL.when(s.date_start),
+      status:st==="in"?sn:st==="post"?(top.length?sn:"Finita"):SL.when(s.date_start),
       important:top.some(r=>r.ita||favD(r.name)),f1:{ses:sn,gp,top},
       sig:st+"|"+(top[0]&&top[0].num),
       lines:top.length?top.map((r,i)=>({pos:r.pos,n:r.name,ita:r.ita,v:i===0?won:r.gap})):[{n:sn+(st==="in"?" in corso":""),ico:/Gara|Sprint$/.test(sn)?"flag":"stopwatch",v:st==="pre"?SL.fmtTime(s.date_start):""}],
       foot:sn+" · "+(s.circuit_short_name||s.location||""),go:{sport:"moto",s:"f1"}};}));};
 F1.onChange=function(p,it){const f=it.f1;if(!f)return null;
   if(p.state==="pre"&&it.state==="in")return{id:"k:"+it.id,big:"VIA",icon:"flag",title:"F1 · "+f.ses,text:f.gp,color:"var(--red)"};
-  const w=f.top[0];if(w&&p.state!=="post"&&it.state==="post"){const big=/Gara|Sprint$/.test(f.ses)?"VINCE":/Qualifiche/.test(f.ses)?"POLE":"P1";
+  const w=f.top[0];if(w&&p.state!=="post"&&it.state==="post"){const big=/Gara|Sprint$/.test(f.ses)?"Vince":/Qualifiche/.test(f.ses)?"Pole":"P1";
     return{id:"w:"+it.id,big,icon:w.ita?"ita":"flag",title:w.name,text:"F1 · "+f.ses+" · "+f.gp,color:"var(--red)",important:w.ita||favD(w.name)};}
   return null;};
 

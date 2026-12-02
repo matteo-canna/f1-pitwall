@@ -51,7 +51,7 @@ SL.sports.agenda={name:"La mia settimana",page:true,noHead:true,tickerAs:"home",
   const main=ctx.main,st=ctx.st,mode=["mine","fav","all"].indexOf(st.f)>=0?st.f:"mine",sp=SPORTS.indexOf(st.s)>=0?st.s:"";
   main.innerHTML='<div class="vpage agenda">'+
     '<div class="vhead"><div><h1>'+SL.ico("cal")+'La mia settimana</h1><p class="muted">Oggi e i prossimi 6 giorni · orari italiani · <span id="agN">carico…</span></p></div>'+
-      '<div class="vacts"><button type="button" class="btn pri" id="agIcs">'+SL.ico("cal")+' AGGIUNGI AL CALENDARIO</button><button type="button" class="btn" id="agHome">← HOME</button></div></div>'+
+      '<div class="vacts"><button type="button" class="btn pri" id="agIcs">'+SL.ico("cal")+' Aggiungi al calendario</button><button type="button" class="btn" id="agHome">← Home</button></div></div>'+
     '<div class="vtools"><div class="chips" id="agMode" role="group" aria-label="Quali eventi">'+
       [["mine","Preferiti e Italia"],["fav","Solo preferiti"],["all","Tutti"]].map(([k,n])=>'<button type="button" class="chip" data-m="'+k+'" aria-pressed="'+(k===mode)+'">'+(k==="fav"?"★ ":k==="mine"?SL.ico("ita")+" ":"")+h(n)+'</button>').join("")+'</div>'+
       '<div class="chips" id="agSp" role="group" aria-label="Sport"><button type="button" class="chip" data-s="" aria-pressed="'+(!sp)+'">Tutti gli sport</button>'+SPORTS.map(s=>'<button type="button" class="chip sp-'+s+'" data-s="'+s+'" aria-pressed="'+(s===sp)+'">'+SL.ico(s)+h(SPN[s])+'</button>').join("")+'</div></div>'+
@@ -74,9 +74,9 @@ SL.sports.agenda={name:"La mia settimana",page:true,noHead:true,tickerAs:"home",
       shown=shown.concat(L);
       html+='<section class="agday">'+head+(L.length?L.map(it=>{const fav=SL.homeFav(it),ita=SL.homeIta(it);
         return'<div class="agev sp-'+it.sport+(it.live?" live":"")+(clash.has(it.id)?" clash":"")+'" style="--tc:'+COL[it.sport]+'">'+
-          '<span class="agt">'+(it.live?'<i class="dot"></i>LIVE':it.allDay?"tutto il giorno":it.tbd?"da definire":h(SL.fmtTime(it.date)))+'</span>'+
+          '<span class="agt">'+(it.live?'<i class="dot"></i>Live':it.allDay?"tutto il giorno":it.tbd?"da definire":h(SL.fmtTime(it.date)))+'</span>'+
           '<button type="button" class="agmain" data-go="'+h(JSON.stringify(it.go||{sport:it.sport}))+'">'+SL.ico(it.sport)+'<span><b>'+(fav?'<em class="agfav">★</em>':"")+h(titleOf(it))+(ita?' '+SL.ico("ita"):"")+'</b><small>'+h(compOf(it))+(it.done?" · "+h(it.status||"finita"):"")+'</small>'+resultOf(it)+
-          (clash.has(it.id)?'<em class="agclash" title="In contemporanea con un altro evento della lista">SI SOVRAPPONE</em>':"")+'</span></button>'+
+          (clash.has(it.id)?'<em class="agclash" title="In contemporanea con un altro evento della lista">Si sovrappone</em>':"")+'</span></button>'+
           '<button type="button" class="btn agone" data-ics="'+h(it.id)+'" title="Aggiungi questo evento al calendario" aria-label="Aggiungi al calendario: '+h(titleOf(it))+'">'+SL.ico("cal")+'</button></div>';}).join(""):
         '<p class="muted agnone">'+(mode==="all"?"Nessun evento.":mode==="fav"?"Nessun evento dei tuoi preferiti.":"Nessun evento dei preferiti o dell'Italia.")+'</p>')+'</section>';});
     box.innerHTML=html;
@@ -102,13 +102,13 @@ const MVK="mv.sel";
 const todayAll=()=>[].concat(...SPORTS.map(s=>SL.live.bySport[s]||[]));
 /* momenti caldi: ultimi minuti, ultimo quarto, tie-break, ultimi giri */
 function hotOf(it){if(!it.live)return"";const s=String(it.status||"")+" "+String(it.ev&&it.ev.clock||"");
-  if(it.sport==="calcio"){const m=s.match(/(\d+)'/);if(m&&+m[1]>=85)return"ULTIMI MINUTI";if(/rigori|supplementar/i.test(s))return/rigori/i.test(s)?"RIGORI":"SUPPLEMENTARI";}
-  if(it.sport==="rugby"){const m=s.match(/(\d+)'/);if(m&&+m[1]>=72)return"ULTIMI MINUTI";}
-  if(it.sport==="basket"){const ev=it.ev||{};const m=s.match(/(\d+):(\d+)/);if((ev.period||0)>=4&&m&&+m[1]<2)return ev.period>4?"SUPPLEMENTARE":"ULTIMI 2 MINUTI";if((ev.period||0)>4)return"SUPPLEMENTARE";
-    const a=+(ev.home&&ev.home.score),b=+(ev.away&&ev.away.score);if((ev.period||0)>=4&&Math.abs(a-b)<=5)return"PUNTO A PUNTO";}
+  if(it.sport==="calcio"){const m=s.match(/(\d+)'/);if(m&&+m[1]>=85)return"Ultimi minuti";if(/rigori|supplementar/i.test(s))return/rigori/i.test(s)?"Rigori":"Supplementari";}
+  if(it.sport==="rugby"){const m=s.match(/(\d+)'/);if(m&&+m[1]>=72)return"Ultimi minuti";}
+  if(it.sport==="basket"){const ev=it.ev||{};const m=s.match(/(\d+):(\d+)/);if((ev.period||0)>=4&&m&&+m[1]<2)return ev.period>4?"Supplementare":"Ultimi 2 minuti";if((ev.period||0)>4)return"Supplementare";
+    const a=+(ev.home&&ev.home.score),b=+(ev.away&&ev.away.score);if((ev.period||0)>=4&&Math.abs(a-b)<=5)return"Punto a punto";}
   if(it.sport==="tennis"){const L=it.lines||[];const sets=L.map(l=>String(l.v||"").trim().split(/\s+/));if(sets.length===2){const i=Math.max(sets[0].length,sets[1].length)-1;
-    if(i>=0&&/^6/.test(sets[0][i]||"")&&/^6/.test(sets[1][i]||""))return"TIE-BREAK";}}
-  if(it.sport==="moto"){const m=s.match(/(\d+)\s*\/\s*(\d+)/);if(m&&+m[2]-+m[1]<=3)return"ULTIMI GIRI";if(/ultimo giro|last lap/i.test(s))return"ULTIMO GIRO";}
+    if(i>=0&&/^6/.test(sets[0][i]||"")&&/^6/.test(sets[1][i]||""))return"Tie-break";}}
+  if(it.sport==="moto"){const m=s.match(/(\d+)\s*\/\s*(\d+)/);if(m&&+m[2]-+m[1]<=3)return"Ultimi giri";if(/ultimo giro|last lap/i.test(s))return"Ultimo giro";}
   return"";}
 function autoPick(){const A=todayAll(),I=x=>x.important?1:0;
   const live=A.filter(x=>x.live).sort((a,b)=>(!!hotOf(b)-!!hotOf(a))||(I(b)-I(a))),pre=A.filter(x=>x.state==="pre"&&!x.allDay).sort((a,b)=>(I(b)-I(a))||(new Date(a.date)-new Date(b.date)));
@@ -118,7 +118,7 @@ SL.sports.multi={name:"Vista 2×2",page:true,noHead:true,tickerAs:"home",mount(c
   let sel=SL.store.get(MVK,[]),auto=!sel.length;
   main.innerHTML='<div class="vpage multi">'+
     '<div class="vhead"><div><h1>'+SL.ico("grid")+'Vista 2×2</h1><p class="muted" id="mvSub">Fino a 4 eventi insieme. Quando succede qualcosa il riquadro si accende.</p></div>'+
-      '<div class="vacts"><div class="chips" role="group" aria-label="Scelta degli eventi"><button type="button" class="chip" id="mvAuto" aria-pressed="'+auto+'">AUTOMATICA</button><button type="button" class="chip" id="mvPick" aria-pressed="'+!auto+'">SCELGO IO</button></div><button type="button" class="btn" id="mvHome">← HOME</button></div></div>'+
+      '<div class="vacts"><div class="chips" role="group" aria-label="Scelta degli eventi"><button type="button" class="chip" id="mvAuto" aria-pressed="'+auto+'">AUTOMATICA</button><button type="button" class="chip" id="mvPick" aria-pressed="'+!auto+'">Scelgo io</button></div><button type="button" class="btn" id="mvHome">← Home</button></div></div>'+
     '<div class="mvpick" id="mvPicker" hidden></div>'+
     '<div class="mvgrid" id="mvGrid"></div></div>';
   function ids(){const A=todayAll(),have=new Set(A.map(x=>x.id));return auto?autoPick():sel.filter(id=>have.has(id)).slice(0,4);}
@@ -128,7 +128,7 @@ SL.sports.multi={name:"Vista 2×2",page:true,noHead:true,tickerAs:"home",mount(c
     const g=$("mvGrid");g.className="mvgrid n"+Math.max(1,L.length);
     if(!L.length){g.innerHTML='<div class="empty">'+(SPORTS.some(s=>SL.live.loaded[s])?"Nessun evento oggi da mettere qui. Prova più tardi o scegli tu dalla lista.":"Carico gli eventi di oggi…")+'</div>';return;}
     g.innerHTML=L.map(it=>{const hv=hotOf(it),flash=hot[it.id]&&hot[it.id]>now;
-      return'<div class="mvcell sp-'+it.sport+(hv?" crit":"")+(flash?" flash":"")+'" style="--tc:'+COL[it.sport]+'"><div class="mvtag">'+(flash?'<b class="mvnow">ADESSO</b>':"")+(hv?'<b>'+h(hv)+'</b>':"")+
+      return'<div class="mvcell sp-'+it.sport+(hv?" crit":"")+(flash?" flash":"")+'" style="--tc:'+COL[it.sport]+'"><div class="mvtag">'+(flash?'<b class="mvnow">Adesso</b>':"")+(hv?'<b>'+h(hv)+'</b>':"")+
         (!auto?'<button type="button" class="mvx" data-rm="'+h(it.id)+'" aria-label="Togli dalla vista">✕</button>':"")+'</div>'+SL.homeTile(it,{big:true})+'</div>';}).join("");}
   function drawPicker(){const P=$("mvPicker"),A=todayAll().filter(x=>!x.done).sort((a,b)=>(b.live-a.live)||(new Date(a.date)-new Date(b.date)));
     P.innerHTML='<p class="muted">Tocca fino a 4 eventi di oggi ('+sel.length+'/4):</p><div class="mvlist">'+(A.length?A.map(it=>{const on=sel.indexOf(it.id)>=0;

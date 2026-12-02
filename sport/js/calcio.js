@@ -37,13 +37,13 @@ M.onChange=function(p,it){
   if(hs>ph||as>pa){
     /* chi ha segnato, minuto, rigore o autogol, doppietta/tripletta */
     const g=(b.goals||[]).slice(-1)[0],side=hs>ph?"home":"away",team=b[side].name;let who="",big="GOL";
-    if(g){const n=(b.goals||[]).filter(x=>x.n===g.n&&!x.og).length;who=g.n+" "+g.m+(g.pen?" su rigore":g.og?" (autogol)":"")+(n===2&&!g.og?" · DOPPIETTA":n===3&&!g.og?" · TRIPLETTA":n>3&&!g.og?" · "+n+"° gol":"");big=g.pen?"RIGORE":g.og?"AUTOGOL":n===2?"DOPPIETTA":n>=3?"TRIPLETTA":"GOL";}
+    if(g){const n=(b.goals||[]).filter(x=>x.n===g.n&&!x.og).length;who=g.n+" "+g.m+(g.pen?" su rigore":g.og?" (autogol)":"")+(n===2&&!g.og?" · Doppietta":n===3&&!g.og?" · Tripletta":n>3&&!g.og?" · "+n+"° gol":"");big=g.pen?"Rigore":g.og?"Autogol":n===2?"Doppietta":n>=3?"Tripletta":"GOL";}
     else if(b.last)who=b.last.replace("⚽ ","");
     return{id:"g:"+b.id+":"+E.score(b),big,title:t,text:team+(who?" · "+who:"")+" · "+b.comp,color:"var(--green)"};}
   if(hs<ph||as<pa)return{id:"v:"+b.id+":"+E.score(b),big:"VAR",title:t,text:"Gol annullato · "+b.comp,color:"var(--yellow)"};
-  if(b.home.red+b.away.red>a.home.red+a.away.red)return{id:"r:"+b.id+":"+(b.home.red+b.away.red),big:"ROSSO",title:t,text:"Espulsione · "+b.comp,color:"var(--red)"};
+  if(b.home.red+b.away.red>a.home.red+a.away.red)return{id:"r:"+b.id+":"+(b.home.red+b.away.red),big:"Rosso",title:t,text:"Espulsione · "+b.comp,color:"var(--red)"};
   if(a.state==="pre"&&b.state==="in")return{id:"k:"+b.id,big:"VIA",title:b.home.name+" – "+b.away.name,text:"Calcio d'inizio · "+b.comp,color:"var(--cyan)"};
-  if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"FINALE",title:t,text:b.comp,color:"var(--muted)"};
+  if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"Finale",title:t,text:b.comp,color:"var(--muted)"};
   return null;
 };
 
@@ -79,9 +79,9 @@ const DEFS=[
   {k:"match",n:"Partita",sz:2,hero:true},
   {k:"events",n:"Eventi",sz:2},
   {k:"stats",n:"Statistiche",sz:2},
-  {k:"pitch",n:"Campo · formazioni",sz:2,est:["POSIZIONI SCHEMATICHE","I giocatori sono disposti secondo il modulo e i ruoli ufficiali: il campo non mostra dove si trovano davvero in questo momento."]},
+  {k:"pitch",n:"Campo · formazioni",sz:2,est:["Posizioni schematiche","I giocatori sono disposti secondo il modulo e i ruoli ufficiali: il campo non mostra dove si trovano davvero in questo momento."]},
   {k:"table",n:"Classifica live",sz:2},
-  {k:"momentum",n:"Momentum",sz:2,est:["STIMATO","Indice calcolato dall'app dalla cronaca: tiri, angoli e fuorigioco pesati minuto per minuto. Non è un dato ufficiale."]},
+  {k:"momentum",n:"Momentum",sz:2,est:["Stimato","Indice calcolato dall'app dalla cronaca: tiri, angoli e fuorigioco pesati minuto per minuto. Non è un dato ufficiale."]},
   {k:"shots",n:"Mappa tiri · xG",sz:2,couch:false,est:["xG STIMATO","Le posizioni dei tiri sono quelle ufficiali; l'xG (quanto era facile segnare) è stimato dall'app su distanza e angolo dalla porta, non è il dato ufficiale."]},
   {k:"cronaca",n:"Cronaca",sz:2,couch:false},
   {k:"multi",n:"Multi-partita live",sz:2}
@@ -110,7 +110,7 @@ function mountHub(ctx){
       S.f=v;SL.setQuiet({f:v==="all"?"":v});drawChips();draw();}));};
   drawChips();
   r2.innerHTML='<div class="chips onlyf" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'">★ Preferiti</button></div>'+
-    '<button type="button" class="btn pri" id="chubAll">TUTTE LE SEZIONI E DIRETTA TV →</button>';
+    '<button type="button" class="btn pri" id="chubAll">Tutte le sezioni e Diretta TV →</button>';
   r2.addEventListener("click",e=>{const b=e.target.closest("[data-only]");if(b){S.only=S.only===b.dataset.only?"":b.dataset.only;SL.store.set("calcio.only",S.only);
       r2.querySelectorAll("[data-only]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.only===S.only)));draw();return;}
     if(e.target.closest("#chubAll"))SL.go({c:S.f!=="all"?S.f:"ita.1"});});
@@ -132,7 +132,7 @@ function mountHub(ctx){
     const tm=(t,w)=>'<span class="cr-tm'+(ev.done&&!t.winner&&ev[w==="home"?"away":"home"].winner?" l":"")+'"><img src="'+h(t.logo)+'" alt="" loading="lazy"><span class="cr-n">'+h(t.name)+(t.red?'<i class="rcard"></i>':"")+'</span>'+(sc?"":rk(t))+'<b class="cr-s">'+(sc?h(t.score):"")+'</b></span>';
     const sl=E.scoreLine(ev);
     return'<button type="button" class="crow'+(ev.live?" live":"")+(it.important?" fav":"")+'" data-go="'+h(JSON.stringify(it.go))+'">'+
-      '<span class="cr-t">'+(ev.live?'<i class="dot"></i>'+h(ev.clock||"LIVE"):ev.done?"FINALE":h(SL.fmtTime(ev.date)))+'</span>'+
+      '<span class="cr-t">'+(ev.live?'<i class="dot"></i>'+h(ev.clock||"Live"):ev.done?"Finale":h(SL.fmtTime(ev.date)))+'</span>'+
       '<span class="cr-m"><small class="cr-c">'+h(ev.comp)+(ev.venue?" · "+h(ev.venue):"")+'</small>'+tm(ev.home,"home")+tm(ev.away,"away")+(sl?'<span class="cr-sc">'+sl+'</span>':"")+'</span></button>';};
   function drawLists(){const all=[];HUBDAYS.forEach(d=>{const L=dayList(d);if(L)L.forEach(x=>all.push(x));});
     const seen=new Set(),A=all.filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true;});
@@ -316,7 +316,7 @@ M.mount=function(ctx){
       s+='<div class="stat"><span class="v">'+h(da)+'</span><span class="lab">'+h(lab)+(k==="xg"&&!off?" *":"")+'</span><span class="v r">'+h(db)+'</span><div class="bar"><i style="width:'+(a/tot*100).toFixed(1)+'%;background:'+T.ch+'"></i><i style="width:'+(b/tot*100).toFixed(1)+'%;background:'+T.ca+'"></i></div></div>';});
     c.body.innerHTML='<div class="legend" style="margin:0 0 10px"><span><i style="background:'+T.ch+'"></i>'+h(T.hn)+'</span><span><i style="background:'+T.ca+'"></i>'+h(T.an)+'</span></div><div class="stats2">'+s+'</div>'+(off?'<p class="note">xG ufficiale (LiveScore)'+(S.ls.per.length>1?' · per tempo: '+S.ls.per.map((q,i)=>(i+1)+'° '+(q.h==null?"–":(+q.h).toFixed(2))+'–'+(q.a==null?"–":(+q.a).toFixed(2))).join(", "):"")+'.</p>':'<p class="note">* xG stimato: calcolato da noi su posizione e angolo dei tiri, non è il dato ufficiale.</p>');
     c.sub(T.hn+" – "+T.an);
-    c.tag("est",s.indexOf(" *<")>=0?["IN PARTE STIMATO","Statistiche ufficiali, tranne l'xG (*) che è stimato dall'app su posizione e angolo dei tiri."]:null);
+    c.tag("est",s.indexOf(" *<")>=0?["In parte stimato","Statistiche ufficiali, tranne l'xG (*) che è stimato dall'app su posizione e angolo dei tiri."]:null);
   }
 
   /* tiri ed xG stimato (modello semplice: distanza e angolo della porta) */
@@ -433,7 +433,7 @@ M.mount=function(ctx){
         (m.r?'<rect x="-3.9" y="-3.6" width="1.5" height="2.1" fill="#ef4444" rx=".2"/>':m.y?'<rect x="-3.9" y="-3.6" width="1.5" height="2.1" fill="#f2c230" rx=".2"/>':"")+
         (m.out?'<text x="2.5" y="3.4" font-size="2" fill="#ef4444" class="svgtxt">▼'+h(m.out)+'</text>':"")+'</g>';});
     const bench=(L,mkr)=>L?L.bench.map(p=>{const a=p.athlete||{},m=mkr[a.displayName]||{};return'<div'+(m.inn?' class="in"':"")+'>'+h((p.jersey||"")+" "+(a.displayName||""))+(m.inn?" ▲"+h(m.inn):"")+(m.g?" "+SL.ico("calcio"):"")+'</div>';}).join(""):"";
-    c.body.innerHTML=V.pitch(s,{label:"Formazioni"})+'<div class="bench"><div><h3 data-h4>PANCHINA '+h(T.hn.toUpperCase())+'</h3>'+bench(LH,mk)+'</div><div><h3 data-h4>PANCHINA '+h(T.an.toUpperCase())+'</h3>'+bench(LA,mk)+'</div></div>';
+    c.body.innerHTML=V.pitch(s,{label:"Formazioni"})+'<div class="bench"><div><h3 data-h4>Panchina '+h(T.hn)+'</h3>'+bench(LH,mk)+'</div><div><h3 data-h4>Panchina '+h(T.an)+'</h3>'+bench(LA,mk)+'</div></div>';
   }
   function contrast(hex){const n=parseInt(String(hex).slice(1),16);const l=.299*(n>>16)+.587*(n>>8&255)+.114*(n&255);return l>150?"#0b0f19":"#ffffff";}
   async function draw3D(c,P,mk,T){
@@ -525,7 +525,7 @@ M.mount=function(ctx){
     if(live.length)rows.sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.off-b.off);
     const n=rows.length;
     c.sub((g.name&&groups.length>1?g.name+" · ":"")+(live.length?"proiezione live":"ufficiale"));
-    c.tag("est",live.length?["PROVVISORIA","Classifica ricalcolata dall'app con i risultati delle partite in corso: diventa ufficiale a fine partita."]:null);
+    c.tag("est",live.length?["Provvisoria","Classifica ricalcolata dall'app con i risultati delle partite in corso: diventa ufficiale a fine partita."]:null);
     c.body.innerHTML='<div class="scroll cstw"><table class="tbl srt cst" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>G</th><th class="c-w">V</th><th class="c-w">N</th><th class="c-w">P</th><th class="c-g">GF:GS</th><th>DR</th><th>PT</th></tr></thead><tbody>'+
       rows.map((r,i)=>{const pos=i+1,mv=live.length?r.off-pos:0,me=ev&&(r.id===ev.home.id||r.id===ev.away.id);
         return'<tr class="'+[zone(lg,pos,n),r.live!=null?"liv":"",me?"me":""].join(" ")+'"><td>'+pos+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+'</span>':"")+'</td><td class="l"><span class="tn">'+(r.logo?'<img class="logo-t" src="'+h(r.logo)+'" alt="" loading="lazy">':"")+'<span class="nmw"><span class="nm'+(/ /.test(r.s||r.n)?" nm2":"")+'" title="'+h(r.n)+'">'+(r.s&&r.s!==r.n?'<span class="nl">'+h(r.n)+'</span><span class="ns">'+h(r.s)+'</span>':h(r.n))+'</span>'+(r.live!=null?' <span class="tag live" style="padding:1px 5px" title="Risultato in corso">'+h(r.live)+'</span>':"")+'</span>'+SL.star("calcio","team",r.id,r.n)+'</span></td><td>'+r.gp+'</td><td class="c-w">'+r.w+'</td><td class="c-w">'+r.d+'</td><td class="c-w">'+r.l+'</td><td class="c-g">'+r.gf+':'+r.ga+'</td><td>'+V.sgn(r.gf-r.ga)+'</td><td><b>'+r.pts+'</b></td></tr>';}).join("")+'</tbody></table></div>'+

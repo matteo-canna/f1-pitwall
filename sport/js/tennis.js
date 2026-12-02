@@ -8,7 +8,7 @@ const BASE_OF=t=>SL.ESPN+"tennis/"+(t==="wta"?"wta":"atp")+"/";
 const W1000=/Qatar|Doha|Dubai|Indian Wells|BNP Paribas Open|Miami Open|Madrid|Internazionali BNL|Italian Open|National Bank Open|Omnium Banque|Canadian Open|Cincinnati|China Open|Wuhan/i;
 const M1000=/Indian Wells|BNP Paribas Open|Miami Open|Monte[- ]Carlo|Madrid|Internazionali BNL|Italian Open|National Bank Open|Canadian Open|Omnium Banque|Cincinnati|Western & Southern|Shanghai|Paris Masters|Rolex Paris/i;
 const M500=/ABN Amro|Rio Open|Abierto Mexicano|Mexican Open|Dubai|Qatar ExxonMobil|Barcelona|Halle|Terra Wortmann|Queen'?s|cinch|HSBC Championships|Hamburg|Mubadala Citi DC|Washington|China Open|Kinoshita|Japan Open|Erste Bank|Vienna|Swiss Indoors|Basel/i;
-M.cat=e=>e.major?{k:"slam",n:"SLAM"}:e._tour==="wta"?(/WTA Finals/i.test(e.name)?{k:"fin",n:"WTA FINALS"}:W1000.test(e.name)?{k:"1000",n:"WTA 1000"}:/Billie Jean King|United Cup/i.test(e.name)?{k:"team",n:"A SQUADRE"}:{k:"wta",n:"WTA"}):/ATP Finals/i.test(e.name)?{k:"fin",n:"FINALS"}:M1000.test(e.name)?{k:"1000",n:"MASTERS 1000"}:/Next Gen/i.test(e.name)?{k:"ng",n:"NEXT GEN"}:M500.test(e.name)?{k:"500",n:"ATP 500"}:/United Cup|Laver Cup|Davis/i.test(e.name)?{k:"team",n:"A SQUADRE"}:{k:"250",n:"ATP 250"};
+M.cat=e=>e.major?{k:"slam",n:"Slam"}:e._tour==="wta"?(/WTA Finals/i.test(e.name)?{k:"fin",n:"WTA Finals"}:W1000.test(e.name)?{k:"1000",n:"WTA 1000"}:/Billie Jean King|United Cup/i.test(e.name)?{k:"team",n:"A squadre"}:{k:"wta",n:"WTA"}):/ATP Finals/i.test(e.name)?{k:"fin",n:"Finals"}:M1000.test(e.name)?{k:"1000",n:"Masters 1000"}:/Next Gen/i.test(e.name)?{k:"ng",n:"Next Gen"}:M500.test(e.name)?{k:"500",n:"ATP 500"}:/United Cup|Laver Cup|Davis/i.test(e.name)?{k:"team",n:"A squadre"}:{k:"250",n:"ATP 250"};
 const big=c=>c.k==="slam"||c.k==="1000"||c.k==="fin";
 const isIta=a=>a&&(/\/ita\.png/i.test(SL.flagUrl(a.flag))||/^Italy$/i.test(SL.flagAlt(a))||a.citizenshipCountry==="ITA");
 
@@ -40,7 +40,7 @@ async function points(ms){const L=SL.ls,live=ms.filter(m=>m.live);if(!L||!L.ok()
       m.p.forEach((pl,i)=>{const k=p.swap?2-i:i+1,g=e["Tr"+k+"G"];pl.pt=g!=null&&g!==""?String(g):"0";if(e.Esrv)pl.serve=e.Esrv===k;});m.lsPt=true;});}catch(e){}}
 const setsStr=m=>m.p.map(p=>p.sets.map(s=>s.v).join(" ")).join(" | ");
 function item(m){const lose=i=>m.done&&!m.p[i].winner&&m.p[1-i]&&m.p[1-i].winner;
-  return{id:"tennis:"+m.id,sport:"tennis",comp:(m.tour==="wta"?"WTA · ":"")+m.tourn+(m.round?" · "+m.round:""),date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.status,tbd:m.state==="pre"&&!m.timeValid,important:m.important,m,
+  return{id:"tennis:"+m.id,sport:"tennis",comp:(m.tour==="wta"?"WTA · ":"")+m.tourn+(m.round?" · "+m.round:""),date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"Live":m.status,tbd:m.state==="pre"&&!m.timeValid,important:m.important,m,
     sig:setsStr(m)+"|"+m.p.map(p=>p.pt||"").join("-")+"|"+m.state,
     lines:m.p.map((p,i)=>({n:(p.seed?"("+p.seed+") ":"")+p.name,img:p.flag,ita:p.ita,v:p.sets.map(s=>s.v).join(" ")+(m.lsPt&&m.live?" · "+p.pt:""),lose:lose(i)})),
     foot:[m.cat.n,m.court].filter(Boolean).join(" · "),go:{sport:"tennis",tour:m.tour==="wta"?"wta":"",t:m.tid,e:m.id}};}
@@ -54,7 +54,7 @@ M.homeFeed=async function(day,ttl){
   return mine.map(item).concat(DC.filter(x=>!(espnBjk&&x.go&&x.go.tour==="bjk")));};
 M.onChange=function(p,it){const a=p.m,b=it.m;const nm=b.p.map(x=>x.name).join(" – ");
   const score=b.p[0].sets.map((s,i)=>s.v+"-"+((b.p[1].sets[i]||{}).v||0)).join(" ");
-  if(a.state!=="post"&&b.state==="post"){const w=b.p.find(x=>x.winner);return{id:"w:"+b.id,big:w&&w.ita?"VINCE":"FINE",icon:w&&w.ita?"ita":"tennis",title:w?w.name+" vince":nm,text:score+" · "+b.tourn+" "+b.round,color:w&&w.ita?"var(--ita)":"var(--yellow)"};}
+  if(a.state!=="post"&&b.state==="post"){const w=b.p.find(x=>x.winner);return{id:"w:"+b.id,big:w&&w.ita?"Vince":"Fine",icon:w&&w.ita?"ita":"tennis",title:w?w.name+" vince":nm,text:score+" · "+b.tourn+" "+b.round,color:w&&w.ita?"var(--ita)":"var(--yellow)"};}
   const na=a.p[0].sets.length,nb=b.p[0].sets.length;
   if(nb>na&&na>0){const i=na-1,w=(b.p[0].sets[i]||{}).v>(b.p[1].sets[i]||{}).v?b.p[0]:b.p[1];return{id:"s:"+b.id+":"+na,big:"SET",title:w.name+" vince il "+na+"° set",text:score+" · "+b.tourn,color:"var(--yellow)"};}
   if(a.state==="pre"&&b.state==="in")return{id:"k:"+b.id,big:"VIA",title:nm,text:b.tourn+" · "+b.round+(b.court?" · "+b.court:""),color:"var(--cyan)"};
@@ -122,10 +122,10 @@ M.mount=function(ctx){
       const p=ms.find(m=>m.live&&m.ita)||ms.find(m=>m.live)||ms.find(m=>m.ita&&!m.done)||pre.find(m=>SL.dayKey(m.date)===today)||ms.filter(m=>m.done).sort((a,b)=>new Date(b.date)-new Date(a.date))[0]||pre[0]||ms[0];S.sel=p?p.id:"";}
     r1.innerHTML="";
     r1.appendChild(UI.chips([UI.liveChip("tennis")].concat(S.evs.filter(e=>e._tour===TOUR).map(e=>{const c=M.cat(e);return{k:String(e.id),n:e.name.replace(/ presented by.*$/i,"")+" · "+c.n,live:S.matches.some(m=>m.tid===String(e.id)&&m.live)};})),S.t,v=>{S.t=v;S.sel="";SL.setQuiet({t:v,e:""});load();}));
-    const ev=T();r2.innerHTML=isLive()?'<span class="tag live">LIVE</span> <span class="muted">Solo le partite in corso adesso, in tutti i tornei ATP e WTA.</span>':ev?'<span class="tag'+(big(M.cat(ev))?" big":"")+'">'+h(M.cat(ev).n)+'</span><span class="muted">'+h([SL.fmtDay(ev.date)+(ev.endDate?" – "+SL.fmtDay(ev.endDate):""),ev.venue&&ev.venue.displayName].filter(Boolean).join(" · "))+'</span>':'<span class="muted">Nessun torneo '+TT+' in corso questa settimana.</span>';
+    const ev=T();r2.innerHTML=isLive()?'<span class="tag live">Live</span> <span class="muted">Solo le partite in corso adesso, in tutti i tornei ATP e WTA.</span>':ev?'<span class="tag'+(big(M.cat(ev))?" big":"")+'">'+h(M.cat(ev).n)+'</span><span class="muted">'+h([SL.fmtDay(ev.date)+(ev.endDate?" – "+SL.fmtDay(ev.endDate):""),ev.venue&&ev.venue.displayName].filter(Boolean).join(" · "))+'</span>':'<span class="muted">Nessun torneo '+TT+' in corso questa settimana.</span>';
     drawToday();drawMatch();drawDraw();drawIta();}
   const tm=(m,selc)=>{const lose=i=>m.done&&!m.p[i].winner;const n=Math.max(...m.p.map(p=>p.sets.length),0);
-    return'<div role="button" tabindex="0" class="tmatch'+(m.ita?" ita":"")+(m.id===S.sel?" sel":"")+'" data-m="'+m.id+'"><span class="hd">'+(m.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(m.round)+'</span><span>'+h(m.court)+'</span><span style="margin-left:auto">'+h(m.live?(m.period?m.period+"° set":""):m.status)+'</span></span>'+
+    return'<div role="button" tabindex="0" class="tmatch'+(m.ita?" ita":"")+(m.id===S.sel?" sel":"")+'" data-m="'+m.id+'"><span class="hd">'+(m.live?'<span class="tag live">Live</span>':"")+'<span>'+h(m.round)+'</span><span>'+h(m.court)+'</span><span style="margin-left:auto">'+h(m.live?(m.period?m.period+"° set":""):m.status)+'</span></span>'+
       m.p.map((p,i)=>'<span class="pl '+(lose(i)?"l":"w")+'">'+(m.live&&p.serve?'<i class="dsrv" title="al servizio" aria-label="al servizio"></i>':"")+(p.flag?'<img class="flag" src="'+h(p.flag)+'" alt="'+h(p.cc)+'" loading="lazy">':"")+'<span>'+(p.seed?'<span class="dim">('+p.seed+')</span> ':"")+h(p.name)+(p.winner?" ✓":"")+'</span>'+SL.star("tennis","player",p.id,p.name)+'</span><span class="sets">'+Array.from({length:n},(_,k)=>{const s=p.sets[k]||{};return'<b class="'+(s.w?"w":"l")+'">'+h(s.v==null?"":s.v)+(s.tb!=null?'<sup>'+h(s.tb)+'</sup>':"")+'</b>';}).join("")+(m.live&&m.lsPt?'<b class="dpt" title="punti nel game in corso">'+h(p.pt||"0")+'</b>':"")+'</span>').join("")+'</div>';};
   function drawToday(){const c=cards.today;const today=SL.dayKey(Date.now());
     if(isLive()){let L=S.matches.filter(m=>m.type===S.type&&(m.live||(m.id===S.sel&&m.done)));
@@ -144,10 +144,10 @@ M.mount=function(ctx){
     if(!m){c.body.innerHTML=UI.empty(isLive()?"Nessuna partita in corso adesso: appena ne inizia una compare qui.":"Scegli una partita.");c.sub("");return;}
     const n=Math.max(...m.p.map(p=>p.sets.length),1);
     const rk=id=>{const r=S.rank&&S.rank.find(x=>String(x.athlete&&x.athlete.id)===id);return r?"N. "+r.current+" "+TT:"";};
-    let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag'+(m.big?" big":"")+'">'+h(m.cat.n)+'</span><span class="muted">'+h([m.tourn,m.round,m.court].filter(Boolean).join(" · "))+'</span>'+(m.live?'<span class="tag live">LIVE</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';
+    let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag'+(m.big?" big":"")+'">'+h(m.cat.n)+'</span><span class="muted">'+h([m.tourn,m.round,m.court].filter(Boolean).join(" · "))+'</span>'+(m.live?'<span class="tag live">Live</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';
     const gm=m.live&&m.lsPt;
-    s+='<table class="tbl dc-big" style="font-size:1.2em"><thead><tr><th class="l">Giocatore</th>'+Array.from({length:n},(_,i)=>'<th>SET '+(i+1)+'</th>').join("")+(gm?'<th>GAME</th>':"")+'</tr></thead><tbody>'+
-      m.p.map(p=>'<tr class="'+(p.ita?"ita":"")+'"><td class="l"><span class="tn" style="max-width:none">'+(m.live&&p.serve?'<i class="dsrv" title="al servizio" aria-label="al servizio"></i>':"")+(p.flag?'<img class="flag" src="'+h(p.flag)+'" alt="">':"")+'<b>'+h(p.name)+'</b>'+(p.seed?' <span class="dim">('+p.seed+')</span>':"")+(p.winner?' <span class="tag ok">VINCE</span>':"")+' <span class="dim">'+h(rk(p.id))+'</span>'+SL.star("tennis","player",p.id,p.name)+'</span></td>'+
+    s+='<table class="tbl dc-big" style="font-size:1.2em"><thead><tr><th class="l">Giocatore</th>'+Array.from({length:n},(_,i)=>'<th>SET '+(i+1)+'</th>').join("")+(gm?'<th>Game</th>':"")+'</tr></thead><tbody>'+
+      m.p.map(p=>'<tr class="'+(p.ita?"ita":"")+'"><td class="l"><span class="tn" style="max-width:none">'+(m.live&&p.serve?'<i class="dsrv" title="al servizio" aria-label="al servizio"></i>':"")+(p.flag?'<img class="flag" src="'+h(p.flag)+'" alt="">':"")+'<b>'+h(p.name)+'</b>'+(p.seed?' <span class="dim">('+p.seed+')</span>':"")+(p.winner?' <span class="tag ok">Vince</span>':"")+' <span class="dim">'+h(rk(p.id))+'</span>'+SL.star("tennis","player",p.id,p.name)+'</span></td>'+
         Array.from({length:n},(_,i)=>{const s2=p.sets[i]||{};return'<td class="setnum" style="font-size:1.6em;line-height:1;'+(s2.w||(m.live&&i===n-1)?"":"color:var(--muted)")+'">'+h(s2.v==null?"":s2.v)+(s2.tb!=null?'<sup style="font-size:.5em">'+h(s2.tb)+'</sup>':"")+'</td>';}).join("")+(gm?'<td class="setnum dpt" style="font-size:1.6em;line-height:1">'+h(p.pt||"0")+'</td>':"")+'</tr>').join("")+'</tbody></table>';
     if(m.note)s+='<p class="note">'+h(m.note.replace(/\bbt\b/g,"batte").replace(/\bleads\b/g,"conduce su").replace(/\btrails\b/g,"insegue").replace(/\bret\.?/gi,"ritiro"))+'</p>';
     if(m.state==="pre")s+='<p class="note">'+(m.timeValid?'Inizio previsto '+h(SL.when(m.date))+' · tra <b class="cdown">'+h(SL.countdown(new Date(m.date)-Date.now()))+'</b>':"Orario da definire: dipende dagli incontri precedenti sullo stesso campo.")+'</p>';
@@ -163,7 +163,7 @@ M.mount=function(ctx){
     const R=d&&d.rankings&&d.rankings[0]&&d.rankings[0].ranks;if(!R){c.body.innerHTML=UI.empty("Ranking non disponibile.");return;}
     S.rank=R;drawIta();drawMatch();
     c.sub((d.rankings[0].headline||"").replace(/(ATP|WTA): Week/,"settimana"));
-    c.body.innerHTML='<div class="scroll"><table class="tbl trank srt" data-sk="rank"><thead><tr><th>#</th><th></th><th class="l">Giocatore</th><th>PUNTI</th><th>ETÀ</th></tr></thead><tbody>'+R.slice(0,100).map(r=>{const a=r.athlete||{},mv=(r.previous||r.current)-r.current;
+    c.body.innerHTML='<div class="scroll"><table class="tbl trank srt" data-sk="rank"><thead><tr><th>#</th><th></th><th class="l">Giocatore</th><th>Punti</th><th>ETÀ</th></tr></thead><tbody>'+R.slice(0,100).map(r=>{const a=r.athlete||{},mv=(r.previous||r.current)-r.current;
       return'<tr class="'+(isIta(a)?"ita":"")+(SL.fav.has(SL.fav.key("tennis","player",String(a.id)))?" me":"")+'"><td>'+r.current+'</td><td>'+(mv?'<span class="'+(mv>0?"up":"dn")+'">'+(mv>0?"▲":"▼")+Math.abs(mv)+'</span>':'<span class="dim">–</span>')+'</td><td class="l"><span class="tn" style="max-width:none">'+(SL.flagUrl(a.flag)?'<img class="flag" src="'+h(SL.flagUrl(a.flag))+'" alt="'+h(SL.flagAlt(a))+'">':"")+'<span class="nm">'+h(a.displayName||"")+'</span>'+SL.star("tennis","player",String(a.id),a.displayName||"")+'</span></td><td>'+Number(r.points||0).toLocaleString("it-IT")+'</td><td>'+h(a.age||"")+'</td></tr>';}).join("")+'</tbody></table></div>';}
   function drawIta(){const c=cards.ita;if(!S.rank){c.body.innerHTML=SL.skel("table");return;}
     const I=S.rank.filter(r=>isIta(r.athlete));
@@ -171,7 +171,7 @@ M.mount=function(ctx){
     c.body.innerHTML='<div style="display:flex;flex-direction:column;gap:6px">'+I.map(r=>{const a=r.athlete,id=String(a.id);
       const ms=S.matches.filter(m=>m.p.some(p=>p.id===id)&&m.type==="S").sort((x,y)=>new Date(y.date)-new Date(x.date));const live=ms.find(m=>m.live),nx=ms.find(m=>m.state==="pre"),last=ms.find(m=>m.done);
       const opp=m=>{const o=m.p.find(p=>p.id!==id);return o?o.name:"";};
-      const info=live?'<span class="tag live">IN CAMPO</span> vs '+h(opp(live)):nx?"Prossima: vs "+h(opp(nx))+" · "+h(nx.status):last?(last.p.find(p=>p.id===id).winner?"Ha battuto ":"Ha perso con ")+h(opp(last))+" · "+h(last.round):"";
+      const info=live?'<span class="tag live">In campo</span> vs '+h(opp(live)):nx?"Prossima: vs "+h(opp(nx))+" · "+h(nx.status):last?(last.p.find(p=>p.id===id).winner?"Ha battuto ":"Ha perso con ")+h(opp(last))+" · "+h(last.round):"";
       return'<div class="tmatch ita" style="grid-template-columns:auto 1fr auto"><b style="font:900 calc(22*var(--u))/1 var(--f-display);min-width:42px">'+r.current+'</b><span class="pl w"><span>'+h(a.displayName)+'</span>'+SL.star("tennis","player",id,a.displayName)+'</span><span class="muted">'+Number(r.points||0).toLocaleString("it-IT")+' pt</span>'+(info?'<span class="hd" style="grid-column:1/-1">'+info+'</span>':"")+'</div>';}).join("")+'</div>';}
   async function loadCal(){const c=cards.cal,y=new Date().getFullYear();
     const [a,b]=await Promise.all([SL.tryGet(BASE+"scoreboard?dates="+y,{ttl:864e5}),SL.tryGet(BASE+"scoreboard?dates="+(y+1),{ttl:864e5})]);

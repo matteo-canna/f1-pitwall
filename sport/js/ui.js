@@ -42,8 +42,8 @@ UI.mount=function(main,defs){
   const extra=document.createElement("div");extra.style.gridColumn="1/-1";extra.className="row";
   if(!solo){
     let s="";
-    if(hiddenCouch)s+='<button type="button" class="btn" id="couchAll">＋ ALTRE SEZIONI ('+hiddenCouch+')</button>';
-    else if(couch&&all)s+='<button type="button" class="btn" id="couchLess">－ SOLO LE PRINCIPALI</button>';
+    if(hiddenCouch)s+='<button type="button" class="btn" id="couchAll">＋ Altre sezioni ('+hiddenCouch+')</button>';
+    else if(couch&&all)s+='<button type="button" class="btn" id="couchLess">－ Solo le principali</button>';
     extra.innerHTML=s;}
   if(extra.innerHTML)main.appendChild(extra);
   extra.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -96,8 +96,8 @@ UI.tagsTick=function(){
     /* fonte ferma: c'era una risposta buona, l'ultima richiesta è fallita e sono passati più di 45 s */
     const hosts=c.def.src||UI.pageSrc||[];let worst=null;
     hosts.forEach(hs=>{const S=SL.src&&SL.src[hs];if(S&&S.ok===false&&S.okT&&now-S.okT>45000&&(!worst||S.okT<worst.S.okT))worst={hs,S};});
-    c.tag("stale",worst?["NON AGGIORNATO · "+agoT(worst.S.okT),(SRCN[worst.hs]||worst.hs)+" non risponde ("+(worst.S.msg||"errore")+"): qui vedi gli ultimi dati ricevuti alle "+SL.fmtTime(new Date(worst.S.okT).toISOString())+". Riprovo da solo; lo stato delle fonti è in ⚙ Impostazioni."]:null);
-    c.tag("sync",sync?["IN RITARDO "+sync+" s","TV SYNC acceso: i dati arrivano "+sync+" secondi dopo, per non anticiparti quello che vedi in TV. Si cambia dal pulsante TV SYNC."]:null);});
+    c.tag("stale",worst?["Non aggiornato · "+agoT(worst.S.okT),(SRCN[worst.hs]||worst.hs)+" non risponde ("+(worst.S.msg||"errore")+"): qui vedi gli ultimi dati ricevuti alle "+SL.fmtTime(new Date(worst.S.okT).toISOString())+". Riprovo da solo; lo stato delle fonti è in ⚙ Impostazioni."]:null);
+    c.tag("sync",sync?["In ritardo "+sync+" s","TV SYNC acceso: i dati arrivano "+sync+" secondi dopo, per non anticiparti quello che vedi in TV. Si cambia dal pulsante TV SYNC."]:null);});
 };
 
 /* ---------- sezioni senza dati: si nascondono da sole e finiscono, raggruppate, in una fila di pulsanti
@@ -116,7 +116,7 @@ UI.watchEmpty=function(cards,solo){
       if(hide!==!!c.autoHidden){c.autoHidden=hide;c.el.hidden=hide;changed=true;}
       /* sezione riaccesa ma ancora vuota: pulsante per rimetterla nella fila */
       let x=c.tools.querySelector(".unforce");
-      if(!solo&&empty&&on){if(!x){x=document.createElement("button");x.type="button";x.className="unforce";x.title="Nascondi finché non ci sono dati";x.textContent="NASCONDI SE VUOTA";
+      if(!solo&&empty&&on){if(!x){x=document.createElement("button");x.type="button";x.className="unforce";x.title="Nascondi finché non ci sono dati";x.textContent="Nascondi se vuota";
         x.addEventListener("click",e=>{e.stopPropagation();UI.setForced(UI.forced().filter(k=>k!==c.def.k));apply();});c.tools.appendChild(x);}}
       else if(x)x.remove();
       c.el.classList.toggle("is-empty",empty);});
@@ -177,9 +177,9 @@ UI.menu=function(c,at){
   /* Diretta TV: il menu porta anche servizio e comandi della diretta, e sta sopra al video (fuori dalla sezione) */
   const P=c.menuTop||null,full=c.el.classList.contains("full");
   const cur=sgl?SCR.sglCardCur(c.def.k):solo?SCR.soloCur(c.def.k):+c.el.dataset.sz,m=document.createElement("div");m.className="menu";m.setAttribute("role","menu");m._c=c;
-  const fullB=P?(full?'<button type="button" data-a="unfull">✕ RIDUCI LA SEZIONE</button>':'<button type="button" data-a="full" title="La sezione della Diretta TV occupa tutta la finestra">⤢ SEZIONE A TUTTA PAGINA</button>'):'<button type="button" data-a="full">⛶ SCHERMO INTERO</button>';
+  const fullB=P?(full?'<button type="button" data-a="unfull">✕ Riduci la sezione</button>':'<button type="button" data-a="full" title="La sezione della Diretta TV occupa tutta la finestra">⤢ Sezione a tutta pagina</button>'):'<button type="button" data-a="full">⛶ Schermo intero</button>';
   const std=c.def.fixed&&!sgl&&!solo?fullB:[1,2,3].map(v=>'<button type="button" data-sz="'+v+'" aria-pressed="'+(cur===v)+'">'+SZN[v]+'</button>').join("")+
-    (P?fullB:'<button type="button" data-a="full">⛶ INTERO</button>')+(SL.solo||sgl||solo||P?"":'<button type="button" data-a="hide">NASCONDI</button>');
+    (P?fullB:'<button type="button" data-a="full">⛶ Intero</button>')+(SL.solo||sgl||solo||P?"":'<button type="button" data-a="hide">Nascondi</button>');
   let sec=m;
   if(P){m.classList.add("tvmenu");m.setAttribute("aria-label","Diretta TV");m.appendChild(P);
     sec=document.createElement("div");sec.className="tvm-sec";sec.innerHTML='<span class="tvp-h">Sezione</span>'+std;m.appendChild(sec);}
@@ -209,7 +209,7 @@ UI.menu=function(c,at){
 };
 UI.enterFull=function(c){c.el.classList.add("full");document.body.classList.add("has-full");
   if(c.menuTop){c.el.querySelector(".mbtn").focus();SL.emit("resize");return;} /* Diretta TV: si esce dal ⋯ o con Esc */
-  let x=c.el.querySelector(".xfull");if(!x){x=document.createElement("button");x.type="button";x.className="btn xfull";x.textContent="✕ ESCI";x.addEventListener("click",()=>UI.exitFull(c.el));c.tools.appendChild(x);}
+  let x=c.el.querySelector(".xfull");if(!x){x=document.createElement("button");x.type="button";x.className="btn xfull";x.textContent="✕ Esci";x.addEventListener("click",()=>UI.exitFull(c.el));c.tools.appendChild(x);}
   x.hidden=false;x.focus();SL.emit("resize");};
 UI.exitFull=function(el){el.classList.remove("full");document.body.classList.remove("has-full");const x=el.querySelector(".xfull");if(x)x.hidden=true;SL.emit("resize");el.querySelector(".mbtn").focus({preventScroll:true});};
 /* bottoni a segmenti dentro l'intestazione della scheda */
@@ -249,7 +249,7 @@ UI.chips=function(items,cur,on,extraCls){const w=document.createElement("div");w
 UI.liveCount=sport=>(SL.live.bySport[sport]||[]).filter(x=>x.live).length;
 UI.liveChip=sport=>({k:"live",n:"Live ora",hot:sport,c:UI.liveCount(sport)});
 UI.refreshLiveChips=()=>document.querySelectorAll(".chip.hot[data-sp]").forEach(b=>{const n=UI.liveCount(b.dataset.sp);const el=b.querySelector(".n");if(el)el.textContent=n;b.classList.toggle("zero",!n);});
-UI.liveNote=t=>{const s=document.createElement("span");s.className="muted";s.innerHTML='<span class="tag live">LIVE</span> '+h(t);return s;};
+UI.liveNote=t=>{const s=document.createElement("span");s.className="muted";s.innerHTML='<span class="tag live">Live</span> '+h(t);return s;};
 /* con la Diretta TV in pagina, la barra di competizioni e partite le si affianca a destra */
 UI.dock=(sub,main)=>{if(!SL.solo&&main.querySelector('.card[data-k="tv"]:not([hidden])')){sub.classList.add("ingrid");main.prepend(sub);if(main.classList.contains("masonry"))UI.pack(main);}};
 UI.daynav=function(off,on){const w=document.createElement("div");w.className="daynav";const d=SL.addDays(Date.now(),off);
@@ -272,9 +272,9 @@ UI.openSettings=function(){
   $("setSound").checked=!!S.sound;$("setSound").onchange=e=>{S.sound=e.target.checked;SL.saveSettings();};
   couchNow();favRender();
   const ext=SL.ext(),dat=SL.extData();
-  $("extState").innerHTML=ext?((+dat||0)>=2?'<span class="tag ok">ESTENSIONE ATTIVA '+h(ext)+'</span> Diretta TV nel riquadro, dati moto e Coppa Davis in tempo reale.':
-    dat?'<span class="tag big">ESTENSIONE DA AGGIORNARE '+h(ext)+'</span> Funzionano Diretta TV e dati moto; per la <b>Coppa Davis in tempo reale</b> scarica la versione nuova qui sotto e premi ↻ in chrome://extensions.':
-    '<span class="tag big">ESTENSIONE VECCHIA '+h(ext)+'</span> Funziona la Diretta TV, ma per i dati moto e la Coppa Davis aggiornala con lo zip qui sotto.'):'<span class="tag">ESTENSIONE NON INSTALLATA</span>';
+  $("extState").innerHTML=ext?((+dat||0)>=2?'<span class="tag ok">Estensione attiva '+h(ext)+'</span> Diretta TV nel riquadro, dati moto e Coppa Davis in tempo reale.':
+    dat?'<span class="tag big">Estensione da aggiornare '+h(ext)+'</span> Funzionano Diretta TV e dati moto; per la <b>Coppa Davis in tempo reale</b> scarica la versione nuova qui sotto e premi ↻ in chrome://extensions.':
+    '<span class="tag big">Estensione vecchia '+h(ext)+'</span> Funziona la Diretta TV, ma per i dati moto e la Coppa Davis aggiornala con lo zip qui sotto.'):'<span class="tag">Estensione non installata</span>';
   $("dlgSettings").showModal();
   SL.emit("settings"); /* TV SYNC, stato fonti, proxy, aggiornamenti: extra.js */
 };
@@ -321,7 +321,7 @@ const setWinMark=v=>{try{if(v)sessionStorage.setItem("sl.tvwin",JSON.stringify(v
 /* conferma in due tocchi per le azioni che chiudono la diretta (per riprenderla il servizio potrebbe chiedere di nuovo l'accesso) */
 UI.tvArm=function(btn,fn,again){if(!btn){fn();return;}
   if(btn.dataset.arm==="1"){clearTimeout(btn._armT);btn.dataset.arm="";if(btn._armTxt!=null)btn.textContent=btn._armTxt;fn();return;}
-  btn.dataset.arm="1";btn._armTxt=btn.textContent;btn.textContent=again||"CONFERMI?";
+  btn.dataset.arm="1";btn._armTxt=btn.textContent;btn.textContent=again||"Confermi?";
   SL.toast("Premi di nuovo per confermare: chiudendo la diretta "+(TV.name||"il servizio")+" potrebbe chiederti di nuovo l'accesso.");
   btn._armT=setTimeout(()=>{btn.dataset.arm="";if(btn._armTxt!=null)btn.textContent=btn._armTxt;},4000);};
 const SANDBOX='allow="autoplay; encrypted-media; fullscreen; picture-in-picture; storage-access" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-storage-access-by-user-activation"';
@@ -333,7 +333,7 @@ const sportName=s=>SL.sports[s]?SL.sports[s].name:s;
 function tvDock(){
   if(TV.dock)return TV.dock;
   const d=document.createElement("div");d.id="tvDock";d.className="tvdock";d.hidden=true;d.setAttribute("role","region");d.setAttribute("aria-label","Diretta TV");
-  d.innerHTML='<div class="tvd-bar"><span class="tvd-n"></span><button type="button" data-a="go" title="Torna alla pagina da cui guardavi">↩ TORNA</button>'+
+  d.innerHTML='<div class="tvd-bar"><span class="tvd-n"></span><button type="button" data-a="go" title="Torna alla pagina da cui guardavi">↩ Torna</button>'+
     '<button type="button" data-a="min" title="Nascondi o mostra il video: l\'audio continua">▁</button><button type="button" data-a="fs" title="Schermo intero">⛶</button>'+
     '<button type="button" data-a="x" title="Ferma la diretta">✕</button></div><div class="tvd-v"><iframe title="Diretta TV" '+SANDBOX+'></iframe>'+
     '<button type="button" class="tvd-m" aria-label="Diretta TV: servizio, comandi e misura" title="Servizio, comandi e misura">⋯</button></div>';
@@ -424,7 +424,7 @@ UI.tv=function(c,sport,variant){
   P.innerHTML='<div class="tvp-st"></div><div class="tvwarn" role="note" hidden></div>'+
     '<span class="tvp-h">Servizio</span><div class="tvsvc" role="group" aria-label="Servizio"></div>'+
     '<div class="tvcustom"><input type="url" placeholder="https://…" aria-label="Indirizzo del sito" value="'+h(cfg.url)+'"><label class="chk emb"><input type="checkbox"'+(cfg.embed?" checked":"")+'> nel riquadro</label></div>'+
-    '<div class="tvacts"><button type="button" class="btn pri go"></button><button type="button" class="btn stop">■ STOP</button><button type="button" class="btn fs">⛶ SCHERMO INTERO</button></div>'+
+    '<div class="tvacts"><button type="button" class="btn pri go"></button><button type="button" class="btn stop">■ Stop</button><button type="button" class="btn fs">⛶ Schermo intero</button></div>'+
     '<p class="note msg" hidden></p><p class="tvtxt"></p><div class="tvlive"></div>';
   c.menuTop=P;
   const q=s=>P.querySelector(s),inp=q(".tvcustom input[type=url]"),emb=q(".emb input");
@@ -434,13 +434,13 @@ UI.tv=function(c,sport,variant){
   const reH=()=>{const mk=!TV.loaded&&!alive()&&!inline()&&!tvLike?winMark():null;return!!(mk&&mk.svc===cfg.svc);};
   /* ▶ fa partire la diretta solo dentro il riquadro (o riprende quella già aperta): non apre mai da solo un'altra finestra o scheda */
   const direct=()=>TV.loaded||alive()||inline()||reH();
-  const render=()=>{const playing=TV.loaded,win=alive(),k=cur(),s=SVC[k]||svc(),nm=k==="custom"?"SITO":s.n.toUpperCase(),name=(playing||win)&&TV.name?TV.name:s.n;
+  const render=()=>{const playing=TV.loaded,win=alive(),k=cur(),s=SVC[k]||svc(),nm=k==="custom"?"sito":s.n,name=(playing||win)&&TV.name?TV.name:s.n;
     const re=reH(),canIn=inline(),need=!playing&&!win&&!re&&!canIn;
     const other=(playing||win)&&TV.from&&TV.from.sport&&TV.from.sport!==sport;
     c.el.classList.toggle("tv-on",playing||win);UI.tvState();
     q(".tvsvc").innerHTML=list().map(x=>'<button type="button" class="chip" data-svc="'+x+'" aria-pressed="'+(x===k)+'">'+h(SVC[x].n)+'</button>').join("");
     q(".tvcustom").hidden=cfg.svc!=="custom"||playing||win;
-    q(".go").textContent=playing?"↻ RICARICA":win?"↻ RIPOSIZIONA":re?"▶ RIAGGANCIA "+nm:canIn?"▶ COLLEGA "+nm:tvLike?"↗ APRI "+nm:"↗ APRI "+nm+" IN UNA FINESTRA";
+    q(".go").textContent=playing?"↻ Ricarica":win?"↻ Riposiziona":re?"▶ Riaggancia "+nm:canIn?"▶ Collega "+nm:tvLike?"↗ Apri "+nm:"↗ Apri "+nm+" In una finestra";
     /* non si può vedere dentro il riquadro: si spiega perché e cosa fare; la finestra a parte si apre solo col pulsante ↗ */
     const w=q(".tvwarn");w.hidden=!need;
     w.innerHTML=!need?"":tvLike?'<b>Su questo dispositivo '+h(s.n)+' non si vede dentro l\'app.</b> L\'estensione che lo permette esiste solo per Chrome ed Edge su computer. Con il pulsante ↗ qui sotto '+h(s.n)+' si apre nella sua app o nel suo sito.':
@@ -448,25 +448,25 @@ UI.tv=function(c,sport,variant){
       SL.inFrame?'<b>Qui dentro '+h(s.n)+' non si può mostrare nel riquadro.</b> Apri Sport LIVE in una scheda normale.':
       '<b>Per vedere '+h(s.n)+' qui dentro serve l\'estensione «Diretta TV», ma in questa pagina non la trovo.</b>'+
       '<span>Già installata? Apri <b>chrome://extensions</b> (Edge: edge://extensions), controlla che «Pit Wall – Diretta TV» sia attiva e che in Dettagli → Accesso ai siti ci sia «Su tutti i siti», poi ricarica la pagina.</span>'+
-      '<span class="tvwarn-b"><button type="button" class="btn rl">↻ RICARICA LA PAGINA</button><button type="button" class="btn ist">'+SL.ico("gear")+' INSTALLARLA</button></span>'+
+      '<span class="tvwarn-b"><button type="button" class="btn rl">↻ Ricarica la pagina</button><button type="button" class="btn ist">'+SL.ico("gear")+' Installarla</button></span>'+
       '<span>Senza estensione '+h(s.n)+' si può aprire solo in una finestra a parte, con il pulsante ↗ qui sotto.</span>';
     q(".stop").hidden=!(win||playing);q(".fs").hidden=!playing;
     const st=playing?name+" nel riquadro"+(other?" · da "+sportName(TV.from.sport):""):win?name+" in finestra agganciata"+(other?" · da "+sportName(TV.from.sport):""):"spenta";
     c.sub(st);q(".tvp-st").innerHTML='<b>Diretta TV</b><span class="'+(playing||win?"on":"")+'">'+h(st)+'</span>';
     play.hidden=playing||win;{const t=need?"Diretta TV: come vederla":(re?"Riaggancia ":"Collega ")+(k==="custom"?"il sito":s.n);play.setAttribute("aria-label",t+" · altri comandi nel pulsante ⋯");play.title=t;}
-    q(".tvtxt").hidden=need;q(".tvtxt").textContent=playing?"Cambiando pagina o sport la diretta continua, senza rifare l'accesso. RICARICA la fa ripartire da capo: "+name+" potrebbe chiederti di nuovo l'accesso.":tvLike?(phone?"Sul telefono":"Su Smart TV e tablet")+" il video si apre nell'app o nel sito di "+s.n+": torna qui con il tasto indietro.":
-      win?"La diretta è nella finestra di "+name+" sopra questo riquadro. Se hai spostato la pagina, premi RIPOSIZIONA.":
-      re?"La finestra di "+s.n+" aperta prima è ancora lì: premi RIAGGANCIA per rimetterla sopra il riquadro, senza ricaricarla né rifare l'accesso.":
-      inline()?"Premi COLLEGA (o ▶ nel riquadro): "+s.n+" si carica qui dentro, con il tuo abbonamento. Cambiando pagina continua a trasmettere.":
+    q(".tvtxt").hidden=need;q(".tvtxt").textContent=playing?"Cambiando pagina o sport la diretta continua, senza rifare l'accesso. Ricarica la fa ripartire da capo: "+name+" potrebbe chiederti di nuovo l'accesso.":tvLike?(phone?"Sul telefono":"Su Smart TV e tablet")+" il video si apre nell'app o nel sito di "+s.n+": torna qui con il tasto indietro.":
+      win?"La diretta è nella finestra di "+name+" sopra questo riquadro. Se hai spostato la pagina, premi Riposiziona.":
+      re?"La finestra di "+s.n+" aperta prima è ancora lì: premi Riaggancia per rimetterla sopra il riquadro, senza ricaricarla né rifare l'accesso.":
+      inline()?"Premi Collega (o ▶ nel riquadro): "+s.n+" si carica qui dentro, con il tuo abbonamento. Cambiando pagina continua a trasmettere.":
       s.frame?"Premi COLLEGA: "+s.n+" si apre in una finestra appoggiata sul riquadro. Con l'estensione per PC (⚙) si vede dentro il riquadro.":
-      "Premi COLLEGA: il sito si apre in una finestra appoggiata sul riquadro.";
+      "Premi Collega: il sito si apre in una finestra appoggiata sul riquadro.";
     liveList();};
   /* finché è spenta: le partite in diretta di questo sport, toccabili */
   const liveList=()=>{const box=q(".tvlive");if(!box)return;if(on()){box.innerHTML="";return;}
     const L=(SL.live.bySport[sport]||[]);const live=L.filter(x=>x.live).sort((a,b)=>b.important-a.important).slice(0,4);
     const fmt=x=>{const l=x.lines||[];if(x.sport==="moto")return l.slice(0,2).map(y=>y.n).join(" · ");const a=l[0]||{},b=l[1]||{};const num=v=>v!==""&&v!=null&&!isNaN(+v);
       return h(a.n||"")+(num(a.v)&&num(b.v)?" <b>"+h(a.v)+"-"+h(b.v)+"</b> ":" – ")+h(b.n||"");};
-    if(live.length){box.innerHTML='<h3 data-h4><span class="tag live">LIVE</span> In diretta ora · tocca per aprire</h3>'+live.map(x=>'<button type="button" class="tvl" data-go="'+h(JSON.stringify(x.go||{sport}))+'">'+SL.ico(x.sport)+'<span class="tvl-t">'+fmt(x)+(x.sport==="calcio"&&x.ev&&SL.espn.lastGoal&&SL.espn.lastGoal(x.ev)?'<small class="tvl-g">⚽ '+h(SL.espn.lastGoal(x.ev))+'</small>':"")+'</span><span class="tvl-s">'+h(x.status||"")+'</span></button>').join("");return;}
+    if(live.length){box.innerHTML='<h3 data-h4><span class="tag live">Live</span> In diretta ora · tocca per aprire</h3>'+live.map(x=>'<button type="button" class="tvl" data-go="'+h(JSON.stringify(x.go||{sport}))+'">'+SL.ico(x.sport)+'<span class="tvl-t">'+fmt(x)+(x.sport==="calcio"&&x.ev&&SL.espn.lastGoal&&SL.espn.lastGoal(x.ev)?'<small class="tvl-g">⚽ '+h(SL.espn.lastGoal(x.ev))+'</small>':"")+'</span><span class="tvl-s">'+h(x.status||"")+'</span></button>').join("");return;}
     const nx=L.filter(x=>x.state==="pre").sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
     box.innerHTML=nx?'<h3 data-h4>Nessuna partita in diretta · la prossima</h3><button type="button" class="tvl" data-go="'+h(JSON.stringify(nx.go||{sport}))+'">'+SL.ico(nx.sport)+'<span class="tvl-t">'+fmt(nx)+'</span><span class="tvl-s">'+h(SL.when(nx.date))+'</span></button>':'<h3 data-h4>Nessuna partita in diretta in questo momento</h3>';};
   P.addEventListener("click",e=>{const g=e.target.closest(".tvl[data-go]");if(g){UI.menuClose();try{SL.go(JSON.parse(g.dataset.go));}catch(x){}return;}
@@ -504,10 +504,10 @@ UI.tv=function(c,sport,variant){
     if(!w)return false;try{if(R){w.moveTo(R.x,R.y);w.resizeTo(R.w,R.h);}w.location.href=u;}catch(e){}TV.win=w;TV.card=null;TV.svc=cfg.svc;TV.name=svc().n;TV.from=here();
     setWinMark({svc:TV.svc,name:TV.name,from:TV.from});return true;};
   const connect=()=>{
-    if(TV.loaded){UI.tvArm(q(".go"),()=>UI.tvPlay({svc:TV.svc,name:TV.name,url:TV.url,from:TV.from}),"↻ CONFERMI?");return;} /* ↻ RICARICA */
+    if(TV.loaded){UI.tvArm(q(".go"),()=>UI.tvPlay({svc:TV.svc,name:TV.name,url:TV.url,from:TV.from}),"↻ Confermi?");return;} /* ↻ RICARICA */
     if(alive()){TV.card=c.el;TV.at=null;place();return;}                               /* ↻ RIPOSIZIONA */
     if(inline()){UI.tvPlay({svc:cfg.svc,name:svc().n,url:url(),from:here()});msg("");
-      setTimeout(()=>{if(TV.loaded&&!TV.got)msg("Il sito non risponde nel riquadro. Se resta nero, apri ⋯ e premi ■ STOP, poi apri in finestra togliendo l'estensione.");},12000);return;}
+      setTimeout(()=>{if(TV.loaded&&!TV.got)msg("Il sito non risponde nel riquadro. Se resta nero, apri ⋯ e premi ■ Stop, poi apri in finestra togliendo l'estensione.");},12000);return;}
     openWin();};
   const stop=()=>{UI.tvStop();render();};
   inp.onchange=()=>{cfg.url=inp.value.trim();save();render();};
@@ -515,7 +515,7 @@ UI.tv=function(c,sport,variant){
   /* dopo un comando il pannello si chiude, così si vede la diretta (resta aperto se chiede conferma o se c'è un avviso) */
   const after=b=>{if(b.dataset.arm!=="1"&&q(".msg").hidden)UI.menuClose();};
   q(".go").onclick=()=>{connect();after(q(".go"));};
-  q(".stop").onclick=()=>{const b=q(".stop");if(on())UI.tvArm(b,stop,"■ CONFERMI?");else stop();after(b);};
+  q(".stop").onclick=()=>{const b=q(".stop");if(on())UI.tvArm(b,stop,"■ Confermi?");else stop();after(b);};
   q(".fs").onclick=()=>{UI.menuClose();UI.tvFull();};
   play.onclick=()=>{if(direct())connect();else UI.menu(c);};
   /* la finestra agganciata segue il riquadro; se l'hai chiusa a mano il riquadro torna compatto */
@@ -576,7 +576,7 @@ UI.sort=(function(){
     const th=t.tHead.rows[0].cells[col],lab=(th.textContent||"").trim().toUpperCase();
     const timeLike=R.some(r=>r.cells[col]&&/^\+\d+[.,]\d{3}$|^\+\d+ giri?$|^\d+:\d\d[.,]\d/.test(r.cells[col].textContent.trim()));
     /* primo tocco: dall'alto per i numeri (punti, vittorie), dal basso per posizione, tempi e golf; A→Z per i nomi */
-    const first=!isNum?1:(/^(#|POS\.?|RANK)$/.test(lab)||t.hasAttribute("data-asc")||timeLike&&!/^(PT|PUNTI)$/.test(lab))?1:-1;
+    const first=!isNum?1:(/^(#|POS\.?|RANK)$/i.test(lab)||t.hasAttribute("data-asc")||timeLike&&!/^(PT|PUNTI)$/i.test(lab))?1:-1;
     return{isNum,first,lab:(th.textContent||"").trim()};}
   function rows(t){const tb=t.tBodies[0],all=tb?[...tb.rows]:[];const pin=all.filter(r=>r.classList.contains("tot")||r.querySelector("td[colspan]"));
     return{tb,main:all.filter(r=>pin.indexOf(r)<0),pin};}

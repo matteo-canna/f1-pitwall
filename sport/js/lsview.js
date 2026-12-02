@@ -32,7 +32,7 @@ V.mount=function(ctx,cfg){
   const r2=document.createElement("div");r2.className="row";r2.appendChild(UI.daynav(day,v=>SL.go({d:v||"",e:""})));
   const nextBox=document.createElement("span");nextBox.className="muted";r2.appendChild(nextBox);ctx.sub.appendChild(r2);
   /* fonte dei dati: una piccola etichetta (come STIMATO); la spiegazione completa si apre toccandola */
-  if(cfg.note){const r3=document.createElement("div");r3.className="row srcrow";const ls=/LiveScore/.test(cfg.note),lab=cfg.tag||(ls?"LIVESCORE · NON UFFICIALE":/ESPN/.test(cfg.note)?"DATI ESPN":"INFO");
+  if(cfg.note){const r3=document.createElement("div");r3.className="row srcrow";const ls=/LiveScore/.test(cfg.note),lab=cfg.tag||(ls?"LiveScore · non ufficiale":/ESPN/.test(cfg.note)?"Dati ESPN":"Info");
     r3.innerHTML='<button type="button" class="tag srctag'+(ls?" big":"")+'" aria-expanded="false" title="Da dove arrivano i dati">'+lab+' <span aria-hidden="true">ⓘ</span></button><span class="muted srcnote" hidden>'+cfg.note+'</span>';
     r3.firstChild.addEventListener("click",()=>{const n=r3.lastChild,open=n.hidden;n.hidden=!open;r3.firstChild.setAttribute("aria-expanded",String(open));});ctx.sub.appendChild(r3);}
   const per=PER[sport]||"tempo";
@@ -90,7 +90,7 @@ V.mount=function(ctx,cfg){
   function drawMatch(){const c=cards.match,m=sel();if(!m)return;const sb=S.det&&S.det.sb||{},vn=sb.Venue;
     c.sub(m.comp+(m.date?" · "+SL.fmtDay(m.date):""));
     let s='<div class="lsm-hero"><div class="lsm-t">'+logo(m.home.logo,"lsm-logo")+'<b>'+h(m.home.name)+'</b></div><div class="lsm-sc">'+
-      (m.live?'<span class="tag live">LIVE · '+h(m.clock)+'</span>':m.done?'<span class="tag">'+h(m.status)+'</span>':'<span class="tag">'+h(m.date?SL.when(m.date):"Da definire")+'</span>')+
+      (m.live?'<span class="tag live">Live · '+h(m.clock)+'</span>':m.done?'<span class="tag">'+h(m.status)+'</span>':'<span class="tag">'+h(m.date?SL.when(m.date):"Da definire")+'</span>')+
       '<b>'+(m.state==="pre"?"–":score(m))+'</b>'+(m.ht&&sport==="soccer"&&m.state!=="pre"?'<small>1° tempo '+h(m.ht[0])+'–'+h(m.ht[1])+'</small>':"")+'</div><div class="lsm-t">'+logo(m.away.logo,"lsm-logo")+'<b>'+h(m.away.name)+'</b></div></div>';
     if(m.periods.length)s+='<table class="tbl lsm-per"><thead><tr><th class="l"></th>'+m.periods.map(p=>'<th>'+h(p.l)+'</th>').join("")+'<th>TOT</th></tr></thead><tbody>'+
       [["home","h"],["away","a"]].map(([t,k])=>'<tr><td class="l">'+h(m[t].name)+'</td>'+m.periods.map(p=>'<td>'+h(p[k]==null?"":p[k])+'</td>').join("")+'<td><b>'+h(m[t].score)+'</b></td></tr>').join("")+'</tbody></table>';
