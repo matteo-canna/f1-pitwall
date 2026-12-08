@@ -8,9 +8,9 @@ const h=SL.h,UI=SL.ui;
 const LS="https://prod-public-api.livescore.com/v1/api/app/";
 /* competizioni a squadre con la stessa struttura su LiveScore: incontri tra nazioni (Davis, BJK Cup) o tra due squadre (Laver Cup) */
 const CUPS={
-  davis:{k:"davis",ccd:"davis-cup",name:"Coppa Davis",tag:"COPPA DAVIS",idp:"dc"},
+  davis:{k:"davis",ccd:"davis-cup",name:"Coppa Davis",tag:"Coppa Davis",idp:"dc"},
   bjk:{k:"bjk",ccd:"fed-cup",name:"Billie Jean King Cup",tag:"BJK CUP",idp:"bjk",women:true,last:{scd:"finals-play-offs",snm:"Finals: Play-Offs"}},
-  laver:{k:"laver",ccd:"atp-team-tournaments",snm:/^Laver Cup/i,name:"Laver Cup",tag:"LAVER CUP",idp:"lv",laver:true,last:{scd:"laver-cup",snm:"Laver Cup"}}};
+  laver:{k:"laver",ccd:"atp-team-tournaments",snm:/^Laver Cup/i,name:"Laver Cup",tag:"Laver Cup",idp:"lv",laver:true,last:{scd:"laver-cup",snm:"Laver Cup"}}};
 const cupOf=k=>CUPS[k]||CUPS.davis;
 const inCup=(s,c)=>s.Ccd===c.ccd&&(!c.snm||c.snm.test(s.Snm||""));
 const D=SL.davis={name:"Coppa Davis",CUPS};
@@ -117,7 +117,7 @@ D.load=async function(ttl,cupK){const cup=cupOf(cupK);
 const setsStr=m=>m.p.map(p=>p.sets.map(s=>s.v).join(" ")).join(" | ");
 D.item=m=>{const lose=i=>m.done&&!m.off&&!m.p[i].winner&&m.p[1-i]&&m.p[1-i].winner;
   const cup=cupOf(m.cup);
-  return{id:"tennis:"+cup.idp+m.id,sport:"tennis",comp:(m.round.indexOf(cup.name)===0?"":cup.name+" · ")+m.round,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.status,tbd:false,important:m.important,m,
+  return{id:"tennis:"+cup.idp+m.id,sport:"tennis",comp:(m.round.indexOf(cup.name)===0?"":cup.name+" · ")+m.round,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"Live":m.status,tbd:false,important:m.important,m,
     sig:setsStr(m)+"|"+m.p.map(p=>p.pt).join("-")+"|"+m.state,
     lines:m.p.map((p,i)=>({n:p.name,img:p.flag,ita:p.ita,v:p.sets.map(s=>s.v).join(" ")+(m.live?" · "+(p.pt||"0"):""),lose:lose(i)})),
     foot:cup.tag+" · "+m.lab,go:{sport:"tennis",tour:cup.k,t:m.tid,e:m.id}};};
@@ -139,13 +139,13 @@ D.facts=async function(cupK){const cup=cupOf(cupK);
 const flagImg=(f,alt)=>f?'<img class="flag" src="'+h(f)+'" alt="'+h(alt||"")+'" loading="lazy">':"";
 const SRV='<i class="dsrv" title="al servizio" aria-label="al servizio"></i>';
 D.row=(m,selId)=>{const n=Math.max(...m.p.map(p=>p.sets.length),0),lose=i=>m.done&&!m.off&&!m.p[i].winner;
-  return'<div role="button" tabindex="0" class="tmatch dcm'+(m.ita?" ita":"")+(m.id===selId?" sel":"")+(m.off?" off":"")+'" data-dcm="'+h(m.id)+'"><span class="hd">'+(m.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(m.lab||"")+'</span><span style="margin-left:auto">'+h(m.state==="pre"&&m.date?SL.fmtTime(m.date):m.status)+'</span></span>'+
+  return'<div role="button" tabindex="0" class="tmatch dcm'+(m.ita?" ita":"")+(m.id===selId?" sel":"")+(m.off?" off":"")+'" data-dcm="'+h(m.id)+'"><span class="hd">'+(m.live?'<span class="tag live">Live</span>':"")+'<span>'+h(m.lab||"")+'</span><span style="margin-left:auto">'+h(m.state==="pre"&&m.date?SL.fmtTime(m.date):m.status)+'</span></span>'+
     m.p.map((p,i)=>'<span class="pl '+(lose(i)?"l":"w")+'">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<span title="'+h(p.name)+'">'+h(m.type==="D"?p.short:p.name)+(p.winner?" ✓":"")+'</span></span><span class="sets">'+
       Array.from({length:n},(_,k)=>{const x=p.sets[k]||{};return'<b class="'+(x.w?"w":"l")+'">'+h(x.v)+(x.tb!=null?'<sup>'+h(x.tb)+'</sup>':"")+'</b>';}).join("")+(m.live?'<b class="dpt" title="punti nel game in corso">'+h(p.pt||"0")+'</b>':"")+'</span>').join("")+'</div>';};
 D.big=(m,tag,info,pre)=>{const n=Math.max(...m.p.map(p=>p.sets.length),1);
-  let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag big">'+h(tag)+'</span><span class="muted">'+h(info||"")+'</span>'+(m.live?'<span class="tag live">LIVE</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';
-  s+='<table class="tbl dc-big" style="font-size:1.2em"><thead><tr><th class="l">'+(m.type==="D"?"Coppia":"Giocatore")+'</th>'+Array.from({length:n},(_,i)=>'<th>SET '+(i+1)+'</th>').join("")+(m.live?'<th>GAME</th>':"")+'</tr></thead><tbody>'+
-    m.p.map(p=>'<tr class="'+(p.ita?"ita":"")+'"><td class="l"><span class="tn" style="max-width:none">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<b>'+h(p.name)+'</b>'+(p.winner?' <span class="tag ok">VINCE</span>':"")+'</span></td>'+
+  let s='<div class="row tmh" style="justify-content:space-between;margin-bottom:10px"><span class="tag big">'+h(tag)+'</span><span class="muted">'+h(info||"")+'</span>'+(m.live?'<span class="tag live">Live</span>':'<span class="tag">'+h(m.status)+'</span>')+'</div>';
+  s+='<table class="tbl dc-big" style="font-size:1.2em"><thead><tr><th class="l">'+(m.type==="D"?"Coppia":"Giocatore")+'</th>'+Array.from({length:n},(_,i)=>'<th>SET '+(i+1)+'</th>').join("")+(m.live?'<th>Game</th>':"")+'</tr></thead><tbody>'+
+    m.p.map(p=>'<tr class="'+(p.ita?"ita":"")+'"><td class="l"><span class="tn" style="max-width:none">'+(p.serve?SRV:"")+flagImg(p.flag,p.cc)+'<b>'+h(p.name)+'</b>'+(p.winner?' <span class="tag ok">Vince</span>':"")+'</span></td>'+
       Array.from({length:n},(_,i)=>{const x=p.sets[i]||{};return'<td class="setnum" style="font-size:1.6em;line-height:1;'+(x.w||(m.live&&i===n-1)?"":"color:var(--muted)")+'">'+h(x.v)+(x.tb!=null?'<sup style="font-size:.5em">'+h(x.tb)+'</sup>':"")+'</td>';}).join("")+
       (m.live?'<td class="setnum dpt" style="font-size:1.6em;line-height:1">'+h(p.pt||"0")+'</td>':"")+'</tr>').join("")+'</tbody></table>';
   if(m.live){const sv=m.p.find(p=>p.serve);s+='<p class="note">'+(sv?'● al servizio: <b>'+h(sv.name)+'</b> · ':"")+'game e set in tempo reale (qualche secondo di ritardo rispetto alla TV è normale; TV SYNC lo allinea).</p>';}
@@ -160,8 +160,8 @@ D.mount=function(ctx){
     const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"need",n:cup.name,sz:2}]);UI.tv(cards.tv,"tennis");
     cards.need.sub("in tempo reale");
     cards.need.body.innerHTML='<div class="nolive">'+SL.ico("tennis")+'<div><b>'+h(cup.k==="davis"?"La Coppa Davis":cup.name)+' in tempo reale arriva da LiveScore</b>, che il browser fa leggere all\'app solo con l\'<b>estensione per PC aggiornata</b> (versione 1.2) oppure con il <b>proxy dati</b>.'+
-      '<ol class="steps"><li>⚙ Impostazioni → Estensione per PC → <b>SCARICA ESTENSIONE</b>.</li><li>Estrai lo zip <b>nella stessa cartella</b> di prima (sostituisci i file).</li><li>Apri <b>chrome://extensions</b> e premi ↻ sull\'estensione «Pit Wall – Diretta TV».</li><li>Ricarica questa pagina.</li></ol>'+
-      '<p class="row"><button type="button" class="btn pri dc-set">'+SL.ico("gear")+' APRI LE IMPOSTAZIONI</button></p></div></div>';
+      '<ol class="steps"><li>⚙ Impostazioni → Estensione per PC → <b>Scarica estensione</b>.</li><li>Estrai lo zip <b>nella stessa cartella</b> di prima (sostituisci i file).</li><li>Apri <b>chrome://extensions</b> e premi ↻ sull\'estensione «Pit Wall – Diretta TV».</li><li>Ricarica questa pagina.</li></ol>'+
+      '<p class="row"><button type="button" class="btn pri dc-set">'+SL.ico("gear")+' Apri le impostazioni</button></p></div></div>';
     cards.need.body.querySelector(".dc-set").addEventListener("click",()=>{UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});
     return;}
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"tie",n:"Incontro",sz:2,hero:true},{k:"match",n:"Partita",sz:2},{k:"draw",n:"Tabellone",sz:2}]);
@@ -181,7 +181,7 @@ D.mount=function(ctx){
     const t=T();if(t&&(!S.sel||!t.r.find(m=>m.id===S.sel)||(t.cur&&!t.r.find(m=>m.id===S.sel&&(m.live||m.done)))))S.sel=(t.cur||t.r.slice().reverse().find(m=>m.done&&!m.off)||t.r[0]||{}).id||"";
     const live=S.ties.some(x=>x.live);
     const old=S.stage&&S.stage.old,d0=S.ties[0]&&S.ties[0].date;
-    note.innerHTML=(live?'<span class="tag live">LIVE</span> ':'')+'<span class="tag big">'+h(cup.tag)+'</span><span class="muted">'+h(STAGE(S.stage&&S.stage.snm))+
+    note.innerHTML=(live?'<span class="tag live">Live</span> ':'')+'<span class="tag big">'+h(cup.tag)+'</span><span class="muted">'+h(STAGE(S.stage&&S.stage.snm))+
       (old?' · ultima edizione'+(d0?", "+h(d0.toLocaleDateString("it-IT",{month:"long",year:"numeric"})):"")+' · nessun incontro in questi giorni':' · dati LiveScore, aggiornati ogni 10 secondi durante il gioco')+'</span>';
     draw();}
   const row=m=>D.row(m,S.sel);
@@ -191,7 +191,7 @@ D.mount=function(ctx){
     c.sub((t.round||t.stage)+(t.date?" · "+SL.fmtDay(t.date):""));
     c.body.innerHTML='<div class="dc-tie'+(t.ita?" ita":"")+'"><div class="dc-sc">'+
       '<div class="dc-n'+(win(2)?" l":"")+'">'+flagImg(t.a.flag,t.a.name)+'<b>'+h(t.a.name)+'</b></div>'+
-      '<div class="dc-res">'+(t.live?'<span class="tag live">LIVE</span>':t.done?'<span class="tag">FINALE</span>':'<span class="tag">'+h(t.date?SL.when(t.date.toISOString()):"")+'</span>')+'<b>'+h(t.sa==null?"–":t.sa)+'<i>–</i>'+h(t.sb==null?"–":t.sb)+'</b><small>'+(t.points?"punti · vince chi arriva a 13":"partite vinte")+'</small></div>'+
+      '<div class="dc-res">'+(t.live?'<span class="tag live">Live</span>':t.done?'<span class="tag">Finale</span>':'<span class="tag">'+h(t.date?SL.when(t.date.toISOString()):"")+'</span>')+'<b>'+h(t.sa==null?"–":t.sa)+'<i>–</i>'+h(t.sb==null?"–":t.sb)+'</b><small>'+(t.points?"punti · vince chi arriva a 13":"partite vinte")+'</small></div>'+
       '<div class="dc-n r'+(win(1)?" l":"")+'"><b>'+h(t.b.name)+'</b>'+flagImg(t.b.flag,t.b.name)+'</div></div>'+
       (t.done&&t.win?'<p class="dc-win">'+h((t.win===1?t.a:t.b).name)+(t.points?" vince la Laver Cup":' vince l\'incontro'+(t.round==="Finale"?" e la "+cup.name:""))+'</p>':"")+
       '<div class="dc-rubs">'+(t.r.length?t.r.map(row).join(""):UI.empty("Partite non ancora annunciate."))+'</div></div>';}
@@ -202,7 +202,7 @@ D.mount=function(ctx){
     if(!S.ties.length){c.body.innerHTML=UI.empty("Tabellone non disponibile.");c.sub("");return;}
     const R={},order=[];S.ties.forEach(t=>{const k=t.round||t.stage||"Incontri";if(!R[k]){R[k]=[];order.push(k);}R[k].push(t);});
     c.body.innerHTML='<div class="rounds dc-draw">'+order.map(k=>'<div class="col"><h3 data-h4>'+h(k)+' · '+R[k].length+'</h3>'+R[k].map(t=>{const w=i=>t.done&&t.win&&t.win!==i;
-      return'<div role="button" tabindex="0" class="tmatch dct'+(t.ita?" ita":"")+(t.id===S.tie?" sel":"")+'" data-dct="'+h(t.id)+'"><span class="hd">'+(t.live?'<span class="tag live">LIVE</span>':"")+'<span>'+h(t.date?SL.fmtDay(t.date):"")+'</span><span style="margin-left:auto">'+h(t.live?"In corso":t.done?"Finale":t.date?SL.fmtTime(t.date.toISOString()):"")+'</span></span>'+
+      return'<div role="button" tabindex="0" class="tmatch dct'+(t.ita?" ita":"")+(t.id===S.tie?" sel":"")+'" data-dct="'+h(t.id)+'"><span class="hd">'+(t.live?'<span class="tag live">Live</span>':"")+'<span>'+h(t.date?SL.fmtDay(t.date):"")+'</span><span style="margin-left:auto">'+h(t.live?"In corso":t.done?"Finale":t.date?SL.fmtTime(t.date.toISOString()):"")+'</span></span>'+
         [[t.a,t.sa,1],[t.b,t.sb,2]].map(([n,v,i])=>'<span class="pl '+(w(i)?"l":"w")+'">'+flagImg(n.flag,n.name)+'<span>'+h(n.name)+'</span></span><span class="sets"><b class="'+(t.done&&t.win===i?"w":"l")+'">'+h(v==null?"":v)+'</b></span>').join("")+'</div>';}).join("")+'</div>').join("")+'</div>';
     c.sub(STAGE(S.stage&&S.stage.snm));}
   function draw(){drawTie();drawMatch();drawDraw();}

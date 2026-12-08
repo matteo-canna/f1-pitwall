@@ -2404,7 +2404,7 @@ function updateLiveUI(){
   $$("#pollSeg button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.p===live.poll));
   const eg=$("epGrid");eg.innerHTML=["/car_data","/team_radio","/location"].map(n=>'<div class="mini"><span>'+n+'</span><b class="'+(live.key?"k2":"")+'">'+(live.key?(n==="/location"?"SBLOCCATO · non usato":"SBLOCCATO"):"RICHIEDE CHIAVE")+'</b></div>').join("");
 }
-$("liveBtn").addEventListener("click",()=>setLive(!live.on));
+$("liveBtn").addEventListener("click",()=>{live.userOff=live.on;setLive(!live.on);});
 $("liveSync").addEventListener("click",()=>{if(live.on&&!live.key&&typeof F1LT!=="undefined"){F1LT.retry=0;if(F1LT.ws){try{F1LT.ws.close();}catch(e){}}else f1ltConnect();toast("Ricollego il live timing F1…");}else{pollLive();toast("Sync manuale richiesto.");}});
 
 /* modali */
@@ -4173,6 +4173,26 @@ $("tvExtMore").addEventListener("click",()=>{const o=$("tvExtBox").classList.tog
 $("tvExtHide").addEventListener("click",()=>{TV.guideOff=true;$("tvExtBox").hidden=true;toast("Guida nascosta fino al prossimo caricamento della pagina.");});
 {const sl=document.querySelector(".sportlink");if(sl&&inClaude)sl.hidden=true;}
 /* all'avvio: se l'ultima volta era attivo, riapre lo schermo singolo */
+/* Sessione in corso → dati veri da soli. Prima l'app restava in simulazione finché non si premeva
+   «Connetti live next GP», anche durante qualifiche e gara. Ogni 3 minuti (e all'avvio) chiede al live timing
+   ufficiale lo stato della sessione; se è in corso accende il live, a meno che la persona l'abbia spento. */
+function f1ltLiveNow(S){const si=S.SessionInfo,ss=S.SessionStatus;if(!si)return false;
+  const st=ss&&ss.Status||"",off=String(si.GmtOffset||"00:00:00").replace(/^(-?)(\d\d):(\d\d).*/,"$1$2:$3"),
+    tz=/^-/.test(off)?off:"+"+off,t=d=>d?Date.parse(String(d).slice(0,19)+tz):NaN,a=t(si.StartDate),b=t(si.EndDate),now=Date.now();
+  if(/^(Finalised|Ends)$/.test(st))return false;
+  return /^(Started|Aborted)$/.test(st)||(a&&b&&now>a-10*60000&&now<b+30*60000);}
+function f1ltProbe(){
+  if(live.on||live.userOff||ctl.replay||inClaude||!canControl())return;
+  let ws;try{ws=f1ltBridge()?new F1Bridge():new WebSocket(F1LT.url);}catch(e){return;}
+  let buf="",done=false;const end=()=>{if(done)return;done=true;try{ws.close();}catch(e){}};setTimeout(end,15000);
+  ws.onopen=()=>ws.send(JSON.stringify({protocol:"json",version:1})+"\x1e");
+  ws.onmessage=async e=>{let d=e.data;if(typeof d!=="string")d=await d.text();buf+=d;let i;
+    while((i=buf.indexOf("\x1e"))>=0){const raw=buf.slice(0,i);buf=buf.slice(i+1);let m;try{m=JSON.parse(raw);}catch(x){continue;}
+      if(!m.type)ws.send(JSON.stringify({type:1,invocationId:"p",target:"Subscribe",arguments:[["SessionInfo","SessionStatus"]]})+"\x1e");
+      else if(m.type===3){end();if(f1ltLiveNow(m.result||{})&&!live.on&&!live.userOff&&!ctl.replay){setLive(true);toast("Sessione F1 in corso: collegati i dati veri del live timing.");}}}};
+  ws.onerror=()=>{};ws.onclose=()=>{done=true;};
+}
+setTimeout(f1ltProbe,4000);setInterval(f1ltProbe,180000);
 window.sglBoot=()=>{if(store.get("sglOn",false)&&innerWidth>=900&&!SOLO)sglEnter(SGL.cfg);};
 
 /* =====================================================================
@@ -4200,16 +4220,28 @@ function f1ltStop(){
   if(F1LT.ws){const w=F1LT.ws;F1LT.ws=null;try{w.close();}catch(e){}}
   F1LT.st={};F1LT.radioKey="";f1ltRestoreDrivers();
 }
+/* Con l'estensione per PC 1.3 il collegamento completo lo fa lei (il browser blocca il primo passaggio dal sito
+   dell'app): questo oggetto si comporta come un WebSocket e passa i messaggi attraverso ponte-f1.js */
+function F1Bridge(){const id="f1lt"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),me=this;this.readyState=0;
+  const on=ev=>{const m=ev.data;if(ev.source!==window||!m||m.id!==id||typeof m.pwF1ltIn!=="string")return;
+    if(m.pwF1ltIn==="open"){me.readyState=1;me.onopen&&me.onopen();}
+    else if(m.pwF1ltIn==="msg"){me.onmessage&&me.onmessage({data:m.d});}
+    else if(m.pwF1ltIn==="closed"){me.readyState=3;removeEventListener("message",on);me.closeReason=m.reason||"";me.onclose&&me.onclose({code:m.code,reason:m.reason});}};
+  addEventListener("message",on);
+  this.send=d=>{if(me.readyState===1)postMessage({pwF1lt:"send",id,d:String(d)},location.origin);};
+  this.close=()=>{if(me.readyState>=2)return;me.readyState=2;postMessage({pwF1lt:"close",id},location.origin);setTimeout(()=>{if(me.readyState!==3){me.readyState=3;removeEventListener("message",on);me.onclose&&me.onclose({code:1000});}},1500);};
+  postMessage({pwF1lt:"open",id},location.origin);}
+const f1ltBridge=()=>!!document.documentElement.getAttribute("data-pw-f1lt");
 function f1ltConnect(){
   if(!F1LT.on)return;let ws;
-  try{ws=new WebSocket(F1LT.url);}catch(e){live.note="live timing F1 non raggiungibile";updateLiveUI();f1ltRetry();return;}
+  try{ws=f1ltBridge()?new F1Bridge():new WebSocket(F1LT.url);}catch(e){live.note="live timing F1 non raggiungibile";updateLiveUI();f1ltRetry();return;}
   F1LT.ws=ws;F1LT.buf="";live.note="collegamento al live timing F1…";updateLiveUI();
   ws.onopen=()=>{ws.send(JSON.stringify({protocol:"json",version:1})+"\x1e");};
   ws.onmessage=async e=>{let d=e.data;if(typeof d!=="string")d=await d.text();F1LT.buf+=d;let i;
     while((i=F1LT.buf.indexOf("\x1e"))>=0){const raw=F1LT.buf.slice(0,i);F1LT.buf=F1LT.buf.slice(i+1);let m;try{m=JSON.parse(raw);}catch(x){continue;}if(F1LT.ws===ws)f1ltMsg(m,ws);}};
   ws.onerror=()=>{};
   ws.onclose=()=>{clearInterval(F1LT.ping);if(F1LT.ws!==ws)return;F1LT.ws=null;
-    if(F1LT.on){live.active=false;live.status="STANDBY_NEXT_GP";live.note=inClaude?"dentro Claude i collegamenti esterni sono bloccati: usa il sito GitHub":"live timing F1 disconnesso: riprovo…";updateLiveUI();f1ltRetry();}};
+    if(F1LT.on){live.active=false;live.status="STANDBY_NEXT_GP";live.note=inClaude?"dentro Claude i collegamenti esterni sono bloccati: usa il sito GitHub":f1ltBridge()?"live timing F1 disconnesso"+(ws.closeReason?" ("+ws.closeReason+")":"")+": riprovo…":"live timing F1 disconnesso: riprovo… (sul PC, con l'estensione Diretta TV 1.3 il collegamento è più affidabile)";updateLiveUI();f1ltRetry();}};
   clearInterval(F1LT.ping);F1LT.ping=setInterval(()=>{if(ws.readyState===1)ws.send('{"type":6}\x1e');},10000);
 }
 function f1ltRetry(){clearTimeout(F1LT.rt);F1LT.retry++;F1LT.rt=setTimeout(f1ltConnect,Math.min(30000,2000*F1LT.retry));}

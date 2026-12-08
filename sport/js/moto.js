@@ -1,6 +1,7 @@
 /* Sport LIVE APP — MOTO (MotoGP + WorldSBK)
    Live timing, distacchi in pista, weekend e sessioni, risultati, classifiche, calendario.
    I siti ufficiali non permettono l'accesso da altre pagine: servono i dati sbloccati dall'estensione per PC. */
+const nameCase=n=>{n=String(n||"");return n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n;}; /* cognomi tutti maiuscoli dal sito della MotoGP → «Di Giannantonio» */
 (function(){
 "use strict";
 const h=SL.h,UI=SL.ui;
@@ -45,13 +46,13 @@ M.homeFeed=async function(day,ttl){
   const out=[],tgt=SL.dayKey(SL.addDays(Date.now(),day));
   try{(await SL.f1.items(day,ttl)).forEach(x=>out.push(x));}catch(e){} /* Formula 1: sessioni, risultati */
   try{const evs=await indySeason(ttl);evs.filter(e=>SL.dayKey(e.date)===tgt||(day===0&&indyState(e)==="in")).forEach(e=>{const st=indyState(e),R=indyRows(e);
-    out.push({id:"moto:indy:"+e.id,sport:"moto",comp:"IndyCar · "+e.name,date:e.date,state:st,live:st==="in",done:st==="post",status:st==="pre"?SL.when(e.date):st==="in"?"IN GARA":"FINALE",important:R.slice(0,1).some(r=>r.ita||favR(r.name)),
+    out.push({id:"moto:indy:"+e.id,sport:"moto",comp:"IndyCar · "+e.name,date:e.date,state:st,live:st==="in",done:st==="post",status:st==="pre"?SL.when(e.date):st==="in"?"In gara":"Finale",important:R.slice(0,1).some(r=>r.ita||favR(r.name)),
       sig:(R[0]&&R[0].id)+"|"+st,indy:R,lines:st==="pre"||!R.length?[{n:"Gara",ico:"flag",v:SL.fmtTime(e.date)}]:R.slice(0,3).concat(R.slice(3).filter(r=>r.ita).slice(0,1)).map(r=>({pos:r.pos,n:r.name,img:r.flag,ita:r.ita,v:r.win?"vince":""})),foot:"IndyCar",go:{sport:"moto",s:"indy"}});});}catch(e){}
   if(!SL.motoData())return out;
   try{
     if(day===0){const d=await live(ttl<20000?5000:60000);if(d&&d.head&&ltToday(d)){const R=ltRiders(d),st=ltState(d),hd=d.head;
       out.push({id:"moto:gp:"+hd.event_id+":"+hd.session_id,sport:"moto",comp:"MotoGP · "+hd.event_tv_name,date:Date.now(),state:st,live:st==="in",done:st==="post",
-        status:st==="in"?hd.session_name:st==="post"?"FINITA":hd.session_name,important:R.slice(0,1).some(r=>ITA(r.rider_nation)||favR(r.rider_name+" "+r.rider_surname)),R,head:hd,
+        status:st==="in"?hd.session_name:st==="post"?"Finita":hd.session_name,important:R.slice(0,1).some(r=>ITA(r.rider_nation)||favR(r.rider_name+" "+r.rider_surname)),R,head:hd,
         sig:(R[0]&&R[0].rider_number)+"|"+st,lines:R.slice(0,3).concat(R.slice(3).filter(r=>ITA(r.rider_nation)).slice(0,1)).map(r=>({pos:r.pos,n:r.rider_name+" "+r.rider_surname,ita:ITA(r.rider_nation),v:r.pos===1?(st==="in"?"Giro "+r.num_lap+"/"+hd.num_laps:""):"+"+r.gap_first})),
         foot:hd.session_name+" · "+hd.circuit_name,go:{sport:"moto",s:"gp"}});}}
     const evs=await events(),ev=currentEvent(evs);if(ev){const cat=await gpCat(ev.id),S=await gpSessions(ev.id,cat.id);
@@ -61,12 +62,12 @@ M.homeFeed=async function(day,ttl){
   return out;};
 M.onChange=function(p,it){
   if(it.f1)return SL.f1.onChange(p,it);
-  if(it.indy){const w=it.indy[0];if(w&&p.state!=="post"&&it.state==="post")return{id:"w:"+it.id,big:"VINCE",icon:w.ita?"ita":"flag",title:w.name,text:it.comp,color:"var(--red)"};
-    if(w&&p.indy&&p.indy[0]&&p.indy[0].id!==w.id&&it.state==="in")return{id:"l:"+it.id+":"+w.id,big:"IN TESTA",title:w.name,text:it.comp,color:"var(--yellow)"};return null;}
+  if(it.indy){const w=it.indy[0];if(w&&p.state!=="post"&&it.state==="post")return{id:"w:"+it.id,big:"Vince",icon:w.ita?"ita":"flag",title:w.name,text:it.comp,color:"var(--red)"};
+    if(w&&p.indy&&p.indy[0]&&p.indy[0].id!==w.id&&it.state==="in")return{id:"l:"+it.id+":"+w.id,big:"In testa",title:w.name,text:it.comp,color:"var(--yellow)"};return null;}
   if(!it.R)return null;const a=p.R&&p.R[0],b=it.R[0];if(!b)return null;const nm=b.rider_name+" "+b.rider_surname;
   const imp=ITA(b.rider_nation)||favR(nm);
-  if(p.state!=="post"&&it.state==="post")return{id:"w:"+it.id,big:"VINCE",icon:ITA(b.rider_nation)?"ita":"flag",title:nm,text:"MotoGP · "+it.head.session_name+" · "+it.head.event_tv_name,color:"var(--red)",important:imp};
-  if(a&&a.rider_number!==b.rider_number&&it.state==="in")return{id:"l:"+it.id+":"+b.rider_number+":"+b.num_lap,big:"IN TESTA",title:nm,text:"Giro "+b.num_lap+" · MotoGP "+it.head.session_name,color:"var(--yellow)",important:imp};
+  if(p.state!=="post"&&it.state==="post")return{id:"w:"+it.id,big:"Vince",icon:ITA(b.rider_nation)?"ita":"flag",title:nm,text:"MotoGP · "+it.head.session_name+" · "+it.head.event_tv_name,color:"var(--red)",important:imp};
+  if(a&&a.rider_number!==b.rider_number&&it.state==="in")return{id:"l:"+it.id+":"+b.rider_number+":"+b.num_lap,big:"In testa",title:nm,text:"Giro "+b.num_lap+" · MotoGP "+it.head.session_name,color:"var(--yellow)",important:imp};
   return null;};
 
 /* ---------- fatti: ultima gara e vincitore, leader del mondiale, prossimo GP, Superbike ---------- */
@@ -128,7 +129,7 @@ M.mount=function(ctx){
     const tvLike=SL.isTVLike();
     cards.need.body.innerHTML='<div class="empty" style="text-align:left;line-height:1.6"><b>MotoGP e Superbike non permettono ad altri siti di leggere i loro dati.</b><br>'+
       '<b>Formula 1</b> e <b>IndyCar</b> invece funzionano ovunque: toccale qui sopra.<br><br>'+(tvLike?"Su Smart TV, telefono e tablet servono il <b>proxy dati</b>: si imposta una volta in <b>Impostazioni ⚙ → Proxy dati</b> (le istruzioni sono nel sito, cartella proxy).":"Installa (o aggiorna) l'estensione per Chrome/Edge da <b>Impostazioni ⚙</b>: sblocca live timing, risultati e classifiche. È la stessa estensione della Diretta TV dell'app F1.")+
-      '<br><br>'+(SL.ext()?'<span class="tag big">Hai la versione '+h(SL.ext())+': aggiornala con lo zip nuovo.</span>':"")+' <button type="button" class="btn pri" id="motoSet">'+SL.ico("gear")+' APRI IMPOSTAZIONI</button>'+'</div>';
+      '<br><br>'+(SL.ext()?'<span class="tag big">Hai la versione '+h(SL.ext())+': aggiornala con lo zip nuovo.</span>':"")+' <button type="button" class="btn pri" id="motoSet">'+SL.ico("gear")+' Apri impostazioni</button>'+'</div>';
     const b=cards.need.body.querySelector("#motoSet");if(b)b.onclick=()=>UI.openSettings();
     return;}
   if(ser==="live")mountLive(ctx);else if(ser==="gp")mountGP(ctx);else mountSBK(ctx);
@@ -177,11 +178,11 @@ function mountGP(ctx){
     const R=ltRiders(d),st=ltState(d),lead=R[0]||{};
     c.sub((hd.category||"")+" · "+hd.session_name+" · "+hd.event_tv_name);
     const lapInfo=hd.num_laps&&+hd.num_laps>0?"Giro "+(lead.num_lap||0)+" / "+hd.num_laps:hd.remaining&&hd.remaining!=="0"?"Mancano "+hd.remaining:"";
-    let s='<div class="row" style="justify-content:space-between;margin-bottom:8px">'+(st==="in"?'<span class="tag live">LIVE</span>':st==="post"?'<span class="tag">FINITA</span>':'<span class="tag">IN ATTESA</span>')+'<span class="muted">'+h(hd.circuit_name+" · "+hd.date)+'</span><b>'+h(lapInfo)+'</b></div>';
-    s+='<div class="tower"><div class="trow h"><span>POS</span><span></span><span>N.</span><span>PILOTA</span><span style="text-align:right">DISTACCO</span><span style="text-align:right">PREC.</span><span class="lt2" style="text-align:right">ULTIMO GIRO</span></div>';
+    let s='<div class="row" style="justify-content:space-between;margin-bottom:8px">'+(st==="in"?'<span class="tag live">Live</span>':st==="post"?'<span class="tag">Finita</span>':'<span class="tag">In attesa</span>')+'<span class="muted">'+h(hd.circuit_name+" · "+hd.date)+'</span><b>'+h(lapInfo)+'</b></div>';
+    s+='<div class="tower"><div class="trow h"><span>POS</span><span></span><span>N.</span><span>Pilota</span><span style="text-align:right">Distacco</span><span style="text-align:right">Prec.</span><span class="lt2" style="text-align:right">Ultimo giro</span></div>';
     R.forEach(r=>{const out=!(r.pos>0),prev=S.prevPos[r.rider_number],mv=prev&&!out?prev-r.pos:0;const nm=r.rider_name+" "+r.rider_surname;
-      if(out){s+='<div class="trow out'+(ITA(r.rider_nation)?" ita":"")+'"><span class="p">RIT</span><span class="cbar" style="background:#'+h(r.color||"666")+'"></span><span class="no">'+h(r.rider_number)+'</span><span class="nm">'+h(r.rider_surname)+'<small>'+h(r.team_name||"")+'</small></span><span class="g">'+h(r.num_lap?r.num_lap+" giri":"")+'</span><span class="g"></span><span class="lt lt2"></span></div>';return;}
-      s+='<div class="trow'+(ITA(r.rider_nation)?" ita":"")+(mv>0?" up":mv<0?" dn":"")+'"><span class="p">'+h(r.pos)+'</span><span class="cbar" style="background:#'+h(r.color||"666")+'"></span><span class="no">'+h(r.rider_number)+'</span><span class="nm">'+h(r.rider_surname)+'<small>'+h(r.team_name||"")+'</small>'+(r.on_pit?' <span class="tag">BOX</span>':"")+'</span>'+
+      if(out){s+='<div class="trow out'+(ITA(r.rider_nation)?" ita":"")+'"><span class="p">RIT</span><span class="cbar" style="background:#'+h(r.color||"666")+'"></span><span class="no">'+h(r.rider_number)+'</span><span class="nm">'+h(nameCase(r.rider_surname))+'<small>'+h(r.team_name||"")+'</small></span><span class="g">'+h(r.num_lap?r.num_lap+" giri":"")+'</span><span class="g"></span><span class="lt lt2"></span></div>';return;}
+      s+='<div class="trow'+(ITA(r.rider_nation)?" ita":"")+(mv>0?" up":mv<0?" dn":"")+'"><span class="p">'+h(r.pos)+'</span><span class="cbar" style="background:#'+h(r.color||"666")+'"></span><span class="no">'+h(r.rider_number)+'</span><span class="nm">'+h(nameCase(r.rider_surname))+'<small>'+h(r.team_name||"")+'</small>'+(r.on_pit?' <span class="tag">BOX</span>':"")+'</span>'+
         '<span class="g">'+(r.pos===1?h(r.num_lap?r.num_lap+" giri":""):"+"+h(r.gap_first))+'</span><span class="g">'+(r.pos===1?"":"+"+h(r.gap_prev))+'</span><span class="lt lt2">'+h(r.last_lap_time||"")+'</span></div>';});
     c.body.innerHTML=s+'</div>';
     if(st==="in")R.forEach(r=>{if(r.pos>0)S.prevPos[r.rider_number]=r.pos;});}
@@ -191,7 +192,7 @@ function mountGP(ctx){
     const gaps=R.map(r=>r.pos===1?0:parseLT(r.gap_first)).map(g=>isFinite(g)?g:0);const mx=Math.max(5,...gaps);
     const W=1;let s='<div class="gapstrip">';
     R.forEach((r,i)=>{const x=96-(gaps[i]/mx)*90,y=22+(i%4)*19;s+='<div class="dot" title="'+h(r.pos+". "+r.rider_surname+(r.pos>1?" +"+r.gap_first:""))+'" style="left:'+x.toFixed(2)+'%;top:'+y+'%;background:#'+h(r.color||"666")+(ITA(r.rider_nation)?";box-shadow:0 0 0 3px var(--ita)":"")+'">'+h(r.rider_number)+'</div>';});
-    s+='<span class="ax" style="right:2%">LEADER</span><span class="ax" style="left:2%">+'+mx.toFixed(1)+'s</span></div><p class="note">Ogni pallino è un pilota, messo in base al distacco dal primo. Contorno verde: piloti italiani.</p>';
+    s+='<span class="ax" style="right:2%">Leader</span><span class="ax" style="left:2%">+'+mx.toFixed(1)+'s</span></div><p class="note">Ogni pallino è un pilota, messo in base al distacco dal primo. Contorno verde: piloti italiani.</p>';
     c.body.innerHTML=s;c.sub("scala "+mx.toFixed(1)+" s");}
   async function loadWeekend(){
     try{S.evs=await events();}catch(e){cards.weekend.body.innerHTML=UI.empty("Calendario non raggiungibile.");return;}
@@ -214,12 +215,12 @@ function mountGP(ctx){
   async function drawResults(ev){const c=cards.results;c.sub(ev.sponsored_name||ev.name);
     const d=await SL.tryGet(GP+"results/session/"+S.resSel+"/classification?test=false",{ttl:60000});const C=(d&&d.classification)||[];
     if(!C.length){c.body.innerHTML=UI.empty("Risultati non ancora pubblicati per questa sessione: durante la sessione usa il live timing.");return;}
-    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="res"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>TEMPO / DIST.</th><th>PT</th></tr></thead><tbody>'+C.map(x=>{const rd=x.rider||{},it=ITA(rd.country&&rd.country.iso),nm=rd.full_name||"";
+    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="res"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>Tempo / dist.</th><th>PT</th></tr></thead><tbody>'+C.map(x=>{const rd=x.rider||{},it=ITA(rd.country&&rd.country.iso),nm=rd.full_name||"";
       return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+h(x.position||"–")+'</td><td class="l"><span class="tn" style="max-width:none"><b>'+h(rd.number||"")+'</b> '+h(nm)+SL.star("moto","rider",rd.id||nm,nm)+'</span></td><td class="l">'+h((x.team||{}).name||"")+'</td><td>'+h(x.position===1?(x.time||x.best_lap&&x.best_lap.time||""):(x.gap&&(x.gap.first||x.gap.prev))?"+"+(x.gap.first||x.gap.prev):x.best_lap&&x.best_lap.time||x.status||"")+'</td><td>'+h(x.points||"")+'</td></tr>';}).join("")+'</tbody></table></div>';}
   async function loadStandings(){const c=cards.standings;try{const s=await season(),ev=S.ev||currentEvent(await events()),cat=S.cat||await gpCat(ev.id);
       const d=await SL.get(GP+"results/standings?seasonUuid="+s.id+"&categoryUuid="+cat.id,{ttl:600000});const C=d.classification||[];
       c.sub("MotoGP "+s.year);
-      c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>VITT.</th><th>PODI</th><th>PUNTI</th></tr></thead><tbody>'+C.map(x=>{const rd=x.rider||{},nm=rd.full_name||"",it=ITA(rd.country&&rd.country.iso);
+      c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>Vitt.</th><th>Podi</th><th>Punti</th></tr></thead><tbody>'+C.map(x=>{const rd=x.rider||{},nm=rd.full_name||"",it=ITA(rd.country&&rd.country.iso);
         return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+h(x.position)+'</td><td class="l"><span class="tn" style="max-width:none">'+h(nm)+(it?' <span class="tag ita" style="padding:1px 4px">ITA</span>':"")+SL.star("moto","rider",rd.id||nm,nm)+'</span></td><td class="l">'+h((x.team||{}).name||"")+'</td><td>'+h(x.race_wins||0)+'</td><td>'+h(x.podiums||0)+'</td><td><b>'+h(x.points)+'</b></td></tr>';}).join("")+'</tbody></table></div>';
     }catch(e){c.body.innerHTML=UI.empty("Classifica non raggiungibile.");}}
   function drawCal(){const c=cards.cal;if(!S.evs.length)return;const now=Date.now();
@@ -239,7 +240,7 @@ function mountSBK(ctx){
   const fmtMs=ms=>{if(!ms&&ms!==0)return"";const m=Math.floor(ms/60000),s=(ms%60000)/1000;return(m?m+"'":"")+s.toFixed(3).padStart(m?6:1,"0");};
   function table(d,cls){const I=inc(d),R=(d.data||[]).slice().sort((a,b)=>(a.attributes.position||99)-(b.attributes.position||99));if(!R.length)return UI.empty("Risultati non disponibili.");
     const win=R[0].attributes;
-    return'<div class="scroll"><table class="tbl srt" data-sk="res"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>TEMPO / DIST.</th><th>GIRO VELOCE</th></tr></thead><tbody>'+R.map(x=>{const a=x.attributes,rid=x.relationships.rider&&x.relationships.rider.data.id,rd=I["rider:"+rid]||I["riders:"+rid]||{},tm=I["team:"+(x.relationships.team&&x.relationships.team.data.id)]||{};
+    return'<div class="scroll"><table class="tbl srt" data-sk="res"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>Tempo / dist.</th><th>Giro veloce</th></tr></thead><tbody>'+R.map(x=>{const a=x.attributes,rid=x.relationships.rider&&x.relationships.rider.data.id,rd=I["rider:"+rid]||I["riders:"+rid]||{},tm=I["team:"+(x.relationships.team&&x.relationships.team.data.id)]||{};
       const nm=((rd.name||"")+" "+(rd.surname||"")).trim(),it=ITA(rd.country_iso);
       const gap=a.position===1?fmtMs(a.time):a.laps<win.laps?"+"+(win.laps-a.laps)+" giri":a.time?"+"+((a.time-win.time)/1000).toFixed(3):a.status||"";
       return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+h(a.position||"–")+'</td><td class="l"><span class="tn" style="max-width:none"><b>'+h(a.number||"")+'</b> '+h(nm)+(it?' <span class="tag ita" style="padding:1px 4px">ITA</span>':"")+SL.star("moto","rider",rid,nm)+'</span></td><td class="l">'+h(tm.name||"")+'</td><td>'+h(gap)+'</td><td>'+h(fmtMs(a.fastest_lap_time))+'</td></tr>';}).join("")+'</tbody></table></div>';}
@@ -248,7 +249,7 @@ function mountSBK(ctx){
       const res=await SL.get(SBK+"wsbk-results/v1/seasons/"+y+"/categories/"+cat+"/rounds/"+round+"/sessions/"+src+"/results",{ttl:a.effective_end_date?600000:10000});
       const live=!a.effective_end_date;
       c.sub((cat==="SBK"?"WorldSBK":cat)+" · "+(SBKN[a.short_name]||a.short_name)+" · "+round);
-      c.body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:8px">'+(live?'<span class="tag live">IN CORSO</span>':'<span class="tag">'+h(SL.when(a.effective_end_date))+'</span>')+'<span class="muted">'+h([a.air_temperature!=null?"Aria "+a.air_temperature+"°":"",a.track_temperature!=null?"Pista "+a.track_temperature+"°":""].filter(Boolean).join(" · "))+'</span></div>'+table(res);
+      c.body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:8px">'+(live?'<span class="tag live">In corso</span>':'<span class="tag">'+h(SL.when(a.effective_end_date))+'</span>')+'<span class="muted">'+h([a.air_temperature!=null?"Aria "+a.air_temperature+"°":"",a.track_temperature!=null?"Pista "+a.track_temperature+"°":""].filter(Boolean).join(" · "))+'</span></div>'+table(res);
     }catch(e){c.body.innerHTML=UI.empty("Dati WorldSBK non raggiungibili. Controlla l'estensione e ricarica.");}}
   async function rounds(){try{const d=await SL.get(SBK+"wsbk-events/v1/seasons/"+y+"/rounds",{ttl:36e5});S.rounds=(d.data||[]).sort((a,b)=>new Date(a.attributes.start_date)-new Date(b.attributes.start_date));
       const now=Date.now();if(!S.round)S.round=(S.rounds.filter(r=>new Date(r.attributes.start_date)<=now).pop()||S.rounds[0]);drawCal();drawRound();}catch(e){cards.cal.body.innerHTML=UI.empty("Calendario non raggiungibile.");}}
@@ -267,7 +268,7 @@ function mountSBK(ctx){
   cards.round.body.addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;S.ses=b.dataset.s;drawRound();});
   async function standings(){const c=cards.standings;try{const d=await SL.get(SBK+"wsbk-results/v1/seasons/"+y+"/categories/"+S.cat+"/riders/standings",{ttl:600000});const I=inc(d);
       c.sub("WorldSBK "+y);
-      c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>PUNTI</th></tr></thead><tbody>'+(d.data||[]).sort((a,b)=>a.attributes.position-b.attributes.position).map(x=>{const a=x.attributes,rid=x.relationships.rider.data.id,rd=I["riders:"+rid]||{},tm=I["teams:"+(x.relationships.team&&x.relationships.team.data&&x.relationships.team.data.id)]||{};const nm=((rd.name||"")+" "+(rd.surname||"")).trim(),it=ITA(rd.country_iso);
+      c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>Punti</th></tr></thead><tbody>'+(d.data||[]).sort((a,b)=>a.attributes.position-b.attributes.position).map(x=>{const a=x.attributes,rid=x.relationships.rider.data.id,rd=I["riders:"+rid]||{},tm=I["teams:"+(x.relationships.team&&x.relationships.team.data&&x.relationships.team.data.id)]||{};const nm=((rd.name||"")+" "+(rd.surname||"")).trim(),it=ITA(rd.country_iso);
         return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+a.position+'</td><td class="l"><span class="tn" style="max-width:none"><b>'+h(a.number||"")+'</b> '+h(nm)+(it?' <span class="tag ita" style="padding:1px 4px">ITA</span>':"")+SL.star("moto","rider",rid,nm)+'</span></td><td class="l">'+h(tm.name||"")+'</td><td><b>'+a.points+'</b></td></tr>';}).join("")+'</tbody></table></div>';
     }catch(e){c.body.innerHTML=UI.empty("Classifica non raggiungibile.");}}
   SL.every(latest,30000);SL.every(rounds,36e5,{delay:400});SL.every(standings,600000,{delay:900});
@@ -278,13 +279,13 @@ function mountIndy(ctx,docked){
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"race",n:"Gara",sz:2,hero:true},{k:"next",n:"Prossima gara",sz:2},{k:"standings",n:"Classifica piloti",sz:2},{k:"cal",n:"Calendario",sz:2,couch:false}]);
   UI.tv(cards.tv,"moto");
   const S={evs:[],sel:SL.state.e||""};
-  const row=r=>'<tr class="'+(r.ita?"ita":"")+(favR(r.name)?" me":"")+'"><td>'+h(r.pos||"–")+'</td><td class="l"><span class="tn" style="max-width:none">'+(r.flag?'<img class="flag" src="'+h(r.flag)+'" alt="'+h(r.cc)+'">':"")+h(r.name)+(r.win?' <span class="tag ok">VINCE</span>':"")+SL.star("moto","rider",r.id,r.name)+'</span></td></tr>';
+  const row=r=>'<tr class="'+(r.ita?"ita":"")+(favR(r.name)?" me":"")+'"><td>'+h(r.pos||"–")+'</td><td class="l"><span class="tn" style="max-width:none">'+(r.flag?'<img class="flag" src="'+h(r.flag)+'" alt="'+h(r.cc)+'">':"")+h(r.name)+(r.win?' <span class="tag ok">Vince</span>':"")+SL.star("moto","rider",r.id,r.name)+'</span></td></tr>';
   async function load(){
     S.evs=await indySeason(20000);const live=S.evs.find(e=>indyState(e)==="in"),now=Date.now();
     const ev=S.evs.find(e=>String(e.id)===S.sel)||live||S.evs.filter(e=>indyState(e)==="post").pop()||S.evs[0];
     const c=cards.race;if(!ev){c.body.innerHTML=UI.empty("Calendario IndyCar non disponibile.");return;}
     const st=indyState(ev),R=indyRows(ev);c.title(st==="in"?"Gara in corso":st==="post"?"Ultima gara":"Gara");c.sub(ev.name+" · "+SL.fmtDay(ev.date));
-    c.body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:8px">'+(st==="in"?'<span class="tag live">IN GARA</span>':st==="post"?'<span class="tag">FINALE</span>':'<span class="tag">'+h(SL.when(ev.date))+'</span>')+'<span class="muted">'+h(ev.name)+'</span></div>'+
+    c.body.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:8px">'+(st==="in"?'<span class="tag live">In gara</span>':st==="post"?'<span class="tag">Finale</span>':'<span class="tag">'+h(SL.when(ev.date))+'</span>')+'<span class="muted">'+h(ev.name)+'</span></div>'+
       (R.length?'<div class="scroll"><table class="tbl"><thead><tr><th>#</th><th class="l">Pilota</th></tr></thead><tbody>'+R.map(row).join("")+'</tbody></table></div>':UI.empty("L'ordine d'arrivo compare con la gara."));
     const nx=S.evs.find(e=>new Date(e.date).getTime()>now),n=cards.next;
     if(nx){n.sub(nx.name);n.body.innerHTML='<p class="muted">'+h(SL.fmtDayLong(nx.date))+" · "+h(SL.fmtTime(nx.date))+'</p><div class="cd" data-cd="'+h(nx.date)+'">'+h(SL.countdown(new Date(nx.date)-now))+'</div>';}
@@ -294,7 +295,7 @@ function mountIndy(ctx,docked){
   cards.cal.body.addEventListener("click",e=>{const li=e.target.closest("[data-e]");if(!li)return;S.sel=li.dataset.e;SL.setQuiet({e:S.sel});load();});
   async function loadStand(){const c=cards.standings,L=await indyStandings();if(!L.length){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     c.sub("IndyCar "+new Date().getFullYear());
-    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th>'+(L[0].wins!=null?'<th>VITT.</th>':"")+'<th>PUNTI</th></tr></thead><tbody>'+L.map(r=>'<tr class="'+(r.ita?"ita":"")+(favR(r.name)?" me":"")+'"><td>'+h(r.rank)+'</td><td class="l"><span class="tn" style="max-width:none">'+(r.flag?'<img class="flag" src="'+h(r.flag)+'" alt="">':"")+h(r.name)+SL.star("moto","rider",r.id,r.name)+'</span></td>'+(r.wins!=null?'<td>'+h(r.wins)+'</td>':"")+'<td><b>'+h(r.pts)+'</b></td></tr>').join("")+'</tbody></table></div>';}
+    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th>'+(L[0].wins!=null?'<th>Vitt.</th>':"")+'<th>Punti</th></tr></thead><tbody>'+L.map(r=>'<tr class="'+(r.ita?"ita":"")+(favR(r.name)?" me":"")+'"><td>'+h(r.rank)+'</td><td class="l"><span class="tn" style="max-width:none">'+(r.flag?'<img class="flag" src="'+h(r.flag)+'" alt="">':"")+h(r.name)+SL.star("moto","rider",r.id,r.name)+'</span></td>'+(r.wins!=null?'<td>'+h(r.wins)+'</td>':"")+'<td><b>'+h(r.pts)+'</b></td></tr>').join("")+'</tbody></table></div>';}
   SL.every(load,()=>S.evs.some(e=>indyState(e)==="in")?20000:300000);
   SL.every(loadStand,600000,{delay:600});
   SL.every(()=>{const el=cards.next.body.querySelector("[data-cd]");if(el)el.textContent=SL.countdown(new Date(el.dataset.cd)-Date.now());},1000,{delay:1000});
@@ -307,14 +308,14 @@ function mountIndy(ctx,docked){
 function mountF1(ctx){
   const w=document.createElement("section");w.className="f1wrap";
   w.innerHTML='<div class="f1bar"><span class="f1logo">F1</span><span class="f1txt"><b>App F1 completa</b> · pit wall, telemetria, 3D, replay e Diretta TV. Gran Premio e sessione si scelgono dalla sua barra.</span>'+
-    '<button type="button" class="btn pri f1full-go" title="L\'app F1 occupa tutto lo schermo, in questa scheda: la Diretta TV continua senza rifare l\'accesso">⛶ A TUTTO SCHERMO</button>'+
+    '<button type="button" class="btn pri f1full-go" title="L\'app F1 occupa tutto lo schermo, in questa scheda: la Diretta TV continua senza rifare l\'accesso">⛶ A tutto schermo</button>'+
     '<a class="f1tab" href="../" target="_blank" rel="noopener" title="Apre l\'app F1 in un\'altra scheda: lì la Diretta TV riparte da capo e il servizio può chiedere di nuovo l\'accesso">nuova scheda ↗</a></div>'+
     '<iframe class="f1frame" src="../?embed=1&v='+encodeURIComponent(((document.getElementById("appVer")||{}).textContent||"").trim().replace(/^v/,""))+'" title="F1 Pit Wall" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen></iframe>';
   ctx.main.appendChild(w);
   /* A TUTTO SCHERMO nella stessa scheda (non in una nuova): il lettore della Diretta TV resta lo stesso, quindi la diretta continua
      e NOW, Sky Go, DAZN… non chiedono di nuovo l'accesso. Si esce con ✕, Esc o uscendo dallo schermo intero del browser. */
   const gb=w.querySelector(".f1full-go");let fsByUs=false;
-  const setFull=on=>{document.body.classList.toggle("f1full",on);gb.textContent=on?"✕ ESCI DA TUTTO SCHERMO":"⛶ A TUTTO SCHERMO";
+  const setFull=on=>{document.body.classList.toggle("f1full",on);gb.textContent=on?"✕ Esci da tutto schermo":"⛶ A tutto schermo";
     if(on&&!document.fullscreenElement){try{const pr=document.documentElement.requestFullscreen();fsByUs=true;pr&&pr.catch&&pr.catch(()=>{fsByUs=false;});}catch(e){fsByUs=false;}}
     if(!on&&fsByUs&&document.fullscreenElement){fsByUs=false;try{document.exitFullscreen();}catch(e){}}
     SL.emit("resize");};

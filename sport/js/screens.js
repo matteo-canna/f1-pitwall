@@ -92,9 +92,9 @@ function bar(kind,list){
   const names=(list||[]).map(k=>UK[k]?UK[k].n:k).join(" · ");
   $("soloLogo").hidden=!isF();
   $("soloHome").hidden=!isF()||(kind==="followHome"&&SC.mismatch);
-  setT($("soloHome"),SC.homeOn?"↩ TORNA ALLA SEZIONE":"⌂ HOME");$("soloHome").setAttribute("aria-pressed",String(SC.homeOn));
+  setT($("soloHome"),SC.homeOn?"↩ Torna alla sezione":"⌂ Home");$("soloHome").setAttribute("aria-pressed",String(SC.homeOn));
   $("soloLay").hidden=kind!=="sgl";$("soloHd").hidden=kind!=="sgl";
-  $("soloExit").hidden=!(kind==="lead"||kind==="sgl");setT($("soloExit"),kind==="sgl"?"ESCI":"LAYOUT COMPLETO");
+  $("soloExit").hidden=!(kind==="lead"||kind==="sgl");setT($("soloExit"),kind==="sgl"?"Esci":"Layout completo");
   let t="";
   if(kind==="follow")t="Schermo secondario · "+names+" · sincronizzato";
   else if(kind==="followHome")t=SC.mismatch?"Questa pagina non ha le sezioni assegnate a questo schermo: la vedi intera, sincronizzata":"Home · pagina intera, sincronizzata con la finestra principale";
@@ -290,14 +290,14 @@ function gridHTML(c,mini){
       '<div class="sgl-cell'+(SG.armed===k?' armed':'')+((z==="T"||z==="B")&&TALL.indexOf(k)>=0?' cramped':'')+'" draggable="true" data-u="'+k+'" tabindex="0" role="button" aria-pressed="'+(SG.armed===k)+'" aria-label="'+h(u.s)+', zona '+ZNAME[z].toLowerCase()+', misura '+WN[w]+'" style="--uc:'+u.c+';flex:'+w+' 1 0" title="Trascina in un\'altra zona, oppure tocca e poi tocca la zona">'+
       '<span class="sgl-cn"><em>'+u.i+'</em>'+h(u.s)+'</span><span class="sgl-cb"><button type="button" class="sgl-w" data-w="'+k+'" title="Misura nella zona: S, M o L" aria-label="Cambia misura di '+h(u.s)+' (ora '+WN[w]+')">'+WN[w]+'</button><button type="button" class="sgl-x" data-rm="'+k+'" title="Togli" aria-label="Togli '+h(u.s)+'">×</button></span></div>';});
     s+='</div>';});
-  return s+'<div class="sgl-tvc">'+(mini?'':'<b>▶ DIRETTA TV</b><small>'+g.vw+' × '+g.vh+' px</small>')+'</div></div>';}
+  return s+'<div class="sgl-tvc">'+(mini?'':'<b>▶ Diretta TV</b><small>'+g.vw+' × '+g.vh+' px</small>')+'</div></div>';}
 function sglRender(){
   const d=SG.draft;if(!d)return;
   $("sglPresets").innerHTML=presets().map(p=>{const on=d.base===p.id,pc=fromPreset(p,d.hd),pd=previewDims(pc);
     return'<button type="button" class="sgl-pre'+(on?" on":"")+'" role="radio" aria-checked="'+on+'" data-p="'+p.id+'"><span class="sgl-mini" style="--ar:'+pd.ar.toFixed(3)+'">'+gridHTML(pc,true)+'</span><b>'+p.n+(on&&d.mod?'<i>modificato</i>':'')+'</b><small class="sgl-pre-tv">TV '+pd.g.vw+' × '+pd.g.vh+'</small><span>'+p.d+'</span></button>';}).join("");
   const{a,ar,g}=previewDims(d),scr=$("sglScreen"),hd=d.hd!==false;
   scr.style.setProperty("--ar",ar.toFixed(3));scr.style.setProperty("--hdp",(hd?a.hdH/innerHeight:0).toFixed(3));scr.style.setProperty("--sbp",(a.sbH/innerHeight).toFixed(3));
-  scr.innerHTML=(hd?'<div class="sgl-hd">BARRA COMANDI · SCHERMO SINGOLO</div>':'<div class="sgl-sb">SCHERMO SINGOLO · '+h(sglName(d).toUpperCase())+'</div>')+gridHTML(d,false);
+  scr.innerHTML=(hd?'<div class="sgl-hd">Barra comandi · schermo singolo</div>':'<div class="sgl-sb">Schermo singolo · '+h(sglName(d))+'</div>')+gridHTML(d,false);
   setT($("sglName"),sglName(d));
   $("sglTv").value=String(Math.round(d.tv*100));
   const asked=Math.round(d.tv*a.W),capped=g.w<asked-4,tb=d.Z.T.length+d.Z.B.length>0;
@@ -306,7 +306,7 @@ function sglRender(){
   $("sglHd").checked=hd;
   const used=Z4.reduce((n,z)=>n.concat(d.Z[z]),[]),free=UNITS.filter(u=>u.k!=="tv"&&used.indexOf(u.k)<0);
   $("sglPal").innerHTML=free.length?free.map(u=>'<button type="button" class="ms-chip'+(SG.armed===u.k?" on":"")+'" draggable="true" data-u="'+u.k+'" style="--uc:'+u.c+'" aria-pressed="'+(SG.armed===u.k)+'"><i>'+u.i+'</i><span>'+h(u.n)+'</span><small>non mostrata</small></button>').join(""):'<p class="note sgl-allin">Tutte le sezioni sono sullo schermo.</p>';
-  setT($("sglPalH"),free.length?"SEZIONI NON MOSTRATE · trascinale in una zona":"SEZIONI NON MOSTRATE");
+  setT($("sglPalH"),free.length?"Sezioni non mostrate · trascinale in una zona":"Sezioni non mostrate");
   const tip=capped&&(hd||tb)?" Per una TV ancora più grande: "+(hd?"togli la barra comandi":"")+(hd&&tb?" o ":"")+(tb?"lascia vuote le zone sopra e sotto":"")+".":"";
   const cr=d.Z.T.concat(d.Z.B).filter(k=>TALL.indexOf(k)>=0),warn=cr.length?" ⚠ "+cr.map(k=>UK[k].s).join(", ")+" sopra o sotto la TV "+(cr.length>1?"hanno":"ha")+" poco spazio: rende meglio in una colonna laterale.":"";
   $("sglHint").textContent=SG.armed?"Ora tocca la zona dove mettere "+UK[SG.armed].s+" (o una sezione per metterla prima di quella).":"Trascina le sezioni tra le zone attorno alla TV. S/M/L cambia lo spazio nella zona, × la toglie."+tip+warn;
@@ -385,12 +385,12 @@ function launch(){
   SL.store.sset(leadKey(),mine&&mine.length?{list:mine,sz:Object.assign({},MSC.sz)}:null);
   SL.route();
   /* Diretta TV già accesa nel riquadro: resta in questa finestra (in piccolo), così non si perde l'accesso */
-  if(tvScreen>=0&&tvScreen!==MSC.current&&SL.TV&&SL.TV.loaded)setTimeout(()=>toast("La Diretta TV accesa resta in questa finestra, in piccolo, per non perdere l'accesso a "+(SL.TV.name||"il servizio")+". Per spostarla: ■ STOP qui e COLLEGA nella finestra dell'altro schermo."),400);
+  if(tvScreen>=0&&tvScreen!==MSC.current&&SL.TV&&SL.TV.loaded)setTimeout(()=>toast("La Diretta TV accesa resta in questa finestra, in piccolo, per non perdere l'accesso a "+(SL.TV.name||"il servizio")+". Per spostarla: ■ Stop qui e Collega nella finestra dell'altro schermo."),400);
   /* Diretta TV su un altro schermo, senza estensione: niente finestre aperte da sole; nel riquadro di quello schermo ▶ spiega cosa fare */
   if(tvScreen>=0&&tvScreen!==MSC.current&&!SL.ext()&&!(SL.TV&&SL.TV.win&&!SL.TV.win.closed))setTimeout(()=>toast("Diretta TV sull'altro schermo: senza l'estensione per PC non si vede dentro il riquadro. Lì premi ▶ per sapere come fare."),400);
   renderMs();
   if(MSC.pending.length)toast("Il browser ha bloccato alcune finestre: aprile una alla volta dai pulsanti qui sotto, oppure consenti i popup per questo sito.");
-  else{$("dlgMs").close();toast(todo.length?"Aperte "+todo.length+" finestre. In ognuna puoi premere SCHERMO INTERO.":"Disposizione applicata a questo schermo.");}
+  else{$("dlgMs").close();toast(todo.length?"Aperte "+todo.length+" finestre. In ognuna puoi premere Schermo intero.":"Disposizione applicata a questo schermo.");}
 }
 const gridSpec=list=>{const g=layoutGrid(list,MSC.sz),un=t=>t.replace(/minmax\(0,([^)]+)\)/g,"$1");return{body:g.body,tiles:g.tiles,cols:un(g.cols),areas:g.rows.map(r=>"'"+r+"'").join(" "),trs:g.trs.map(t=>t==="auto"?"0.55fr":un(t)).join(" ")};};
 function msResize(k,d){
@@ -420,7 +420,7 @@ function renderMs(){
   for(const i of order){
     const s=S[i],cur=i===MSC.current,list=plan[i],card=document.createElement("div");
     card.className="ms-scr drop"+(cur?" cur":"")+(msArmed?" armed":"");card.dataset.i=i;card.style.aspectRatio=(s.w/s.h).toFixed(3);
-    const tag=cur?'<em class="ms-tag cur">QUESTA FINESTRA · COMANDI</em>':(list&&list.length?'<em class="ms-tag">NUOVA FINESTRA</em>':'<em class="ms-tag off">NON USATO</em>');
+    const tag=cur?'<em class="ms-tag cur">Questa finestra · comandi</em>':(list&&list.length?'<em class="ms-tag">Nuova finestra</em>':'<em class="ms-tag off">Non usato</em>');
     let inner;
     if(list===null)inner='<div class="ms-empty">Pagina intera · trascina qui una sezione per dividerla</div>';
     else if(!list.length)inner='<div class="ms-empty">'+(msArmed?"Tocca per mettere qui "+h(UK[msArmed].s):"Trascina qui una sezione")+'</div>';
@@ -431,7 +431,7 @@ function renderMs(){
   const where=k=>{for(let i=0;i<plan.length;i++){const p=plan[i];if(p===null||(p&&p.indexOf(k)>=0))return i;}return-1;};
   const shown=manual?UNITS:UNITS.filter(u=>where(u.k)<0),pal=$("msPal");
   pal.hidden=!shown.length;$("msPalH").hidden=!shown.length;
-  setT($("msPalH"),manual?"SEZIONI · trascinale sugli schermi":"SEZIONI TOLTE · trascinale su uno schermo per rimetterle");
+  setT($("msPalH"),manual?"Sezioni · trascinale sugli schermi":"Sezioni tolte · trascinale su uno schermo per rimetterle");
   pal.innerHTML=shown.map(u=>{const w=where(u.k),txt=w<0?"nascosta":"schermo "+(order.indexOf(w)+1);
     return'<button type="button" class="ms-chip'+(msArmed===u.k?" on":"")+(w<0?" off":"")+'" draggable="true" data-u="'+u.k+'" style="--uc:'+u.c+'" aria-pressed="'+(msArmed===u.k)+'"><i>'+u.i+'</i><span>'+h(u.n)+'</span><small>'+txt+'</small></button>';}).join("");
   const others=plan.reduce((n,p,i)=>n+(i!==MSC.current&&p&&p.length?1:0),0),mine=plan[MSC.current];
@@ -439,10 +439,10 @@ function renderMs(){
     manual?"Trascina le sezioni sugli schermi, oppure toccane una e poi tocca lo schermo. La × toglie una sezione.":
     MSC.autoEdited?"Proposta automatica modificata da te. Trascina le sezioni tra gli schermi o toglile con la ×.":
     "Proposta automatica: puoi trascinare le sezioni da uno schermo all'altro o toglierle con la ×.";
-  const go=$("msGo");go.textContent=others?"APRI "+others+(others>1?" FINESTRE":" FINESTRA"):(mine&&mine.length?"APPLICA A QUESTO SCHERMO":"NIENTE DA APRIRE");go.disabled=!others&&!(mine&&mine.length);
+  const go=$("msGo");go.textContent=others?"Apri "+others+(others>1?" Finestre":" Finestra"):(mine&&mine.length?"Applica a questo schermo":"Niente da aprire");go.disabled=!others&&!(mine&&mine.length);
   const st=$("msWins");st.innerHTML="";
   MSC.pending.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="btn warn";b.textContent="⚠ Apri schermo "+(order.indexOf(p.i)+1);b.addEventListener("click",()=>{if(openOne(p))MSC.pending.splice(MSC.pending.indexOf(p),1);renderMs();});st.appendChild(b);});
-  const open=MSC.wins.filter(w=>w&&!w.closed).length,lp=!!leadPlan();$("msClose").hidden=!open&&!lp;$("msClose").textContent=open?"CHIUDI "+open+(open>1?" FINESTRE":" FINESTRA"):"RIPRISTINA LAYOUT";
+  const open=MSC.wins.filter(w=>w&&!w.closed).length,lp=!!leadPlan();$("msClose").hidden=!open&&!lp;$("msClose").textContent=open?"Chiudi "+open+(open>1?" Finestre":" Finestra"):"Ripristina layout";
 }
 function msOpenMulti(){
   units();
@@ -465,7 +465,7 @@ function scrOpen(step){
   $("scrOn").hidden=!on;if(on)setT($("scrOn"),"✓ Schermo singolo attivo · "+sglName(sglCfg()));
   $("scrNone").hidden=!none;
   const narrow=innerWidth<900;$("scrOptSingle").disabled=narrow||none;$("scrOptMulti").disabled=none;$("scrNarrow").hidden=!narrow||none;
-  setT($("scrSingleTag"),on?"ATTIVO · MODIFICA":"UN SOLO MONITOR");
+  setT($("scrSingleTag"),on?"Attivo · modifica":"Un solo monitor");
   if(!none){SG.draft=sglClone(sglCfg());SG.armed=null;}
   if(!$("dlgScr").open)$("dlgScr").showModal();
   scrStep(step==="single"&&!narrow&&!none?"single":"choose");}
@@ -473,7 +473,7 @@ function scrStep(s){
   $("scrChoose").hidden=s!=="choose";$("scrSingle").hidden=s!=="single";
   setT($("scrH"),s==="single"?"Schermo singolo":"Schermi");
   setT($("scrSub"),s==="single"?"La diretta TV resta al centro e la più grande possibile: scegli un preset o sposta tu le sezioni attorno.":"Come vuoi usare "+(SL.sports[UI.sport]&&UI.sport!=="home"?SL.sports[UI.sport].name:"l'app")+"?");
-  if(s==="single"){sglRender();$("sglOff").hidden=!SC.sglOn();setT($("sglGo"),SC.sglOn()?"APPLICA LE MODIFICHE":"APPLICA A QUESTO SCHERMO");
+  if(s==="single"){sglRender();$("sglOff").hidden=!SC.sglOn();setT($("sglGo"),SC.sglOn()?"Applica le modifiche":"Applica a questo schermo");
     const f=$("sglPresets").querySelector('[aria-checked="true"]')||$("sglPresets").querySelector("button");if(f)f.focus();}
   else{const f=!$("scrOptSingle").disabled?$("scrOptSingle"):!$("scrOptMulti").disabled?$("scrOptMulti"):null;if(f)f.focus();}}
 SC.open=scrOpen;
@@ -488,8 +488,8 @@ function pickSport(on){
     box.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(!b)return;if(b.dataset.sp==="multi"){$("dlgScr").close();SL.go({sport:"multi"});return;}SC.openOn(b.dataset.sp);});}
   box.hidden=false;
   box.innerHTML=SL.order.filter(k=>k!=="home"&&SL.sports[k]).map(k=>{const n=SL.liveCount[k]||0;
-    return'<button type="button" class="scr-sp sp-'+k+'" data-sp="'+k+'" style="--tabc:'+SL.sports[k].color+'">'+SL.ico(k)+'<b>'+h(SL.sports[k].tab||SL.sports[k].name)+'</b>'+(n?'<em>'+n+' LIVE</em>':'')+'</button>';}).join("")+
-    (SL.sports.multi&&UI.sport!=="multi"?'<button type="button" class="scr-sp" data-sp="multi">'+SL.ico("screens")+'<b>Vista 2×2</b><em>PIÙ DIRETTE</em></button>':"");
+    return'<button type="button" class="scr-sp sp-'+k+'" data-sp="'+k+'" style="--tabc:'+SL.sports[k].color+'">'+SL.ico(k)+'<b>'+h(SL.sports[k].tab||SL.sports[k].name)+'</b>'+(n?'<em>'+n+' Live</em>':'')+'</button>';}).join("")+
+    (SL.sports.multi&&UI.sport!=="multi"?'<button type="button" class="scr-sp" data-sp="multi">'+SL.ico("screens")+'<b>Vista 2×2</b><em>Più dirette</em></button>':"");
 }
 
 /* =====================================================================
@@ -526,7 +526,7 @@ SC.boot=function(){
     if(barKind==="sgl"){sglExit();toast("Schermo singolo disattivato: layout completo ripristinato.");return;}
     SL.store.sset(leadKey(),null);SL.route();toast("Layout completo ripristinato in questa finestra.");});
   $("soloHd").addEventListener("click",()=>{if(!SC.sglOn())return;const c=sglCfg();c.hd=c.hd===false;SL.store.set(cfgKey(),c);document.body.classList.toggle("sgl-nohd",!c.hd);bar("sgl");SG.it=0;sglLayout();
-    toast(c.hd?"Barra comandi visibile.":"Barra comandi nascosta: più spazio per la TV. Ripremi ☰ COMANDI per riaverla.");});
+    toast(c.hd?"Barra comandi visibile.":"Barra comandi nascosta: più spazio per la TV. Ripremi ☰ Comandi per riaverla.");});
   /* scelta */
   $("scrOptSingle").addEventListener("click",()=>scrStep("single"));
   $("scrOptMulti").addEventListener("click",msOpenMulti);
@@ -564,7 +564,7 @@ SC.boot=function(){
   $("sglGo").addEventListener("click",()=>{const d=sglClone(SG.draft),n=Z4.reduce((s,z)=>s+d.Z[z].length,0),was=SC.sglOn();
     $("dlgScr").close();sglEnter(d);
     setTimeout(()=>{const st=document.querySelector('#main .card[data-k="tv"]');const r=st?st.getBoundingClientRect():{width:0,height:0};
-      toast((was?"Disposizione aggiornata":"Schermo singolo attivo")+": "+sglName(d)+" · TV "+Math.round(r.width)+"×"+Math.round(r.height)+(n?"":" · nessuna sezione attorno")+". ▦ DISPOSIZIONE per cambiarla.");},350);});
+      toast((was?"Disposizione aggiornata":"Schermo singolo attivo")+": "+sglName(d)+" · TV "+Math.round(r.width)+"×"+Math.round(r.height)+(n?"":" · nessuna sezione attorno")+". ▦ Disposizione per cambiarla.");},350);});
   $("sglOff").addEventListener("click",()=>{$("dlgScr").close();sglExit();toast("Schermo singolo disattivato: layout completo ripristinato.");});
   /* più schermi */
   $("msDetectBtn").addEventListener("click",()=>{MSC.autoEdited=false;detectScreens();});

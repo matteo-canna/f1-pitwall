@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pit Wall – Diretta TV e dati sport",
-  "version": "1.2.0",
-  "description": "Per F1 Pit Wall e Sport LIVE APP: mostra i servizi di streaming nel riquadro Diretta TV e permette all'app di leggere i dati pubblici di MotoGP, WorldSBK e Coppa Davis (LiveScore).",
+  "version": "1.3.0",
+  "description": "Per F1 Pit Wall e Sport LIVE APP: mostra i servizi di streaming nel riquadro Diretta TV, collega i tempi ufficiali F1 in diretta e permette all'app di leggere i dati pubblici di MotoGP, WorldSBK e Coppa Davis (LiveScore).",
   "permissions": [
     "declarativeNetRequest"
   ],
@@ -46,6 +46,20 @@
         "segnale.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://matteo-canna.github.io/*",
+        "http://localhost/*"
+      ],
+      "js": [
+        "ponte-f1.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "tempi-f1.js"
+  }
 }

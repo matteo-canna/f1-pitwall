@@ -47,7 +47,7 @@ SL.homeFav=x=>!!((x.ev&&x.ev.fav)||(x.m&&x.m.fav)||(x.T&&x.T.P&&x.T.P.some(p=>p.
 
 /* ---------- casella di un evento: stessa struttura, ma ogni sport ha colore, forma, trama e impaginazione sue ---------- */
 const COL={calcio:"#2fbf71",basket:"#f5803e",tennis:"#c9dc3c",rugby:"#3fa7d6",moto:"#e5383b",golf:"#d8b45a",hockey:"#5bc0eb"};
-const stTxt=it=>it.live?(it.status||"LIVE"):it.done?(it.status||"FINALE"):it.allDay?(it.status||"in giornata"):it.tbd?"da definire":SL.fmtTime(it.date);
+const stTxt=it=>it.live?(it.status||"Live"):it.done?(it.status||"Finale"):it.allDay?(it.status||"in giornata"):it.tbd?"da definire":SL.fmtTime(it.date);
 /* informazioni in più per la casella grande (scheda Oggi) */
 const FORM={W:"V",D:"N",L:"P"};
 const formHtml=f=>String(f||"").replace(/[^WDLVNP]/gi,"").slice(-5).split("").map(c=>{const x=FORM[c.toUpperCase()]||c.toUpperCase();return'<i class="fm f'+x+'">'+x+'</i>';}).join("");
@@ -301,10 +301,10 @@ function mount(ctx){
       const f=(facts[s]||[])[0];
       return'<button type="button" class="sptile sp-'+s+'" data-go=\'{"sport":"'+s+'"}\' style="--tc:'+COL[s]+'">'+
         '<span class="spt-top">'+SL.ico(s,"spt-ic")+'<span class="spt-name" title="'+h(m.name)+'">'+h(s==="moto"?"Motori":m.name)+'</span></span>'+
-        '<span class="spt-count">'+(nl?'<span class="spt-live"><i class="dot"></i>'+nl+' LIVE</span>':"")+(L.length?L.length+(L.length===1?" evento":" eventi")+" oggi":LIVE.loaded[s]?"Niente oggi":'<span class="skinl"><span class="sr-only">Carico…</span></span>')+'</span>'+
+        '<span class="spt-count">'+(nl?'<span class="spt-live"><i class="dot"></i>'+nl+' Live</span>':"")+(L.length?L.length+(L.length===1?" evento":" eventi")+" oggi":LIVE.loaded[s]?"Niente oggi":'<span class="skinl"><span class="sr-only">Carico…</span></span>')+'</span>'+
         (next?'<span class="spt-info"><small>'+h(next.l)+'</small><b>'+h(next.v)+'</b></span>':"")+
         (f?'<span class="spt-info"><small>'+h(f.l)+'</small><b>'+h(f.v)+'</b></span>':"")+
-        '<span class="spt-go" aria-hidden="true">APRI →</span></button>';}).join("");}
+        '<span class="spt-go" aria-hidden="true">Apri →</span></button>';}).join("");}
   SPORTS.forEach(s=>SL.ticker.facts(s,{}).then(F=>{facts[s]=F;if(SL.state.sport==="home")drawSports();}).catch(()=>{}));
 
   /* colonne dei giorni */

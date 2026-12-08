@@ -39,9 +39,9 @@ function subOf(x){const ev=x.ev,E=SL.espn;if(!ev||!E||!E.goalsText)return x.comp
   return x.comp;}
 function eventItems(sport,limit){
   const L=(SL.live.bySport[sport]||[]).slice(),now=Date.now(),out=[];
-  L.filter(x=>x.live).sort((a,b)=>(b.important-a.important)).forEach(x=>out.push({s:sport,tag:x.status&&x.status!=="LIVE"?"LIVE "+x.status:"LIVE",cls:"live",txt:line(x),sub:subOf(x),go:x.go,imp:x.important}));
-  L.filter(x=>x.done&&now-new Date(x.date)<10*36e5).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,limit).forEach(x=>out.push({s:sport,tag:x.tk||"FINALE",cls:"fin",txt:line(x),sub:subOf(x),go:x.go,imp:x.important}));
-  L.filter(x=>x.state==="pre"&&new Date(x.date)-now<12*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,limit).forEach(x=>out.push({s:sport,tag:x.tk||"ORE "+SL.fmtTime(x.date),cls:"pre",txt:line(x),sub:x.comp,go:x.go,imp:x.important}));
+  L.filter(x=>x.live).sort((a,b)=>(b.important-a.important)).forEach(x=>out.push({s:sport,tag:x.status&&x.status!=="Live"?"Live "+x.status:"Live",cls:"live",txt:line(x),sub:subOf(x),go:x.go,imp:x.important}));
+  L.filter(x=>x.done&&now-new Date(x.date)<10*36e5).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,limit).forEach(x=>out.push({s:sport,tag:x.tk||"Finale",cls:"fin",txt:line(x),sub:subOf(x),go:x.go,imp:x.important}));
+  L.filter(x=>x.state==="pre"&&new Date(x.date)-now<12*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,limit).forEach(x=>out.push({s:sport,tag:x.tk||"Ore "+SL.fmtTime(x.date),cls:"pre",txt:line(x),sub:x.comp,go:x.go,imp:x.important}));
   return out;
 }
 function factItems(sport,st){return TK.cachedFacts(sport,st).map(f=>({s:sport,tag:f.l,cls:"fact",txt:h(f.v),go:f.go}));}
@@ -77,7 +77,7 @@ TK.update=function(force){
   /* se sta mostrando "nessuna notizia" il contenuto nuovo entra subito, altrimenti a fine giro (niente salti) */
   if(force||!shown||shownEmpty||!tr.classList.contains("go")||matchMedia("(prefers-reduced-motion: reduce)").matches)apply(html);else pending=html;
 };
-TK.page=function(p){page=p;const lab=$("tkLabel");if(lab)lab.innerHTML=SL.ico(p)+(p==="home"?"ULTIME":h((NAMES[p]||"").toUpperCase()));
+TK.page=function(p){page=p;const lab=$("tkLabel");if(lab)lab.innerHTML=SL.ico(p)+(p==="home"?"Ultime":h(NAMES[p]||""));
   TK.update(true);
   /* carica i fatti dello sport (o di tutti, in home) e aggiorna */
   const list=p==="home"?SPORTS:[p];
@@ -85,7 +85,7 @@ TK.page=function(p){page=p;const lab=$("tkLabel");if(lab)lab.innerHTML=SL.ico(p)
   setTimeout(()=>{Promise.all(list.map(s=>TK.facts(s,p==="home"?{}:SL.state))).then(()=>{if(page===p)TK.update(Date.now()-t0<8000);});},p==="home"?2500:300);
 };
 /* pulsante nelle Impostazioni (sul telefono il pulsante NOTIZIE in alto non c'è) */
-function setBtn(){const s=$("setTicker");if(!s)return;const on=!!SL.settings.ticker;s.setAttribute("aria-pressed",String(on));s.textContent=on?"NASCONDI LA STRISCIA":"MOSTRA LA STRISCIA";}
+function setBtn(){const s=$("setTicker");if(!s)return;const on=!!SL.settings.ticker;s.setAttribute("aria-pressed",String(on));s.textContent=on?"Nascondi la striscia":"Mostra la striscia";}
 TK.show=function(on){SL.settings.ticker=on;SL.saveSettings();const box=$("ticker");box.hidden=!on||window.isFollower();
   const b=$("btnTicker");if(b)b.setAttribute("aria-pressed",String(on));setBtn();if(on)TK.update(true);};
 TK.init=function(){
@@ -93,7 +93,7 @@ TK.init=function(){
   if(SL.settings.ticker===undefined)SL.settings.ticker=true;
   box.hidden=!SL.settings.ticker||window.isFollower();
   const b=$("btnTicker");if(b)b.setAttribute("aria-pressed",String(!!SL.settings.ticker));setBtn();
-  $("tkHide").addEventListener("click",()=>{TK.show(false);SL.toast("Striscia nascosta. Per riaprirla: pulsante NOTIZIE in alto"+" oppure ⚙ Impostazioni → Striscia notizie.");});
+  $("tkHide").addEventListener("click",()=>{TK.show(false);SL.toast("Striscia nascosta. Per riaprirla: pulsante Notizie in alto"+" oppure ⚙ Impostazioni → Striscia notizie.");});
   {const s=$("setTicker");if(s)s.addEventListener("click",()=>TK.show(!SL.settings.ticker));}
   if(b)b.addEventListener("click",()=>TK.show(!SL.settings.ticker));
   $("tkTrack").addEventListener("animationiteration",()=>{if(pending)apply(pending);});

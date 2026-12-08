@@ -29,7 +29,7 @@ const fiba=s=>{s=String(s||"");const g=(s.match(/Group\s+(\w+)/i)||[])[1];
   return(/^Qualification/i.test(s)?"Qualificazioni Mondiali":/eurobasket/i.test(s)?"Europei":/olymp/i.test(s)?"Olimpiadi":/friendl/i.test(s)?"Amichevole":s)+(g?" · girone "+g:"");};
 const itn=n=>SL.davis?SL.davis.natName(n):n;
 function lsItem(m,c){const sc=m.state!=="pre";
-  return{id:"basket:ls"+m.id,sport:"basket",comp:c.n==="Serie A"?"Serie A basket":c.n==="Nazionale"?"Italbasket · "+fiba(m.comp):c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"LIVE":m.done?m.status:"",important:c.k==="naz",
+  return{id:"basket:ls"+m.id,sport:"basket",comp:c.n==="Serie A"?"Serie A basket":c.n==="Nazionale"?"Italbasket · "+fiba(m.comp):c.n,date:m.date,state:m.state,live:m.live,done:m.done,status:m.live?"Live":m.done?m.status:"",important:c.k==="naz",
     ev:{league:c.k,state:m.state,period:m.periods.length,home:{id:"ls"+m.home.id,name:m.home.name,score:m.home.score,logo:m.home.logo},away:{id:"ls"+m.away.id,name:m.away.name,score:m.away.score,logo:m.away.logo},comp:c.n,ita:c.k==="naz",important:c.k==="naz"},
     sig:m.home.score+"-"+m.away.score+"|"+m.state+"|"+m.clock,
     lines:[{n:m.home.name,img:m.home.logo,v:sc?m.home.score:"",lose:m.done&&m.win===2},{n:m.away.name,img:m.away.logo,v:sc?m.away.score:"",lose:m.done&&m.win===1}],
@@ -43,12 +43,12 @@ async function lsDay(day,ttl){const L=SL.ls;if(!L||!L.ok())return[];
 M.homeFeed=async(day,ttl)=>{const [a,b,c]=await Promise.all([dayGames(day,ttl),EU.day(day,ttl).catch(()=>[]),lsDay(day,ttl).catch(()=>[])]);return a.map(item).concat(b.map(EU.item),c);};
 M.onChange=function(p,it){const a=p.ev,b=it.ev,eu=b.league!=="nba";
   const t=eu?b.home.name+" "+b.home.score+" – "+b.away.score+" "+b.away.name:b.away.name+" "+b.away.score+" – "+b.home.score+" "+b.home.name;
-  if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"FINALE",title:t,text:b.comp||"NBA",color:"var(--orange)",icon:eu&&b.ita?"ita":undefined};
+  if(a.state==="in"&&b.state==="post")return{id:"f:"+b.id,big:"Finale",title:t,text:b.comp||"NBA",color:"var(--orange)",icon:eu&&b.ita?"ita":undefined};
   if(a.state==="pre"&&b.state==="in")return{id:"k:"+b.id,big:"VIA",title:eu?b.home.name+" – "+b.away.name:b.away.name+" @ "+b.home.name,text:"Palla a due · "+(b.comp||"NBA"),color:"var(--cyan)",important:b.important};
   if(eu&&b.ita&&a.period!==b.period&&b.period>1)return{id:"q:"+b.id+":"+b.period,big:"Q"+(b.period-1),title:t,text:"Fine "+(b.period-1)+"° quarto · "+b.comp,color:"var(--orange)",icon:"ita"};
   if(b.fav&&a.period!==b.period&&b.period>1)return{id:"q:"+b.id+":"+b.period,big:"Q"+(b.period-1),title:t,text:"Fine "+(b.period-1)+"° quarto",color:"var(--orange)"};
   const lead=x=>Math.sign((+x.home.score||0)-(+x.away.score||0));
-  if(b.fav&&b.period>=4&&lead(a)!==lead(b)&&lead(b)!==0)return{id:"l:"+b.id+":"+E.score(b),big:"SORPASSO",title:t,text:b.clock,color:"var(--yellow)"};
+  if(b.fav&&b.period>=4&&lead(a)!==lead(b)&&lead(b)!==0)return{id:"l:"+b.id+":"+E.score(b),big:"Sorpasso",title:t,text:b.clock,color:"var(--yellow)"};
   return null;};
 
 /* fatti: ultima partita finita, prime della classe a Est e Ovest, prossima palla a due */
@@ -81,7 +81,7 @@ const DEFS=[
   {k:"match",n:"Partita",sz:2,hero:true},
   {k:"leaders",n:"Migliori in campo",sz:2},
   {k:"box",n:"Box score",sz:2},
-  {k:"wp",n:"Probabilità di vittoria",sz:2,est:["STIMA ESPN","Probabilità calcolata dal modello statistico di ESPN su punteggio, tempo e possesso: è una stima, non un dato di gioco."]},
+  {k:"wp",n:"Probabilità di vittoria",sz:2,est:["Stima ESPN","Probabilità calcolata dal modello statistico di ESPN su punteggio, tempo e possesso: è una stima, non un dato di gioco."]},
   {k:"shots",n:"Mappa tiri",sz:2},
   {k:"pbp",n:"Play-by-play",sz:2,couch:false},
   {k:"table",n:"Classifica",sz:2},
@@ -172,7 +172,7 @@ function mountNBA(ctx,liveMode,euLive){
     if(!pts.length){c.body.innerHTML=UI.empty("Probabilità non disponibile.");return;}
     const xmax=Math.max(48,pts[pts.length-1][0]);const cur=pts[pts.length-1][1];
     c.body.innerHTML=V.line({w:640,h:220,xmin:0,xmax,ymin:0,ymax:100,yticks:[0,25,50,75,100],mid:50,yfmt:v=>v===50?"50%":v===100?t.ev.home.abbr:v===0?t.ev.away.abbr:"",
-      xticks:[[12,"Q2"],[24,"Q3"],[36,"Q4"],[48,"FINE"]],series:[{pts,color:t.ch,width:2.4,fill:"color-mix(in srgb,"+t.ch+" 18%,transparent)",base:50}],label:"Probabilità di vittoria"})+
+      xticks:[[12,"Q2"],[24,"Q3"],[36,"Q4"],[48,"Fine"]],series:[{pts,color:t.ch,width:2.4,fill:"color-mix(in srgb,"+t.ch+" 18%,transparent)",base:50}],label:"Probabilità di vittoria"})+
       '<div class="legend"><span><i style="background:'+t.ch+'"></i>'+h(t.ev.home.name)+' '+cur.toFixed(0)+'%</span><span><i style="background:'+t.ca+'"></i>'+h(t.ev.away.name)+' '+(100-cur).toFixed(0)+'%</span></div><p class="note">Stima ESPN aggiornata a ogni azione: sopra la metà è favorita la squadra di casa.</p>';
     c.sub(h(cur>=50?t.ev.home.abbr+" "+cur.toFixed(0)+"%":t.ev.away.abbr+" "+(100-cur).toFixed(0)+"%"));}
   function shotList(){const t=T();return(S.sum&&S.sum.plays||[]).filter(p=>p.shootingPlay&&p.coordinate&&p.coordinate.x>-100&&!/free throw/i.test(p.text||"")).map(p=>{const w=String(p.team&&p.team.id)===t.hid?"h":"a";
@@ -208,7 +208,7 @@ function mountNBA(ctx,liveMode,euLive){
     c.body.innerHTML=["a","h"].map(w=>{const tid=w==="h"?t.hid:t.aid,blk=L.find(x=>String(x.team&&x.team.id)===tid);if(!blk)return"";
       return'<h3 data-h4 class="muted" style="margin:6px 0">'+h(w==="h"?t.ev.home.name:t.ev.away.name)+'</h3>'+(blk.leaders||[]).filter(x=>nm[x.name]).map(x=>{const l=(x.leaders||[])[0];if(!l)return"";
         return'<div class="row" style="justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)"><span>'+h(nm[x.name])+'</span><span><b>'+h(l.displayValue)+'</b> '+h(l.athlete&&l.athlete.shortName||"")+'</span></div>';}).join("");}).join("");}
-  const BX={MIN:"MIN",PTS:"PT",FG:"TIRI",["3PT"]:"3P",FT:"TL",REB:"RIM",AST:"AST",TO:"PP",STL:"REC",BLK:"STOP",OREB:"RO",DREB:"RD",PF:"F","+/-":"+/-"};
+  const BX={MIN:"MIN",PTS:"PT",FG:"Tiri",["3PT"]:"3P",FT:"TL",REB:"RIM",AST:"AST",TO:"PP",STL:"REC",BLK:"Stop",OREB:"RO",DREB:"RD",PF:"F","+/-":"+/-"};
   function drawBox(){const c=cards.box,t=T(),P=((S.sum||{}).boxscore||{}).players||[];
     const blk=P.find(x=>String(x.team&&x.team.id)===(S.boxT==="h"?t.hid:t.aid));
     boxSeg.querySelectorAll("button").forEach(b=>b.textContent=b.dataset.v==="h"?t.ev.home.abbr:t.ev.away.abbr);
@@ -216,8 +216,8 @@ function mountNBA(ctx,liveMode,euLive){
     const s0=blk.statistics[0],lab=s0.labels||[];const keep=["MIN","PTS","REB","AST","FG","3PT","FT","STL","BLK","TO","PF","+/-"];const ix=keep.map(k=>lab.indexOf(k)).filter(i=>i>=0);
     const rows=(s0.athletes||[]).map(a=>'<tr class="'+(a.starter?"":"")+'"><td class="l"><span class="tn">'+(a.starter?"<b>":"")+h(a.athlete&&a.athlete.displayName||"")+(a.starter?"</b>":"")+' <span class="dim">'+h(a.athlete&&a.athlete.position&&a.athlete.position.abbreviation||"")+'</span></span></td>'+
       (a.didNotPlay||!(a.stats||[]).length?'<td colspan="'+ix.length+'" class="l dim">'+h(a.reason||"Non ha giocato")+'</td>':ix.map(i=>'<td>'+(lab[i]==="PTS"?"<b>"+h(a.stats[i])+"</b>":h(a.stats[i]))+'</td>').join(""))+'</tr>').join("");
-    const tot=s0.totals?'<tr class="tot"><td class="l"><b>TOTALE</b></td>'+ix.map(i=>'<td><b>'+h(s0.totals[i]||"")+'</b></td>').join("")+'</tr>':"";
-    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="box"><thead><tr><th class="l">Giocatore</th>'+ix.map(i=>'<th>'+h(BX[lab[i]]||lab[i])+'</th>').join("")+'</tr></thead><tbody>'+rows+tot+'</tbody></table></div><p class="note">PT punti · RIM rimbalzi · TL tiri liberi · REC palle recuperate · PP palle perse · STOP stoppate · F falli. In grassetto il quintetto.</p>';
+    const tot=s0.totals?'<tr class="tot"><td class="l"><b>Totale</b></td>'+ix.map(i=>'<td><b>'+h(s0.totals[i]||"")+'</b></td>').join("")+'</tr>':"";
+    c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="box"><thead><tr><th class="l">Giocatore</th>'+ix.map(i=>'<th>'+h(BX[lab[i]]||lab[i])+'</th>').join("")+'</tr></thead><tbody>'+rows+tot+'</tbody></table></div><p class="note">PT punti · RIM rimbalzi · TL tiri liberi · REC palle recuperate · PP palle perse · Stop stoppate · F falli. In grassetto il quintetto.</p>';
     c.sub(S.boxT==="h"?t.ev.home.name:t.ev.away.name);}
   function drawPbp(){const c=cards.pbp;if(!c.shown)return;const t=T(),P=((S.sum||{}).plays||[]).slice().reverse().slice(0,160);
     if(!P.length){c.body.innerHTML=UI.empty("Le azioni compaiono durante la partita.");return;}
@@ -227,7 +227,7 @@ function mountNBA(ctx,liveMode,euLive){
     if(!d){c.body.innerHTML=UI.empty("Classifica non disponibile.");return;}
     const G=E.groups(d),ev=sel();
     c.body.innerHTML='<div class="scroll">'+G.map(g=>{const rows=g.entries.slice().sort((a,b)=>E.stat(b,"winPercent")-E.stat(a,"winPercent")||E.stat(b,"wins")-E.stat(a,"wins"));
-      return'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name.replace("Eastern Conference","Est").replace("Western Conference","Ovest"))+'</h3><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>GB</th><th>SERIE</th></tr></thead><tbody>'+
+      return'<h3 data-h4 class="muted" style="margin:8px 0 4px">'+h(g.name.replace("Eastern Conference","Est").replace("Western Conference","Ovest"))+'</h3><table class="tbl srt" data-sk="tab"><thead><tr><th>#</th><th class="l">Squadra</th><th>V</th><th>P</th><th>%</th><th>GB</th><th>Serie</th></tr></thead><tbody>'+
         rows.map((x,i)=>{const id=String(x.team.id),me=ev&&(id===ev.home.id||id===ev.away.id);return'<tr class="'+(i<6?"zone-cl":i<10?"zone-el":"")+(me?" me":"")+'"><td>'+(i+1)+'</td><td class="l"><span class="tn"><img class="logo-t" src="'+h(x.team.logos&&x.team.logos[0]&&x.team.logos[0].href||"")+'" alt="" loading="lazy">'+h(x.team.displayName)+SL.star("basket","team",id,x.team.displayName)+'</span></td><td>'+E.stat(x,"wins")+'</td><td>'+E.stat(x,"losses")+'</td><td>'+h(E.statD(x,"winPercent"))+'</td><td>'+h(E.statD(x,"gamesBehind"))+'</td><td>'+h(E.statD(x,"streak"))+'</td></tr>';}).join("")+'</tbody></table>';}).join("")+'</div><div class="legend"><span><i style="background:var(--blue)"></i>Playoff</span><span><i style="background:var(--orange)"></i>Play-in</span></div>';}
   const anyLive=()=>S.evs.some(x=>x.live)||S.evs.some(x=>x.state==="pre"&&new Date(x.date)-Date.now()<15*60000);
   SL.every(async()=>{await loadBoard();if(!S.sum)await loadGame(true);},()=>liveMode||anyLive()?15000:180000);

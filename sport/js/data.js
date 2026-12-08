@@ -4,32 +4,32 @@
 const E=SL.espn={};
 SL.cfg={
   soccer:[
-    {k:"ita.1",n:"Serie A",s:"SERIE A"},
+    {k:"ita.1",n:"Serie A",s:"Serie A"},
     {k:"uefa.champions",n:"Champions League",s:"UCL"},
     {k:"uefa.europa",n:"Europa League",s:"UEL"},
     {k:"uefa.europa.conf",n:"Conference League",s:"UECL"},
-    {k:"ita",n:"Nazionale",s:"ITALIA",multi:["uefa.nations","fifa.worldq.uefa","fifa.friendly","uefa.euroq","fifa.world","uefa.euro"],only:"Italy"},
-    {k:"ita.coppa_italia",n:"Coppa Italia",s:"COPPA ITA"},
-    {k:"ita.2",n:"Serie B",s:"SERIE B"},
-    {k:"eng.1",n:"Premier League",s:"PREMIER"},
-    {k:"esp.1",n:"LaLiga",s:"LALIGA"},
-    {k:"ger.1",n:"Bundesliga",s:"BUNDES"},
-    {k:"fra.1",n:"Ligue 1",s:"LIGUE 1"},
+    {k:"ita",n:"Nazionale",s:"Italia",multi:["uefa.nations","fifa.worldq.uefa","fifa.friendly","uefa.euroq","fifa.world","uefa.euro"],only:"Italy"},
+    {k:"ita.coppa_italia",n:"Coppa Italia",s:"Coppa ITA"},
+    {k:"ita.2",n:"Serie B",s:"Serie B"},
+    {k:"eng.1",n:"Premier League",s:"Premier"},
+    {k:"esp.1",n:"LaLiga",s:"LaLiga"},
+    {k:"ger.1",n:"Bundesliga",s:"Bundes"},
+    {k:"fra.1",n:"Ligue 1",s:"Ligue 1"},
     /* altri campionati (ESPN): solo dalla loro pagina, non in "Tutte" né in home */
-    {k:"eng.2",n:"Championship",s:"CHAMPIONSHIP",x:true},
-    {k:"esp.2",n:"LaLiga 2",s:"LALIGA 2",x:true},
+    {k:"eng.2",n:"Championship",s:"Championship",x:true},
+    {k:"esp.2",n:"LaLiga 2",s:"LaLiga 2",x:true},
     {k:"ger.2",n:"2. Bundesliga",s:"2.BUNDES",x:true},
-    {k:"ned.1",n:"Eredivisie",s:"EREDIVISIE",x:true},
-    {k:"por.1",n:"Primeira Liga",s:"PORTOGALLO",x:true},
-    {k:"tur.1",n:"Süper Lig",s:"TURCHIA",x:true},
-    {k:"bel.1",n:"Pro League (Belgio)",s:"BELGIO",x:true},
-    {k:"sco.1",n:"Premiership (Scozia)",s:"SCOZIA",x:true},
-    {k:"sui.1",n:"Super League (Svizzera)",s:"SVIZZERA",x:true},
-    {k:"aut.1",n:"Bundesliga (Austria)",s:"AUSTRIA",x:true},
+    {k:"ned.1",n:"Eredivisie",s:"Eredivisie",x:true},
+    {k:"por.1",n:"Primeira Liga",s:"Portogallo",x:true},
+    {k:"tur.1",n:"Süper Lig",s:"Turchia",x:true},
+    {k:"bel.1",n:"Pro League (Belgio)",s:"Belgio",x:true},
+    {k:"sco.1",n:"Premiership (Scozia)",s:"Scozia",x:true},
+    {k:"sui.1",n:"Super League (Svizzera)",s:"Svizzera",x:true},
+    {k:"aut.1",n:"Bundesliga (Austria)",s:"Austria",x:true},
     {k:"usa.1",n:"MLS",s:"MLS",x:true},
-    {k:"bra.1",n:"Brasileirão",s:"BRASILE",x:true},
-    {k:"arg.1",n:"Liga Profesional (Argentina)",s:"ARGENTINA",x:true},
-    {k:"mex.1",n:"Liga MX",s:"MESSICO",x:true}
+    {k:"bra.1",n:"Brasileirão",s:"Brasile",x:true},
+    {k:"arg.1",n:"Liga Profesional (Argentina)",s:"Argentina",x:true},
+    {k:"mex.1",n:"Liga MX",s:"Messico",x:true}
   ],
   /* basket italiano e Nazionale: ESPN non li ha, arrivano da LiveScore */
   basketLS:[
@@ -46,8 +46,8 @@ SL.cfg={
   ],
   soccerNames:{"uefa.nations":"Nations League","fifa.worldq.uefa":"Qualificazioni Mondiali","fifa.friendly":"Amichevole","uefa.euroq":"Qualificazioni Europei","fifa.world":"Mondiali","uefa.euro":"Europei"},
   rugby:[
-    {k:"17567",n:"Nations Championship",s:"NATIONS CH."},
-    {k:"180659",n:"Sei Nazioni",s:"6 NAZIONI"},
+    {k:"17567",n:"Nations Championship",s:"Nations CH."},
+    {k:"180659",n:"Sei Nazioni",s:"6 Nazioni"},
     {k:"289234",n:"Test match",s:"TEST"},
     {k:"164205",n:"Coppa del Mondo",s:"RWC"}
   ]

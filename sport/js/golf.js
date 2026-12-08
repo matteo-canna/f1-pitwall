@@ -11,7 +11,7 @@ const clean=n=>String(n||"").replace(/ (presented|pres\.) by.*$/i,"").replace(/ 
 /* i quattro Major maschili e i cinque femminili; poi i grandi eventi di fine stagione e le sfide a squadre */
 const MAJOR=/^(the )?masters( tournament)?$|^pga championship$|^u\.s\. open$|^the open( championship)?$|chevron championship|u\.s\. women's open|women's pga championship|evian championship|^aig women's open$/i;
 const BIG=/players championship|tour championship|dp world tour championship|cme group tour championship|ryder cup|solheim cup|presidents cup|bmw pga championship|genesis scottish open|fedex st\. jude|bmw championship|italian open|open d'italia/i;
-M.cat=name=>MAJOR.test(clean(name))?{k:"major",n:"MAJOR"}:BIG.test(clean(name))?{k:"big",n:"GRANDE EVENTO"}:null;
+M.cat=name=>MAJOR.test(clean(name))?{k:"major",n:"Major"}:BIG.test(clean(name))?{k:"big",n:"Grande evento"}:null;
 const toPar=s=>{s=String(s==null?"":s).trim();if(!s||s==="-")return null;if(/^e$/i.test(s))return 0;const n=parseFloat(s);return isNaN(n)?null:n;};
 const fmtPar=n=>n==null?"–":n===0?"E":(n>0?"+":"")+n;
 const isIta=alt=>/^ital/i.test(alt||"");
@@ -43,7 +43,7 @@ function norm(e,tour){
   return{id:String(e.id),tour,name:clean(e.name),date:e.date,end:e.endDate||e.date,est,cstate,rnd,live,done:est==="post",detail:ct.detail||ct.description||"",
     P,par,cat:M.cat(e.name),ita:P.filter(p=>p.ita),broadcast:c.broadcast||""};
 }
-const roundTxt=T=>T.done?"FINALE":T.live?T.rnd+"° GIRO":T.rnd&&T.cstate==="post"?"DOPO IL "+T.rnd+"° GIRO":T.rnd?T.rnd+"° GIRO":"";
+const roundTxt=T=>T.done?"Finale":T.live?T.rnd+"° Giro":T.rnd&&T.cstate==="post"?"Dopo il "+T.rnd+"° Giro":T.rnd?T.rnd+"° Giro":"";
 async function board(tour,dateKey,ttl){const d=await SL.tryGet(BASE(tour)+"scoreboard"+(dateKey?"?dates="+dateKey:""),{ttl:ttl||60000});
   if(!d)return{evs:[],cal:[]};const lg=(d.leagues||[])[0]||{};
   return{evs:(d.events||[]).map(e=>norm(e,tour)),cal:(lg.calendar||[]).map(c=>({id:String(c.id),name:clean(c.label),start:c.startDate,end:c.endDate,cat:M.cat(c.label)}))};}
@@ -57,12 +57,12 @@ function item(T,day){const key=SL.dayKey(SL.addDays(Date.now(),day)),top=T.P.fil
   if(ib&&top.indexOf(ib)<0)lines.push({pos:ib.pos,n:ib.name,img:ib.flag,ita:true,v:fmtPar(ib.score)});
   const between=!T.live&&!T.done&&T.rnd>0,rn=Math.round((kd(key)-kd(SL.dayKey(T.date)))/864e5)+1;
   let state,status,live=false,done=false;
-  if(day===0){state=T.live?"in":T.done||between?"post":"pre";live=T.live;done=T.done||between;status=T.live?T.rnd+"° GIRO":T.done?"FINALE":between?"DOPO IL "+T.rnd+"° GIRO":Math.max(1,rn)+"° GIRO";}
-  else if(day<0){state="post";done=true;status="FINALE";}
-  else{state="pre";status=Math.max(1,rn)+"° GIRO";}
+  if(day===0){state=T.live?"in":T.done||between?"post":"pre";live=T.live;done=T.done||between;status=T.live?T.rnd+"° Giro":T.done?"Finale":between?"Dopo il "+T.rnd+"° Giro":Math.max(1,rn)+"° Giro";}
+  else if(day<0){state="post";done=true;status="Finale";}
+  else{state="pre";status=Math.max(1,rn)+"° Giro";}
   return{id:"golf:"+T.tour+":"+T.id,sport:"golf",comp:TS(T.tour)+" · "+T.name,date:live||done?new Date(Date.now()-36e5).toISOString():kd(key).toISOString(),
     state,live,done,status,allDay:!live,
-    tk:day===0&&!T.live?(T.done?"FINALE":between?"DOPO IL "+T.rnd+"° GIRO":"OGGI"):"",
+    tk:day===0&&!T.live?(T.done?"Finale":between?"Dopo il "+T.rnd+"° Giro":"Oggi"):"",
     important:T.P.some(p=>p.fav)||T.ita.some(p=>p.rank<=10)||!!(T.cat&&T.cat.k==="major"),
     sig:(top[0]&&top[0].id)+"|"+(top[0]&&top[0].score)+"|"+T.cstate+"|"+T.est+"|"+T.rnd,T,
     lines:lines.length?lines:[{n:"Inizio del torneo",ico:"golf",v:""}],foot:(T.cat?T.cat.n+" · ":"")+(day>0&&lines.length?"classifica attuale":TN(T.tour)),go:{sport:"golf",c:T.tour,e:T.id}};}
@@ -74,10 +74,10 @@ M.homeFeed=async function(day,ttl){const key=SL.dayKey(SL.addDays(Date.now(),day
       out.push(item(T,day));});}));
   return out;};
 M.onChange=function(p,it){const a=p.T,b=it.T;if(!a||!b)return null;const la=a.P[0],lb=b.P[0];if(!lb)return null;
-  if(!a.done&&b.done)return{id:"w:"+it.id,big:"VINCE",icon:lb.ita?"ita":"trophy",title:lb.name+" "+fmtPar(lb.score),text:it.comp,color:"var(--sa,#d8b45a)"};
-  if(b.live&&la&&la.id!==lb.id)return{id:"l:"+it.id+":"+lb.id+":"+lb.score,big:"IN TESTA",icon:lb.ita?"ita":"golf",title:lb.name+" "+fmtPar(lb.score),text:it.comp,color:"var(--yellow)"};
+  if(!a.done&&b.done)return{id:"w:"+it.id,big:"Vince",icon:lb.ita?"ita":"trophy",title:lb.name+" "+fmtPar(lb.score),text:it.comp,color:"var(--sa,#d8b45a)"};
+  if(b.live&&la&&la.id!==lb.id)return{id:"l:"+it.id+":"+lb.id+":"+lb.score,big:"In testa",icon:lb.ita?"ita":"golf",title:lb.name+" "+fmtPar(lb.score),text:it.comp,color:"var(--yellow)"};
   const ia=b.ita.find(x=>x.rank===1&&!a.P.some(y=>y.id===x.id&&y.rank===1));
-  if(ia)return{id:"i:"+it.id+":"+ia.id,big:"ITALIA IN TESTA",icon:"ita",title:ia.name+" "+fmtPar(ia.score),text:it.comp,color:"var(--ita)",important:true};
+  if(ia)return{id:"i:"+it.id+":"+ia.id,big:"Italia in testa",icon:"ita",title:ia.name+" "+fmtPar(ia.score),text:it.comp,color:"var(--ita)",important:true};
   return null;};
 
 /* ---------- fatti per testata e striscia ---------- */
@@ -146,7 +146,7 @@ function mountTour(ctx,tour,evId,others){
     if(!T&&S.sel){const c=S.cal.find(x=>x.id===S.sel);if(c){S.dateKey=SL.dayKey(c.start);b=await board(S.tour,S.dateKey,600000);T=b.evs.find(x=>x.id===S.sel);}}
     S.T=T||b.evs[0]||null;
     const T2=S.T;
-    r2.innerHTML=T2?(T2.cat?'<span class="tag big">'+h(T2.cat.n)+'</span>':"")+'<b class="gname">'+h(T2.name)+'</b><span class="muted">'+h(TN(S.tour)+" · "+SL.fmtDay(T2.date)+" – "+SL.fmtDay(T2.end))+'</span>'+(T2.live?'<span class="tag live">'+h(T2.rnd+"° GIRO")+'</span>':roundTxt(T2)?'<span class="tag">'+h(roundTxt(T2))+'</span>':""):'<span class="muted">Nessun torneo '+h(TN(S.tour))+' questa settimana.</span>';
+    r2.innerHTML=T2?(T2.cat?'<span class="tag big">'+h(T2.cat.n)+'</span>':"")+'<b class="gname">'+h(T2.name)+'</b><span class="muted">'+h(TN(S.tour)+" · "+SL.fmtDay(T2.date)+" – "+SL.fmtDay(T2.end))+'</span>'+(T2.live?'<span class="tag live">'+h(T2.rnd+"° Giro")+'</span>':roundTxt(T2)?'<span class="tag">'+h(roundTxt(T2))+'</span>':""):'<span class="muted">Nessun torneo '+h(TN(S.tour))+' questa settimana.</span>';
     drawBoard();drawCard();drawIta();drawNext();drawCal();}
   function drawBoard(){const c=cards.board,T=S.T;
     if(!T){c.body.innerHTML=UI.empty("Nessun torneo in programma.");c.sub("");return;}
@@ -154,7 +154,7 @@ function mountTour(ctx,tour,evId,others){
     let L=T.P;if(S.f==="ita")L=L.filter(p=>p.ita);if(S.f==="fav")L=L.filter(p=>p.fav);
     const nR=Math.max(4,...T.P.map(p=>p.R.length));
     c.sub(T.name+" · "+(T.live?"in diretta · ":"")+T.P.filter(p=>!p.out).length+" in gara");
-    c.body.innerHTML=L.length?'<div class="scroll"><table class="tbl gboard srt" data-sk="board" data-asc><thead><tr><th>POS</th><th class="l">Giocatore</th><th>TOT</th><th>OGGI</th><th>BUCA</th>'+Array.from({length:nR},(_,i)=>'<th class="rr">R'+(i+1)+'</th>').join("")+'<th class="rr">COLPI</th></tr></thead><tbody>'+
+    c.body.innerHTML=L.length?'<div class="scroll"><table class="tbl gboard srt" data-sk="board" data-asc><thead><tr><th>POS</th><th class="l">Giocatore</th><th>TOT</th><th>Oggi</th><th>Buca</th>'+Array.from({length:nR},(_,i)=>'<th class="rr">R'+(i+1)+'</th>').join("")+'<th class="rr">Colpi</th></tr></thead><tbody>'+
       L.map(p=>'<tr data-p="'+h(p.id)+'" class="'+(p.ita?"ita":"")+(p.fav?" me":"")+(p.id===S.p?" sel":"")+(p.out?" out":"")+'"><td><b>'+h(p.pos)+'</b></td><td class="l"><span class="tn" style="max-width:none">'+(p.flag?'<img class="flag" src="'+h(p.flag)+'" alt="'+h(p.cc)+'" loading="lazy">':"")+h(p.name)+SL.star("golf","player",p.id,p.name)+'</span></td>'+
         '<td class="gpar '+(p.score<0?"un":p.score>0?"ov":"")+'"><b>'+h(fmtPar(p.score))+'</b></td><td class="gpar '+(p.today<0?"un":p.today>0?"ov":"")+'">'+h(p.today==null?"–":fmtPar(p.today))+'</td><td>'+h(p.thru||"–")+'</td>'+
         Array.from({length:nR},(_,i)=>{const rr=p.R[i];return'<td class="rr">'+h(rr&&rr.holes.length===18?rr.v:"")+'</td>';}).join("")+'<td class="rr">'+h(p.strokes||"")+'</td></tr>').join("")+'</tbody></table></div>'

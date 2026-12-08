@@ -101,7 +101,7 @@ SL.netErr=(u,e)=>{net.err++;net.last=Date.now();if(net.err===3)SL.toast("Una fon
 /* senza rete: barra in alto con l'ora degli ultimi dati salvati; sparisce quando la rete torna */
 let offT=0;
 SL.netOffline=function(t){if(t&&(!offT||t<offT))offT=t;const b=SL.$("netBar")||(()=>{const x=document.createElement("div");x.id="netBar";x.className="netbar";x.setAttribute("role","status");document.body.appendChild(x);return x;})();
-  b.innerHTML='<b>SENZA RETE</b><span>'+(offT?"Dati salvati alle "+SL.fmtTime(offT)+(SL.dayKey(offT)!==SL.dayKey(Date.now())?" di "+SL.fmtDay(offT):""):"Dati salvati")+'. Si aggiornano da soli quando torna la connessione.</span>';b.hidden=false;
+  b.innerHTML='<b>Senza rete</b><span>'+(offT?"Dati salvati alle "+SL.fmtTime(offT)+(SL.dayKey(offT)!==SL.dayKey(Date.now())?" di "+SL.fmtDay(offT):""):"Dati salvati")+'. Si aggiornano da soli quando torna la connessione.</span>';b.hidden=false;
   const tb=SL.$("top");b.style.top=Math.max(8,Math.round(tb&&!tb.hidden?tb.getBoundingClientRect().bottom+8:8))+"px";};
 SL.netBack=function(){offT=0;const b=SL.$("netBar");if(b&&!b.hidden){b.hidden=true;SL.toast("Connessione tornata: dati di nuovo in diretta.");SL.timers.forEach(t=>t.now&&t.now());}};
 addEventListener("offline",()=>SL.netOffline(0));addEventListener("online",SL.netBack);
@@ -220,7 +220,7 @@ SL.alert=function(a){
   if(window.isFollower&&window.isFollower())return; /* le finestre secondarie non ripetono gli avvisi */
   if(a.id){if(recent.has(a.id)&&Date.now()-recent.get(a.id)<90000)return;recent.set(a.id,Date.now());}
   const el=document.createElement("div");el.className="al sp-"+(a.sport||SL.state.sport||"home");el.style.setProperty("--ac",a.color||"var(--green)");
-  el.innerHTML='<span class="big">'+SL.h(a.big||"LIVE")+'</span><span class="tt">'+(a.icon||a.sport?SL.ico(a.icon||a.sport):"")+SL.h(a.title||"")+'</span><span class="tx">'+SL.h(a.text||"")+'</span>';
+  el.innerHTML='<span class="big">'+SL.h(a.big||"Live")+'</span><span class="tt">'+(a.icon||a.sport?SL.ico(a.icon||a.sport):"")+SL.h(a.title||"")+'</span><span class="tx">'+SL.h(a.text||"")+'</span>';
   if(a.go){el.style.cursor="pointer";el.addEventListener("click",()=>SL.go(a.go));}
   const box=$("alerts");box.prepend(el);while(box.children.length>4)box.lastChild.remove();
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),450);},a.ms||9000);
@@ -251,7 +251,7 @@ SL.light=()=>{try{return SL.settings.style!=="regia"&&!SL.isSmartTV()&&matchMedi
 SL.applyLook=()=>{const r=document.documentElement;r.dataset.style=SL.settings.style;r.dataset.couch=SL.couch()?"1":"0";
   r.dataset.frame="stadio3d"; /* riquadri: cornice da tabellone + spessore e inclinazione 3D */
   const light=SL.light();r.dataset.scheme=light?"light":"dark";
-  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=light?"#f4f6fa":SL.settings.style==="regia"?"#04060c":"#090d16";};
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=light?"#f4f6f9":SL.settings.style==="regia"?"#04060c":"#0f1318"; /* colore della barra del browser: fondo della grafica Equilibrata */};
 try{matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{SL.applyLook();SL.emit("scheme");});}catch(e){}
 
 /* ---------- estensione per PC ---------- */

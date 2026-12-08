@@ -50,16 +50,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700;800&family=Teko:wght@500;600;700&family=Bungee&family=Fraunces:ital,opsz,wght@1,9..144,800;1,9..144,900&family=Alfa+Slab+One&family=Racing+Sans+One&family=Orbitron:wght@700;900&family=Cinzel:wght@600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=1.59">
-<link rel="stylesheet" href="screens.css?v=1.59">
-<link rel="stylesheet" href="revisione.css?v=1.59">
-<link rel="stylesheet" href="chiaro-auto.css?v=1.59">
-<link rel="stylesheet" href="chiaro.css?v=1.59">
+<link rel="stylesheet" href="app.css?v=1.60">
+<link rel="stylesheet" href="screens.css?v=1.60">
+<link rel="stylesheet" href="revisione.css?v=1.60">
+<link rel="stylesheet" href="chiaro-auto.css?v=1.60">
+<link rel="stylesheet" href="chiaro.css?v=1.60">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="equilibrata.css?v=1.60">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e5383b'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='white' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='4' fill='white'/%3E%3C/svg%3E">
 </head>
 <body>
 <!-- sigla d'apertura: si chiude appena l'app è pronta (tocca per saltarla) -->
-<div class="intro" id="intro" aria-hidden="true"><div class="ib"></div><div class="bd" style="background:#2fbf71;--d:0ms;--o:210ms"></div><div class="bd" style="background:#f5803e;--d:45ms;--o:180ms"></div><div class="bd" style="background:#c9dc3c;--d:90ms;--o:150ms"></div><div class="bd" style="background:#3fa7d6;--d:135ms;--o:90ms"></div><div class="bd" style="background:#e5383b;--d:180ms;--o:120ms"></div><div class="bd" style="background:#d8b45a;--d:225ms;--o:60ms"></div><div class="bd k" style="--d:270ms;--o:0ms"></div><div class="iflash"></div><div class="mid"><div class="lgw"><div class="ilg"><span>SPORT</span><b>LIVE</b></div><div class="ilive"><i></i>IN DIRETTA</div></div><div class="istrip"><span style="--c:#2fbf71">CALCIO</span><span style="--c:#f5803e">BASKET</span><span style="--c:#c9dc3c">TENNIS</span><span style="--c:#3fa7d6">RUGBY</span><span style="--c:#e5383b">F1 E MOTORSPORT</span><span style="--c:#d8b45a">GOLF</span></div></div></div>
+<div class="intro" id="intro" aria-hidden="true"><div class="ib"></div><div class="bd" style="background:#2fbf71;--d:0ms;--o:210ms"></div><div class="bd" style="background:#f5803e;--d:45ms;--o:180ms"></div><div class="bd" style="background:#c9dc3c;--d:90ms;--o:150ms"></div><div class="bd" style="background:#3fa7d6;--d:135ms;--o:90ms"></div><div class="bd" style="background:#e5383b;--d:180ms;--o:120ms"></div><div class="bd" style="background:#d8b45a;--d:225ms;--o:60ms"></div><div class="bd k" style="--d:270ms;--o:0ms"></div><div class="iflash"></div><div class="mid"><div class="lgw"><div class="ilg"><span>Sport</span><b>LIVE</b></div><div class="ilive"><i></i>In diretta</div></div><div class="istrip"><span style="--c:#2fbf71">Calcio</span><span style="--c:#f5803e">Basket</span><span style="--c:#c9dc3c">Tennis</span><span style="--c:#3fa7d6">Rugby</span><span style="--c:#e5383b">F1 e MotorSport</span><span style="--c:#d8b45a">Golf</span></div></div></div>
 <script>
 (function(){
   var el=document.getElementById("intro"),skip=false;
@@ -79,34 +81,34 @@
 })();
 </script>
 <header class="top" id="top">
-  <a class="logo" href="#/home" aria-label="Sport LIVE APP, adesso in diretta"><span>SPORT</span><b>LIVE</b></a>
+  <a class="logo" href="#/home" aria-label="Sport LIVE APP, adesso in diretta"><span>Sport</span><b>LIVE</b></a>
   <span class="clock mono" id="clock" aria-live="off"></span>
-  <span class="ver mono" id="appVer" title="Versione della pagina che stai guardando: 1.59 del 01/12/2026">v1.59</span>
+  <span class="ver mono" id="appVer" title="Versione della pagina che stai guardando: 1.60 del 02/12/2026">v1.60</span>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
   <div class="topr">
-    <button class="tbtn" id="btnSearch" title="Cerca squadre, atleti, piloti e competizioni (tasto /)" aria-label="Cerca" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>CERCA</span></button>
-    <button class="tbtn favbtn" id="btnFav" title="Gestisci i preferiti" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><span>PREFERITI</span><b class="fbadge" id="favBadge" hidden></b></button>
-    <button class="tbtn" id="btnTicker" title="Mostra o nascondi la striscia delle notizie" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-news"/></svg><span>NOTIZIE</span></button>
-    <button class="tbtn" id="btnScreens" title="Schermi: schermo singolo o più schermi" aria-label="Schermi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-screens"/></svg><span>SCHERMI</span></button>
+    <button class="tbtn" id="btnSearch" title="Cerca squadre, atleti, piloti e competizioni (tasto /)" aria-label="Cerca" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>Cerca</span></button>
+    <button class="tbtn favbtn" id="btnFav" title="Gestisci i preferiti" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><span>Preferiti</span><b class="fbadge" id="favBadge" hidden></b></button>
+    <button class="tbtn" id="btnTicker" title="Mostra o nascondi la striscia delle notizie" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-news"/></svg><span>Notizie</span></button>
+    <button class="tbtn" id="btnScreens" title="Schermi: schermo singolo o più schermi" aria-label="Schermi"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-screens"/></svg><span>Schermi</span></button>
     <button class="tbtn" id="btnSync" title="TV SYNC: ritarda i dati per allinearli alla tua diretta (niente spoiler)" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-stopwatch"/></svg><span>TV SYNC</span><b class="syncv" id="syncV" hidden></b></button>
-    <button class="tbtn" id="btnShare" title="Condividi questa pagina" aria-label="Condividi" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><span>CONDIVIDI</span></button>
+    <button class="tbtn" id="btnShare" title="Condividi questa pagina" aria-label="Condividi" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><span>Condividi</span></button>
     <button class="tbtn icobtn" id="btnSettings" title="Impostazioni" aria-label="Impostazioni"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button>
   </div>
 </header>
 <div class="ticker" id="ticker" hidden>
-  <span class="tk-label" id="tkLabel">ULTIME</span>
+  <span class="tk-label" id="tkLabel">Ultime</span>
   <div class="tk-view"><div class="tk-track" id="tkTrack"></div></div>
   <button type="button" class="tk-x" id="tkHide" aria-label="Nascondi la striscia delle notizie" title="Nascondi la striscia">✕</button>
 </div>
 <!-- barra delle finestre: schermo singolo, finestra principale e finestre secondarie con più schermi -->
 <div class="soloBar" id="soloBar" hidden>
-  <span class="logo sm" id="soloLogo" hidden><span>SPORT</span><b>LIVE</b></span>
+  <span class="logo sm" id="soloLogo" hidden><span>Sport</span><b>LIVE</b></span>
   <span class="led ok"></span><span id="soloTxt">—</span><span class="spacer"></span>
-  <button class="tog home" id="soloHome" type="button" hidden>⌂ HOME</button>
-  <button class="tog" id="soloLay" type="button" hidden>▦ DISPOSIZIONE</button>
-  <button class="tog" id="soloHd" type="button" hidden aria-pressed="true">☰ COMANDI</button>
-  <button class="tog" id="soloFs" type="button">⛶ SCHERMO INTERO</button>
-  <button class="tog" id="soloExit" type="button" hidden>LAYOUT COMPLETO</button>
+  <button class="tog home" id="soloHome" type="button" hidden>⌂ Home</button>
+  <button class="tog" id="soloLay" type="button" hidden>▦ Disposizione</button>
+  <button class="tog" id="soloHd" type="button" hidden aria-pressed="true">☰ Comandi</button>
+  <button class="tog" id="soloFs" type="button">⛶ Schermo intero</button>
+  <button class="tog" id="soloExit" type="button" hidden>Layout completo</button>
 </div>
 <div class="subbar" id="subbar"></div>
 <main id="main" class="grid" tabindex="-1"></main>
@@ -123,22 +125,22 @@
       <section>
         <h3>Stile grafico</h3>
         <div class="seg" id="setStyle" role="group" aria-label="Stile grafico">
-          <button type="button" data-v="pitwall">PIT WALL</button>
-          <button type="button" data-v="regia">REGIA TV</button>
+          <button type="button" data-v="pitwall">Pit Wall</button>
+          <button type="button" data-v="regia">Regia TV</button>
         </div>
         <p class="hint">Pit wall: scuro e denso come l'app F1. Regia TV: grafica da sovrimpressione, numeri grandi e colori delle squadre.</p>
         <div class="pconly">
         <h3>Riquadri 3D</h3>
         <div class="seg" id="setTilt" role="group" aria-label="Inclinazione dei riquadri">
-          <button type="button" data-v="on">SI INCLINANO COL MOUSE</button>
-          <button type="button" data-v="off">FERMI</button>
+          <button type="button" data-v="on">Si inclinano col mouse</button>
+          <button type="button" data-v="off">Fermi</button>
         </div>
         <p class="hint">La cornice e lo spessore restano sempre; su TV e tablet i riquadri sono sempre fermi.</p>
         </div>
         <h3>Modalità divano</h3>
         <div class="seg" id="setCouch" role="group" aria-label="Modalità divano">
-          <button type="button" data-v="auto">AUTOMATICA</button>
-          <button type="button" data-v="on">SEMPRE</button>
+          <button type="button" data-v="auto">Automatica</button>
+          <button type="button" data-v="on">Sempre</button>
           <button type="button" data-v="off">MAI</button>
         </div>
         <p class="hint">Testi più grandi e solo le sezioni principali, comoda su Smart TV e tablet. Automatica: si attiva da sola su TV, tablet e schermi lontani. <span id="couchNow"></span></p>
@@ -152,14 +154,14 @@
       <section>
         <h3>Avvisi a schermo</h3>
         <div class="seg" id="setAlerts" role="group" aria-label="Avvisi">
-          <button type="button" data-v="fav">SOLO PREFERITI E ITALIA</button>
-          <button type="button" data-v="all">TUTTE LE PARTITE</button>
-          <button type="button" data-v="off">NESSUNO</button>
+          <button type="button" data-v="fav">Solo preferiti e Italia</button>
+          <button type="button" data-v="all">Tutte le partite</button>
+          <button type="button" data-v="off">Nessuno</button>
         </div>
         <label class="chk"><input type="checkbox" id="setSound"> Suono quando arriva un avviso</label>
         <h3>Preferiti <small id="favCount"></small></h3>
-        <p class="hint">Tocca la ★ accanto a una squadra, un tennista o un pilota, oppure usa il pulsante ★ PREFERITI in alto. Sono salvati solo su questo dispositivo.</p>
-        <p><button type="button" class="btn" id="setFav">★ GESTISCI PREFERITI</button></p>
+        <p class="hint">Tocca la ★ accanto a una squadra, un tennista o un pilota, oppure usa il pulsante ★ Preferiti in alto. Sono salvati solo su questo dispositivo.</p>
+        <p><button type="button" class="btn" id="setFav">★ Gestisci preferiti</button></p>
       </section>
       <section>
         <h3>TV SYNC · niente spoiler</h3>
@@ -168,17 +170,17 @@
         <p class="hint">Le dirette in streaming arrivano in ritardo (DAZN, Sky Go, NOW: 30–60 s; TV digitale: pochi secondi). Con il ritardo impostato punteggi, notizie e avvisi arrivano insieme alla tua diretta.</p>
         <h3>Telecomando dal telefono</h3>
         <p class="hint">Su TV o monitor grande: mostra un codice QR, inquadralo col telefono e cambi sport e partita da lì.</p>
-        <p><button type="button" class="btn" id="setRemote"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-remote"/></svg> MOSTRA IL QR DEL TELECOMANDO</button></p>
+        <p><button type="button" class="btn" id="setRemote"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-remote"/></svg> Mostra il QR del telecomando</button></p>
         <h3>Proxy dati · MotoGP e Superbike ovunque</h3>
         <p class="hint">Facoltativo. Con un proxy gratuito (Cloudflare Worker) MotoGP e Superbike funzionano anche su telefono, tablet, Smart TV, Safari e Firefox, senza estensione. Istruzioni: cartella <b>proxy</b> del sito.</p>
         <div class="row"><input type="url" id="setProxy" class="favq" placeholder="https://sport-live-proxy.tuonome.workers.dev" autocomplete="off" aria-label="Indirizzo del proxy dati"></div>
-        <p class="row"><button type="button" class="btn" id="setProxyTest">PROVA E SALVA</button><button type="button" class="btn" id="setProxyOff">TOGLI</button><span class="hint" id="setProxyMsg"></span></p>
+        <p class="row"><button type="button" class="btn" id="setProxyTest">Prova e salva</button><button type="button" class="btn" id="setProxyOff">Togli</button><span class="hint" id="setProxyMsg"></span></p>
       </section>
       <section class="pconly">
         <h3>Estensione per PC</h3>
         <p class="hint" id="extState"></p>
         <p class="hint">Serve su Chrome o Edge per computer: mostra la diretta TV dentro il riquadro e sblocca i dati di MotoGP, Superbike e Coppa Davis in tempo reale. È la stessa estensione dell'app F1, aggiornata.</p>
-        <p><a class="btn" id="extZip" href="../estensione-diretta-tv.zip" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-install"/></svg> SCARICA ESTENSIONE</a></p>
+        <p><a class="btn" id="extZip" href="../estensione-diretta-tv.zip" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-install"/></svg> Scarica estensione</a></p>
         <ol class="hint steps">
           <li>Estrai lo zip in una cartella che non cancellerai.</li>
           <li>Apri <b>chrome://extensions</b> (Edge: edge://extensions) e attiva "Modalità sviluppatore".</li>
@@ -189,22 +191,22 @@
       <section>
         <h3>Stato fonti</h3>
         <div class="srcl" id="srcList"></div>
-        <p class="row"><button type="button" class="btn" id="srcTest"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-signal"/></svg> PROVA ORA</button><span class="hint" id="srcMsg"></span></p>
+        <p class="row"><button type="button" class="btn" id="srcTest"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-signal"/></svg> Prova ora</button><span class="hint" id="srcMsg"></span></p>
         <h3>Striscia notizie</h3>
         <p class="hint">Scorre sotto il menu: in home tutti gli sport, nelle pagine solo quello sport. Si nasconde con la ✕ sulla striscia; si mostra o nasconde anche col pulsante NOTIZIE in alto (su computer) o qui.</p>
-        <p><button type="button" class="btn" id="setTicker" aria-pressed="true">MOSTRA LA STRISCIA</button></p>
+        <p><button type="button" class="btn" id="setTicker" aria-pressed="true">Mostra la striscia</button></p>
         <h3>Barra in basso (telefono)</h3>
         <p class="hint">Live, fino a 3 sport che scegli tu e «Altro» con tutto il resto: al massimo 5 voci, comode da raggiungere col pollice.</p>
-        <p><button type="button" class="btn" id="setBar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg> SCEGLI GLI SPORT DELLA BARRA</button></p>
+        <p><button type="button" class="btn" id="setBar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-more"/></svg> Scegli gli sport della barra</button></p>
         <h3>Sezioni</h3>
-        <p><button type="button" class="btn" id="setResetCards">↺ RIPRISTINA SEZIONI E MISURE</button></p>
+        <p><button type="button" class="btn" id="setResetCards">↺ Ripristina sezioni e misure</button></p>
         <h3>Installa l'app</h3>
         <p class="hint" id="instTxt"></p>
         <p><button type="button" class="btn pri" id="setInstall" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-install"/></svg> INSTALLA L'APP</button></p>
         <p class="hint">Installata, si apre a tutto schermo dalla sua icona. Senza rete si apre lo stesso e mostra gli ultimi dati salvati, con l'ora in cui erano aggiornati.</p>
         <h3>Versione</h3>
         <p class="hint"><span id="setVerFull"></span>. Quando esce una versione nuova compare un avviso in basso per aggiornare.</p>
-        <p class="row"><button type="button" class="btn" id="setUpd">↻ CONTROLLA AGGIORNAMENTI</button><span class="hint" id="setUpdMsg"></span></p>
+        <p class="row"><button type="button" class="btn" id="setUpd">↻ Controlla aggiornamenti</button><span class="hint" id="setUpdMsg"></span></p>
         <h3>Foto e dati</h3>
         <p class="hint">Foto: Unsplash (calcio, basket, tennis, golf); David Roberts, CC BY 2.0 (rugby); TeamEG00, pubblico dominio (moto), Wikimedia Commons.</p>
         <p class="hint">Dati: ESPN (calcio, NBA, NHL, tennis ATP e WTA, rugby, IndyCar, golf), siti ufficiali EuroLega / EuroCup e MotoGP / WorldSBK, OpenF1 e Jolpica per la F1, LiveScore per quello che ESPN non ha (xG ufficiale, punti del game nel tennis, Coppa Davis, Billie Jean King Cup, Laver Cup, Challenger e ITF, Serie C, Serie D e Primavera, basket italiano e Nazionale, hockey europeo). Fonti gratuite non ufficiali: a volte possono mancare dati o arrivare in ritardo.</p>
@@ -220,7 +222,7 @@
     <div class="row"><input type="text" class="favq" id="shUrl" readonly aria-label="Link da condividere"></div>
     <label class="chk"><input type="checkbox" id="shLook"><span>Stesso stile grafico (<b id="shLookN"></b>)</span></label>
     <label class="chk"><input type="checkbox" id="shSync"><span>Stesso ritardo TV SYNC (<b id="shSyncN"></b>): watch party, tutti vedono i punteggi insieme</span></label>
-    <p class="row"><button type="button" class="btn pri" id="shCopy">COPIA IL LINK</button><button type="button" class="btn" id="shNative" hidden>CONDIVIDI…</button><button type="button" class="btn" id="shQrB">MOSTRA QR</button></p>
+    <p class="row"><button type="button" class="btn pri" id="shCopy">Copia il link</button><button type="button" class="btn" id="shNative" hidden>Condividi…</button><button type="button" class="btn" id="shQrB">Mostra QR</button></p>
     <div class="qrbox" id="shQr" hidden></div>
   </form>
 </dialog>
@@ -230,7 +232,7 @@
     <div class="dlgh"><h2 id="syH" class="disp">TV SYNC</h2><button class="x" value="close" aria-label="Chiudi">✕</button></div>
     <p class="hint">Ritarda punteggi, notizie e avvisi per allinearli alla diretta che stai guardando: niente gol "spoilerati" prima di vederli.</p>
     <div class="syncbox big"><input type="range" id="sySl" min="0" max="90" step="1" value="0" aria-label="Ritardo dei dati in secondi"><output id="syOut" for="sySl">spento</output></div>
-    <div class="seg" id="syP" role="group" aria-label="Ritardi tipici"><button type="button" data-v="0">NO</button><button type="button" data-v="8">TV 8 s</button><button type="button" data-v="30">STREAMING 30 s</button><button type="button" data-v="45">45 s</button><button type="button" data-v="60">60 s</button></div>
+    <div class="seg" id="syP" role="group" aria-label="Ritardi tipici"><button type="button" data-v="0">NO</button><button type="button" data-v="8">TV 8 s</button><button type="button" data-v="30">Streaming 30 s</button><button type="button" data-v="45">45 s</button><button type="button" data-v="60">60 s</button></div>
     <p class="row syadj"><button type="button" class="btn" data-d="-5">− 5 s</button><button type="button" class="btn" data-d="-1">− 1 s</button><button type="button" class="btn" data-d="1">+ 1 s</button><button type="button" class="btn" data-d="5">+ 5 s</button></p>
     <p class="hint">Come regolarlo: quando in TV vedi un gol o un punto, guarda quanti secondi prima era comparso qui e imposta quel ritardo. Vale su questo dispositivo e nelle finestre degli altri schermi.</p>
   </form>
@@ -241,7 +243,7 @@
     <div class="dlgh"><h2 id="imH" class="disp">★ Importa preferiti</h2><button class="x" value="close" aria-label="Chiudi">✕</button></div>
     <p class="hint" id="imTxt"></p>
     <div class="imlist" id="imList"></div>
-    <p class="row"><button type="button" class="btn pri" id="imMerge">AGGIUNGI AI MIEI</button><button type="button" class="btn" id="imRepl">SOSTITUISCI I MIEI</button><button class="btn" value="close">ANNULLA</button></p>
+    <p class="row"><button type="button" class="btn pri" id="imMerge">Aggiungi ai miei</button><button type="button" class="btn" id="imRepl">Sostituisci i miei</button><button class="btn" value="close">Annulla</button></p>
   </form>
 </dialog>
 
@@ -251,7 +253,7 @@
     <p class="hint">Inquadra il codice col telefono: si apre il telecomando di questo schermo. Il QR resta piccolo in un angolo finché il telecomando è attivo.</p>
     <div class="qrbox big" id="rmQrBig"></div>
     <p class="hint" id="rmLink"></p>
-    <p class="row"><button class="btn pri" value="close">FATTO</button><button type="button" class="btn" id="rmOff">SPEGNI IL TELECOMANDO</button></p>
+    <p class="row"><button class="btn pri" value="close">Fatto</button><button type="button" class="btn" id="rmOff">Spegni il telecomando</button></p>
     <p class="hint">I comandi passano da un servizio pubblico gratuito (ntfy.sh) su un canale dal nome casuale: viaggiano solo comandi come "apri Calcio", nessun dato personale.</p>
   </form>
 </dialog>
@@ -259,7 +261,7 @@
 <!-- telecomando attivo: QR piccolo nell'angolo -->
 <button type="button" class="rmcorner" id="rmCorner" hidden aria-label="Telecomando attivo: mostra il QR"></button>
 <!-- versione nuova disponibile -->
-<div class="updbar" id="updBar" role="status" hidden><span id="updTxt"></span><button type="button" class="btn pri" id="updGo">AGGIORNA</button><button type="button" class="tk-x" id="updX" aria-label="Più tardi">✕</button></div>
+<div class="updbar" id="updBar" role="status" hidden><span id="updTxt"></span><button type="button" class="btn pri" id="updGo">Aggiorna</button><button type="button" class="tk-x" id="updX" aria-label="Più tardi">✕</button></div>
 
 <dialog id="dlgFav" aria-labelledby="favH">
   <form method="dialog" class="dlg favdlg">
@@ -272,9 +274,9 @@
       <p class="hint">Trovi chi gioca o corre tra ieri e dopodomani; scrivendo un nome cerchi anche tra le squadre dei campionati principali, NBA, EuroLega, i primi 200 del tennis e i piloti di F1.</p></section>
     <section class="favsec"><h3>Su un altro dispositivo</h3>
       <p class="hint">Porta i tuoi preferiti su telefono, tablet o Smart TV: apri il link (o inquadra il QR) sull'altro dispositivo.</p>
-      <p class="row"><button type="button" class="btn" id="favLink">COPIA IL LINK</button><button type="button" class="btn" id="favQrB">MOSTRA QR</button><button type="button" class="btn" id="favPasteB">INCOLLA UN CODICE</button></p>
+      <p class="row"><button type="button" class="btn" id="favLink">Copia il link</button><button type="button" class="btn" id="favQrB">Mostra QR</button><button type="button" class="btn" id="favPasteB">Incolla un codice</button></p>
       <div class="qrbox" id="favQr" hidden></div>
-      <div class="row" id="favPasteRow" hidden><input type="text" class="favq" id="favPaste" placeholder="Incolla qui il link o il codice dei preferiti" autocomplete="off" aria-label="Link o codice dei preferiti"><button type="button" class="btn pri" id="favPasteGo">IMPORTA</button></div>
+      <div class="row" id="favPasteRow" hidden><input type="text" class="favq" id="favPaste" placeholder="Incolla qui il link o il codice dei preferiti" autocomplete="off" aria-label="Link o codice dei preferiti"><button type="button" class="btn pri" id="favPasteGo">Importa</button></div>
     </section>
   </form>
 </dialog>
@@ -291,29 +293,29 @@
           <svg viewBox="0 0 160 96" aria-hidden="true"><rect class="il-fr" x="2" y="2" width="156" height="80" rx="7"/><rect class="il-a" x="10" y="10" width="30" height="64" rx="3"/><rect class="il-b" x="46" y="10" width="68" height="10" rx="2"/><rect class="il-tv" x="46" y="24" width="68" height="38" rx="3"/><path class="il-play" d="M75 36l12 7-12 7z"/><rect class="il-b" x="46" y="66" width="68" height="8" rx="2"/><rect class="il-c" x="120" y="10" width="30" height="30" rx="3"/><rect class="il-a2" x="120" y="44" width="30" height="30" rx="3"/><rect class="il-st" x="66" y="85" width="28" height="6" rx="2"/></svg>
           <b>Schermo singolo</b>
           <span>La diretta TV grande e al centro, tutte le altre sezioni attorno. Scegli un preset oppure sposta tu le sezioni.</span>
-          <em id="scrSingleTag">UN SOLO MONITOR</em>
+          <em id="scrSingleTag">Un solo monitor</em>
         </button>
         <button type="button" class="scr-opt" id="scrOptMulti">
           <svg viewBox="0 0 160 96" aria-hidden="true"><rect class="il-fr" x="2" y="12" width="76" height="52" rx="6"/><rect class="il-tv" x="9" y="19" width="62" height="38" rx="3"/><path class="il-play" d="M35 31l12 7-12 7z"/><rect class="il-st" x="28" y="68" width="24" height="6" rx="2"/><rect class="il-fr" x="82" y="12" width="76" height="52" rx="6"/><rect class="il-a" x="89" y="19" width="28" height="38" rx="3"/><rect class="il-c" x="121" y="19" width="30" height="17" rx="3"/><rect class="il-a2" x="121" y="40" width="30" height="17" rx="3"/><rect class="il-st" x="108" y="68" width="24" height="6" rx="2"/></svg>
           <b>Più schermi</b>
           <span>Una finestra per ogni monitor collegato, tutte sincronizzate. Disposizione automatica o manuale.</span>
-          <em>DUE O PIÙ MONITOR</em>
+          <em>Due o più monitor</em>
         </button>
       </div>
       <p class="note scr-note" id="scrNarrow" hidden>Lo schermo singolo richiede uno schermo largo almeno 900 px: usalo da computer o da tablet in orizzontale.</p>
     </div>
     <div id="scrSingle" hidden>
-      <div class="sgl-sec"><span class="sub">PRESET CONSIGLIATI</span></div>
+      <div class="sgl-sec"><span class="sub">Preset consigliati</span></div>
       <div class="sgl-presets" id="sglPresets" role="radiogroup" aria-label="Preset per schermo singolo"></div>
-      <div class="sgl-sec"><span class="sub">DISPOSIZIONE · <b id="sglName">—</b></span><span class="sub" id="sglHint"></span></div>
+      <div class="sgl-sec"><span class="sub">Disposizione · <b id="sglName">—</b></span><span class="sub" id="sglHint"></span></div>
       <div class="sgl-stage"><div class="sgl-screen" id="sglScreen"></div></div>
       <div class="ms-bar sgl-ctl">
         <label class="sgl-range"><span>Dimensione TV</span><input type="range" id="sglTv" min="40" max="80" step="1" value="62"><output id="sglTvOut" for="sglTv">—</output></label>
         <label class="sgl-chk"><input type="checkbox" id="sglHd" checked> Barra comandi in alto</label>
       </div>
-      <div class="ms-palbar"><span class="sub" id="sglPalH">SEZIONI NON MOSTRATE</span><span class="ms-trash" id="sglTrash">Trascina qui per togliere</span></div>
+      <div class="ms-palbar"><span class="sub" id="sglPalH">Sezioni non mostrate</span><span class="ms-trash" id="sglTrash">Trascina qui per togliere</span></div>
       <div class="ms-pal" id="sglPal"></div>
-      <div class="ms-foot"><button class="tog" id="sglBack" type="button">← INDIETRO</button><span class="spacer"></span><button class="tog" id="sglOff" type="button" hidden>ESCI DALLO SCHERMO SINGOLO</button><button class="btn pri" id="sglGo" type="button">APPLICA A QUESTO SCHERMO</button></div>
+      <div class="ms-foot"><button class="tog" id="sglBack" type="button">← Indietro</button><span class="spacer"></span><button class="tog" id="sglOff" type="button" hidden>Esci dallo schermo singolo</button><button class="btn pri" id="sglGo" type="button">Applica a questo schermo</button></div>
     </div>
   </form>
 </dialog>
@@ -321,54 +323,54 @@
 <!-- PIÙ SCHERMI -->
 <dialog id="dlgMs" class="sdlg" aria-labelledby="msH">
   <form method="dialog" class="mbox">
-    <div class="ms-head"><div><h2 id="msH">Più schermi</h2><p class="sub">Distribuisci le sezioni della pagina sui tuoi monitor</p></div><div class="tools"><button class="tog" id="msBack" type="button">← SCHERMI</button><button class="tog sq" value="close" aria-label="Chiudi">×</button></div></div>
+    <div class="ms-head"><div><h2 id="msH">Più schermi</h2><p class="sub">Distribuisci le sezioni della pagina sui tuoi monitor</p></div><div class="tools"><button class="tog" id="msBack" type="button">← Schermi</button><button class="tog sq" value="close" aria-label="Chiudi">×</button></div></div>
     <p class="ms-alert" id="msNote" hidden>Dentro un riquadro non si possono aprire altre finestre. Apri il sito direttamente, con Chrome o Edge da computer.</p>
     <div class="ms-bar">
       <span class="ms-status wait" id="msDetect"><i></i><span>Rilevamento schermi…</span></span>
       <span class="ms-count" id="msCount" hidden><span>Schermi</span><button type="button" id="msMinus" aria-label="Uno schermo in meno">−</button><b id="msNv">2</b><button type="button" id="msPlus" aria-label="Uno schermo in più">+</button></span>
-      <button class="tog" id="msDetectBtn" type="button">↻ RILEVA</button>
+      <button class="tog" id="msDetectBtn" type="button">↻ Rileva</button>
     </div>
-    <div class="ms-bar"><div class="seg" id="msModeSeg" role="group" aria-label="Modalità"><button type="button" data-m="auto" aria-pressed="true">⚡ AUTOMATICO</button><button type="button" data-m="manual" aria-pressed="false">✋ MANUALE</button></div><p class="sub" id="msHint"></p><button class="tog" id="msReset" type="button" hidden>↺ RIPRISTINA AUTOMATICO</button></div>
+    <div class="ms-bar"><div class="seg" id="msModeSeg" role="group" aria-label="Modalità"><button type="button" data-m="auto" aria-pressed="true">⚡ Automatico</button><button type="button" data-m="manual" aria-pressed="false">✋ Manuale</button></div><p class="sub" id="msHint"></p><button class="tog" id="msReset" type="button" hidden>↺ Ripristina automatico</button></div>
     <div id="msBody" hidden>
       <div class="ms-stage" id="msStage"></div>
-      <div class="ms-palbar"><span class="sub" id="msPalH">SEZIONI</span><span class="ms-trash" id="msTrash">🗑 Trascina qui per togliere</span></div>
+      <div class="ms-palbar"><span class="sub" id="msPalH">Sezioni</span><span class="ms-trash" id="msTrash">🗑 Trascina qui per togliere</span></div>
       <div class="ms-pal" id="msPal" hidden></div>
     </div>
-    <div class="ms-foot"><div class="tools" id="msWins"></div><span class="spacer"></span><span id="msFootMain" class="tools" hidden><button class="tog" id="msClose" type="button" hidden>CHIUDI</button><button class="btn pri" id="msGo" type="button">APRI</button></span></div>
+    <div class="ms-foot"><div class="tools" id="msWins"></div><span class="spacer"></span><span id="msFootMain" class="tools" hidden><button class="tog" id="msClose" type="button" hidden>Chiudi</button><button class="btn pri" id="msGo" type="button">Apri</button></span></div>
     <p class="note ms-note">Tutte le finestre restano sincronizzate: sport, competizione, giorno e partita scelti. Se il browser blocca i popup, consentili per questo sito.</p>
   </form>
 </dialog>
 
-<script src="js/core.js?v=1.59"></script>
-<script src="js/theme.js?v=1.59"></script>
-<script src="js/translate.js?v=1.59"></script>
-<script src="js/ui.js?v=1.59"></script>
-<script src="js/screens.js?v=1.59"></script>
-<script src="js/free.js?v=1.59"></script>
-<script src="js/viz.js?v=1.59"></script>
-<script src="js/data.js?v=1.59"></script>
-<script src="js/livescore.js?v=1.59"></script>
-<script src="js/lsview.js?v=1.59"></script>
-<script src="js/ticker.js?v=1.59"></script>
-<script src="js/home.js?v=1.59"></script>
-<script src="js/favs.js?v=1.59"></script>
-<script src="js/nav.js?v=1.59"></script>
-<script src="js/team.js?v=1.59"></script>
-<script src="js/calcio.js?v=1.59"></script>
-<script src="js/eurolega.js?v=1.59"></script>
-<script src="js/basket.js?v=1.59"></script>
-<script src="js/tennis.js?v=1.59"></script>
-<script src="js/davis.js?v=1.59"></script>
-<script src="js/rugby.js?v=1.59"></script>
-<script src="js/f1.js?v=1.59"></script>
-<script src="js/moto.js?v=1.59"></script>
-<script src="js/golf.js?v=1.59"></script>
-<script src="js/hockey.js?v=1.59"></script>
-<script src="js/extra.js?v=1.59"></script>
-<script src="js/views.js?v=1.59"></script>
-<script src="js/remote.js?v=1.59"></script>
+<script src="js/core.js?v=1.60"></script>
+<script src="js/theme.js?v=1.60"></script>
+<script src="js/translate.js?v=1.60"></script>
+<script src="js/ui.js?v=1.60"></script>
+<script src="js/screens.js?v=1.60"></script>
+<script src="js/free.js?v=1.60"></script>
+<script src="js/viz.js?v=1.60"></script>
+<script src="js/data.js?v=1.60"></script>
+<script src="js/livescore.js?v=1.60"></script>
+<script src="js/lsview.js?v=1.60"></script>
+<script src="js/ticker.js?v=1.60"></script>
+<script src="js/home.js?v=1.60"></script>
+<script src="js/favs.js?v=1.60"></script>
+<script src="js/nav.js?v=1.60"></script>
+<script src="js/team.js?v=1.60"></script>
+<script src="js/calcio.js?v=1.60"></script>
+<script src="js/eurolega.js?v=1.60"></script>
+<script src="js/basket.js?v=1.60"></script>
+<script src="js/tennis.js?v=1.60"></script>
+<script src="js/davis.js?v=1.60"></script>
+<script src="js/rugby.js?v=1.60"></script>
+<script src="js/f1.js?v=1.60"></script>
+<script src="js/moto.js?v=1.60"></script>
+<script src="js/golf.js?v=1.60"></script>
+<script src="js/hockey.js?v=1.60"></script>
+<script src="js/extra.js?v=1.60"></script>
+<script src="js/views.js?v=1.60"></script>
+<script src="js/remote.js?v=1.60"></script>
 <script src="js/vendor/motion-14.14.0.js"></script>
-<script src="js/anim.js?v=1.59"></script>
+<script src="js/anim.js?v=1.60"></script>
 <script>SL.start();</script>
 </body>
 </html>
