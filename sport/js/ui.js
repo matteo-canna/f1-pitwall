@@ -272,7 +272,9 @@ UI.openSettings=function(){
   $("setSound").checked=!!S.sound;$("setSound").onchange=e=>{S.sound=e.target.checked;SL.saveSettings();};
   couchNow();favRender();
   const ext=SL.ext(),dat=SL.extData();
-  $("extState").innerHTML=ext?((+dat||0)>=2?'<span class="tag ok">Estensione attiva '+h(ext)+'</span> Diretta TV nel riquadro, dati moto e Coppa Davis in tempo reale.':
+  const f1lt=!!document.documentElement.getAttribute("data-pw-f1lt");
+  $("extState").innerHTML=ext?((+dat||0)>=2&&f1lt?'<span class="tag ok">Estensione attiva '+h(ext)+'</span> Diretta TV nel riquadro, tempi F1 in diretta, dati moto e Coppa Davis in tempo reale.':
+    (+dat||0)>=2?'<span class="tag big">Estensione da aggiornare '+h(ext)+'</span> Funzionano Diretta TV, dati moto e Coppa Davis; per i <b>tempi F1 in diretta</b> scarica la versione nuova qui sotto e premi ↻ in chrome://extensions.':
     dat?'<span class="tag big">Estensione da aggiornare '+h(ext)+'</span> Funzionano Diretta TV e dati moto; per la <b>Coppa Davis in tempo reale</b> scarica la versione nuova qui sotto e premi ↻ in chrome://extensions.':
     '<span class="tag big">Estensione vecchia '+h(ext)+'</span> Funziona la Diretta TV, ma per i dati moto e la Coppa Davis aggiornala con lo zip qui sotto.'):'<span class="tag">Estensione non installata</span>';
   $("dlgSettings").showModal();
