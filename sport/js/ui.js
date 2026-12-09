@@ -236,15 +236,16 @@ UI.skelFor=k=>SL.skel(/^(momentum|wp|shots|pitch|gap)$/.test(k)?"chart":k==="tv"
 /* ---------- sottobarra: competizioni e giorno ---------- */
 /* file che scorrono di lato (filtri e partite): sfumatura e freccia solo dal lato dove c'è altro da vedere,
    rotellina del mouse per scorrere; sul telefono si scorre col dito */
-UI.hscroll=function(el){
-  if(!el||el._hs||!el.parentNode)return;el._hs=1;
+/* opt.noWheel: la rotella verticale non fa scorrere di lato (fasce alte, come gli sport della home: la pagina scorre normalmente) */
+UI.hscroll=function(el,opt){
+  if(!el||el._hs||!el.parentNode)return;el._hs=1;opt=opt||{};
   const wrap=document.createElement("div");wrap.className="hscr"+(el.classList.contains("strip")?" hscr-strip":"");el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
   const arrow=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="hscr-a hscr-"+d;b.tabIndex=-1;b.setAttribute("aria-label",t);b.textContent=d==="l"?"‹":"›";
     b.addEventListener("click",()=>el.scrollBy({left:(d==="l"?-1:1)*Math.max(160,el.clientWidth*.7),behavior:"smooth"}));wrap.appendChild(b);};
   arrow("l","Scorri a sinistra");arrow("r","Scorri a destra");
   const upd=()=>{const max=el.scrollWidth-el.clientWidth;wrap.classList.toggle("fl",max>2&&el.scrollLeft>2);wrap.classList.toggle("fr",max>2&&el.scrollLeft<max-2);};
   el.addEventListener("scroll",upd,{passive:true});
-  el.addEventListener("wheel",e=>{const max=el.scrollWidth-el.clientWidth;if(max<=2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  if(!opt.noWheel)el.addEventListener("wheel",e=>{const max=el.scrollWidth-el.clientWidth;if(max<=2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
     const nx=Math.max(0,Math.min(max,el.scrollLeft+e.deltaY));if(nx!==el.scrollLeft){el.scrollLeft=nx;e.preventDefault();}},{passive:false});
   if(window.ResizeObserver){const ro=new ResizeObserver(upd);ro.observe(el);SL.onCleanup(()=>ro.disconnect());}
   const mo=new MutationObserver(()=>requestAnimationFrame(upd));mo.observe(el,{childList:true,subtree:true});SL.onCleanup(()=>mo.disconnect());
