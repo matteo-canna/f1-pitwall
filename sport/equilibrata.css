@@ -301,3 +301,49 @@ html[data-style="pitwall"][data-scheme="light"] .tabs button .ts,html[data-style
 html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class],html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class] .ts,html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class] .tl{color:var(--text)}
 @media (max-width:760px){html[data-style="pitwall"] .tbl td.l .tn .star{min-width:44px;margin:-8px -10px -8px -4px}}
 html[data-style="pitwall"] .gapstrip .dot,html[data-style="pitwall"][data-scheme="light"] .gapstrip .dot{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 1px #000}
+
+/* ---------- 17. un colore per ogni sport (1.63) ----------
+   --spc è il colore dello sport. Dentro la pagina di uno sport diventa anche l'accento (--sa): pulsanti principali,
+   bordi al passaggio del mouse, contorno di messa a fuoco. Rosso resta solo per le dirette, giallo per i preferiti.
+   Colori scelti per leggersi su fondo scuro (tema scuro) e versioni più scure per il tema chiaro (testo bianco sopra ≥ 4,5:1). */
+html[data-style="pitwall"] .sp-calcio,html[data-style="pitwall"] body[data-sport="calcio"]{--spc:#34d399;--sa:#34d399;--sa2:#6ee7b7;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-basket,html[data-style="pitwall"] body[data-sport="basket"]{--spc:#fb923c;--sa:#fb923c;--sa2:#fdba74;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-tennis,html[data-style="pitwall"] body[data-sport="tennis"]{--spc:#bef264;--sa:#bef264;--sa2:#d9f99d;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-rugby,html[data-style="pitwall"] body[data-sport="rugby"]{--spc:#c084fc;--sa:#c084fc;--sa2:#d8b4fe;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-moto,html[data-style="pitwall"] body[data-sport="moto"]{--spc:#f472b6;--sa:#f472b6;--sa2:#f9a8d4;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-golf,html[data-style="pitwall"] body[data-sport="golf"]{--spc:#fbbf24;--sa:#fbbf24;--sa2:#fcd34d;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-hockey,html[data-style="pitwall"] body[data-sport="hockey"]{--spc:#67e8f9;--sa:#67e8f9;--sa2:#a5f3fc;--sa-ink:#0f1318}
+html[data-style="pitwall"] .sp-home,html[data-style="pitwall"] body[data-sport="home"]{--spc:#7aa7ff}
+html[data-style="pitwall"][data-scheme="light"] .sp-calcio,html[data-style="pitwall"][data-scheme="light"] body[data-sport="calcio"]{--spc:#047857;--sa:#047857;--sa2:#059669;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-basket,html[data-style="pitwall"][data-scheme="light"] body[data-sport="basket"]{--spc:#c2410c;--sa:#c2410c;--sa2:#ea580c;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-tennis,html[data-style="pitwall"][data-scheme="light"] body[data-sport="tennis"]{--spc:#4d7c0f;--sa:#4d7c0f;--sa2:#65a30d;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-rugby,html[data-style="pitwall"][data-scheme="light"] body[data-sport="rugby"]{--spc:#7e22ce;--sa:#7e22ce;--sa2:#9333ea;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-moto,html[data-style="pitwall"][data-scheme="light"] body[data-sport="moto"]{--spc:#be185d;--sa:#be185d;--sa2:#db2777;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-golf,html[data-style="pitwall"][data-scheme="light"] body[data-sport="golf"]{--spc:#a16207;--sa:#a16207;--sa2:#ca8a04;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-hockey,html[data-style="pitwall"][data-scheme="light"] body[data-sport="hockey"]{--spc:#0e7490;--sa:#0e7490;--sa2:#0891b2;--sa-ink:#ffffff}
+html[data-style="pitwall"][data-scheme="light"] .sp-home,html[data-style="pitwall"][data-scheme="light"] body[data-sport="home"]{--spc:#2f5fcc}
+/* barra in alto: icona nel colore dello sport, scheda scelta con una riga colorata sotto */
+html[data-style="pitwall"] .tabs button[class*="sp-"] .ico{color:var(--spc)}
+html[data-style="pitwall"] .tabs button[class*="sp-"][aria-pressed="true"]{background:color-mix(in srgb,var(--spc) 14%,var(--panel));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--spc) 45%,transparent),inset 0 -3px 0 var(--spc)}
+html[data-style="pitwall"] .tabs button[class*="sp-"][aria-pressed="true"] .ico{color:var(--spc)}
+/* barra in basso (telefono) */
+@media (max-width:760px){
+  html[data-style="pitwall"] .bnav button[class*="sp-"] .ico{color:var(--spc)}
+  html[data-style="pitwall"] .bnav button[class*="sp-"][aria-pressed="true"]{color:var(--text)}
+  html[data-style="pitwall"] .bnav button[class*="sp-"][aria-pressed="true"]::before{display:block;content:"";position:absolute;top:-1px;left:26%;right:26%;height:3px;border-radius:0 0 3px 3px;background:var(--spc)}}
+/* testata della pagina dello sport */
+html[data-style="pitwall"] body[data-sport]:not([data-sport="home"]) .sporthead .shico,html[data-style="pitwall"] body[data-sport]:not([data-sport="home"]) .shicon{background:color-mix(in srgb,var(--spc) 16%,var(--panel2));border-color:color-mix(in srgb,var(--spc) 45%,var(--line));color:var(--spc)}
+/* caselle degli sport nella home */
+html[data-style="pitwall"] .sptile[class*="sp-"]{box-shadow:inset 0 3px 0 var(--spc)!important}
+html[data-style="pitwall"] .sptile[class*="sp-"] .ico{color:var(--spc)}
+/* caselle delle partite: riga colorata a sinistra e icona dello sport (dirette e preferiti tengono il loro bordo) */
+html[data-style="pitwall"] .htile[class*="sp-"]{background:linear-gradient(var(--spc),var(--spc)) left top/4px 100% no-repeat,var(--panel)}
+html[data-style="pitwall"] .htile[class*="sp-"] .ht-band .ico{color:var(--spc)}
+/* striscia di notizie */
+html[data-style="pitwall"] .tk-it[class*="sp-"] .ico{color:var(--spc)}
+/* filtri per sport della home: icona nel colore dello sport (scelto: come gli altri filtri) */
+html[data-style="pitwall"] .dfilter .chip[data-v="calcio"]{--spc:#34d399}html[data-style="pitwall"] .dfilter .chip[data-v="basket"]{--spc:#fb923c}html[data-style="pitwall"] .dfilter .chip[data-v="tennis"]{--spc:#bef264}html[data-style="pitwall"] .dfilter .chip[data-v="rugby"]{--spc:#c084fc}html[data-style="pitwall"] .dfilter .chip[data-v="moto"]{--spc:#f472b6}html[data-style="pitwall"] .dfilter .chip[data-v="golf"]{--spc:#fbbf24}html[data-style="pitwall"] .dfilter .chip[data-v="hockey"]{--spc:#67e8f9}
+html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="calcio"]{--spc:#047857}html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="basket"]{--spc:#c2410c}html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="tennis"]{--spc:#4d7c0f}html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="rugby"]{--spc:#7e22ce}html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="moto"]{--spc:#be185d}html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="golf"]{--spc:#a16207}html[data-style="pitwall"][data-scheme="light"] .dfilter .chip[data-v="hockey"]{--spc:#0e7490}
+html[data-style="pitwall"] .dfilter .chip[data-v]:not([aria-pressed="true"]) .ico{color:var(--spc,currentColor)}
+/* filtro scelto: l'icona prende il colore del testo (prima nel tema chiaro spariva sul fondo scuro) */
+html[data-style="pitwall"] body[data-sport] .chip[aria-pressed="true"] .ico,html[data-style="pitwall"][data-scheme="light"] body[data-sport] .chip[aria-pressed="true"] .ico{color:inherit}
