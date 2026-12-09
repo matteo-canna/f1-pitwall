@@ -293,3 +293,11 @@ html[data-style="pitwall"][data-scheme="light"] .fm.fV{background:#047857;color:
 /* caselle degli sport in home: niente buco vuoto fra il nome e le informazioni */
 html[data-style="pitwall"] .sptile{min-height:0;justify-content:flex-start;gap:8px}
 html[data-style="pitwall"] .sptile .spt-info{margin-top:auto}
+/* dal controllo accessibilità della 1.61 */
+html[data-style="pitwall"][data-scheme="light"] .sc1,html[data-style="pitwall"][data-scheme="light"] .sc1 b{color:var(--text)}
+html[data-style="pitwall"][data-scheme="light"] .sc1.red,html[data-style="pitwall"][data-scheme="light"] .sc1.red b{color:#b42318}
+html[data-style="pitwall"][data-scheme="light"] .tabs button .ts,html[data-style="pitwall"][data-scheme="light"] .tabs button .tl{color:inherit}
+@media (max-width:760px){html[data-style="pitwall"] .tbl td.l .tn .star{min-height:44px;margin:-8px -6px -8px 0}}
+html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class],html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class] .ts,html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class] .tl{color:var(--text)}
+@media (max-width:760px){html[data-style="pitwall"] .tbl td.l .tn .star{min-width:44px;margin:-8px -10px -8px -4px}}
+html[data-style="pitwall"] .gapstrip .dot,html[data-style="pitwall"][data-scheme="light"] .gapstrip .dot{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 1px #000}

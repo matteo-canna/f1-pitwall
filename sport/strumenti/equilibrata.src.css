@@ -292,3 +292,11 @@ E[data-scheme="light"] .fm.fV{background:#047857;color:#fff}E[data-scheme="light
 /* caselle degli sport in home: niente buco vuoto fra il nome e le informazioni */
 E .sptile{min-height:0;justify-content:flex-start;gap:8px}
 E .sptile .spt-info{margin-top:auto}
+/* dal controllo accessibilità della 1.61 */
+E[data-scheme="light"] .sc1,E[data-scheme="light"] .sc1 b{color:var(--text)}
+E[data-scheme="light"] .sc1.red,E[data-scheme="light"] .sc1.red b{color:#b42318}
+E[data-scheme="light"] .tabs button .ts,E[data-scheme="light"] .tabs button .tl{color:inherit}
+@media (max-width:760px){E .tbl td.l .tn .star{min-height:44px;margin:-8px -6px -8px 0}}
+E[data-scheme="light"] .tabs button[aria-pressed="true"][class],E[data-scheme="light"] .tabs button[aria-pressed="true"][class] .ts,E[data-scheme="light"] .tabs button[aria-pressed="true"][class] .tl{color:var(--text)}
+@media (max-width:760px){E .tbl td.l .tn .star{min-width:44px;margin:-8px -10px -8px -4px}}
+E .gapstrip .dot,E[data-scheme="light"] .gapstrip .dot{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 1px #000}
