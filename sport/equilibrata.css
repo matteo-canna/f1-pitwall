@@ -254,3 +254,50 @@ html[data-style="pitwall"]{--live-bg:#c8282e}
 html[data-style="pitwall"] .spt-live,html[data-style="pitwall"] .mvtag b.mvnow,html[data-style="pitwall"] .spt-live,html[data-style="pitwall"] .tag.live,html[data-style="pitwall"] .tag.live{background:var(--live-bg);color:#fff}
 html[data-style="pitwall"] .logo{min-height:40px;display:inline-flex;align-items:center}
 html[data-style="pitwall"] .dtag{min-height:24px;display:inline-flex;align-items:center}
+
+/* ---------- 16. revisione di tutte le pagine (1.61) ---------- */
+/* barra in alto su PC: lo sport aperto si vede (prima l'icona era scura su fondo scuro e il fondo quasi uguale alla barra) */
+html[data-style="pitwall"] .tabs button[aria-pressed="true"]{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2);color:var(--text)}
+html[data-style="pitwall"] .tabs button[aria-pressed="true"] .ico{color:var(--text)}
+html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"]{background:var(--panel2)}
+
+/* tabelle sul telefono (NBA, EuroLega, rugby, hockey, golf, LiveScore): stemma, nome e stella sulla stessa riga.
+   Prima stemma e stella andavano a capo e ogni riga era alta il doppio; il nome lungo va su due righe */
+@media (max-width:760px){
+  html[data-style="pitwall"] .tbl td.l .tn{flex-wrap:nowrap;align-items:center;gap:6px}
+  html[data-style="pitwall"] .tbl td.l .tn>img,html[data-style="pitwall"] .tbl td.l .tn .logo-t,html[data-style="pitwall"] .tbl td.l .tn .flag{flex:none}
+  html[data-style="pitwall"] .tbl td.l .tn .star{flex:none;min-width:34px;min-height:40px;margin:-6px -6px -6px 0}
+  html[data-style="pitwall"] .tbl td{vertical-align:middle}
+}
+
+/* home su PC: le colonne dei giorni partono tutte alla stessa altezza (prima scalavano di 26 px l'una e lasciavano
+   bordi "fantasma" sotto la colonna principale); colori pieni del sistema, niente bagliore rosso */
+html[data-style="pitwall"] .dcols.stacked>section{top:0!important}
+html[data-style="pitwall"] .dcols.stacked>section[data-side="main"]{background:var(--panel);border:1px solid var(--line2);box-shadow:0 24px 48px -24px rgba(0,0,0,.7)}
+html[data-style="pitwall"] .dcols.stacked>section[data-side="left"],html[data-style="pitwall"] .dcols.stacked>section[data-side="right"]{background:var(--panel2);border:1px solid var(--line);box-shadow:none;opacity:1;filter:none}
+html[data-style="pitwall"] .dcols.stacked>section[data-side="left"]::after{background:linear-gradient(90deg,transparent,rgba(0,0,0,.28))}
+html[data-style="pitwall"] .dcols.stacked>section[data-side="right"]::after{background:linear-gradient(270deg,transparent,rgba(0,0,0,.28))}
+html[data-style="pitwall"][data-scheme="light"] .dcols.stacked>section[data-side="main"]{box-shadow:0 18px 40px -22px rgba(20,30,50,.35)}
+html[data-style="pitwall"][data-scheme="light"] .dcols.stacked>section[data-side="left"]::after,html[data-style="pitwall"][data-scheme="light"] .dcols.stacked>section[data-side="right"]::after{background:none}
+
+/* Coppa Davis / Laver Cup: il nome della squadra non si spezza a metà parola («TEAM EUROP-E») */
+html[data-style="pitwall"] .dc-n b{font:700 calc(calc(20*var(--u))*var(--fs,1))/1.15 var(--f-display);font-stretch:100%;letter-spacing:-.01em;text-transform:none;overflow-wrap:normal;word-break:normal;hyphens:auto}
+@media (max-width:760px){html[data-style="pitwall"] .dc-n b{font-size:calc(16*var(--u))}}
+/* Diretta TV nel tema chiaro: il ▶ resta bianco sul riquadro nero (prima prendeva il colore scuro del testo e spariva) */
+html[data-style="pitwall"][data-scheme="light"] .tvplay,html[data-style="pitwall"][data-scheme="light"] .tvplay>span{color:#fff}
+/* forma (V N P): nel tema chiaro erano tutti grigi perché la regola generata vinceva sui colori; ora V verde, N grigio, P rosso
+   in entrambi i temi, con la lettera sempre leggibile */
+html[data-style="pitwall"] .fm{font-family:var(--f-text);font-weight:700;border-radius:4px}
+html[data-style="pitwall"] .fm.fV{background:#34d399;color:#0f1318}html[data-style="pitwall"] .fm.fN{background:#c9ced8;color:#0f1318}html[data-style="pitwall"] .fm.fP{background:var(--live-bg);color:#fff}
+html[data-style="pitwall"][data-scheme="light"] .fm.fV{background:#047857;color:#fff}html[data-style="pitwall"][data-scheme="light"] .fm.fN{background:#d5dbe4;color:#11161d}html[data-style="pitwall"][data-scheme="light"] .fm.fP{background:#c8282e;color:#fff}
+/* caselle degli sport in home: niente buco vuoto fra il nome e le informazioni */
+html[data-style="pitwall"] .sptile{min-height:0;justify-content:flex-start;gap:8px}
+html[data-style="pitwall"] .sptile .spt-info{margin-top:auto}
+/* dal controllo accessibilità della 1.61 */
+html[data-style="pitwall"][data-scheme="light"] .sc1,html[data-style="pitwall"][data-scheme="light"] .sc1 b{color:var(--text)}
+html[data-style="pitwall"][data-scheme="light"] .sc1.red,html[data-style="pitwall"][data-scheme="light"] .sc1.red b{color:#b42318}
+html[data-style="pitwall"][data-scheme="light"] .tabs button .ts,html[data-style="pitwall"][data-scheme="light"] .tabs button .tl{color:inherit}
+@media (max-width:760px){html[data-style="pitwall"] .tbl td.l .tn .star{min-height:44px;margin:-8px -6px -8px 0}}
+html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class],html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class] .ts,html[data-style="pitwall"][data-scheme="light"] .tabs button[aria-pressed="true"][class] .tl{color:var(--text)}
+@media (max-width:760px){html[data-style="pitwall"] .tbl td.l .tn .star{min-width:44px;margin:-8px -10px -8px -4px}}
+html[data-style="pitwall"] .gapstrip .dot,html[data-style="pitwall"][data-scheme="light"] .gapstrip .dot{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 1px #000}
