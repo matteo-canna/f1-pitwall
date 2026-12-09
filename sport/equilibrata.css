@@ -355,3 +355,9 @@ html[data-style="pitwall"] .chub-l .dt-h .c,html[data-style="pitwall"][data-sche
 html[data-style="pitwall"][data-scheme="light"] .crow.live .cr-t{color:#a3161b}
 /* «Ultimi 2 minuti» in Vista 2×2: nel tema chiaro l'oro è scuro, quindi testo bianco */
 html[data-style="pitwall"][data-scheme="light"] .mvtag b:not(.mvnow){color:#fff}
+
+/* ---------- 19. home · parte alta «Panoramica» (1.68) ---------- */
+/* i tre conteggi sono un unico blocco: le caselle perdono bordo e fondo, le separa una linea */
+html[data-style="pitwall"] .hstats .hs{background:none;border:0;border-left:1px solid var(--line);border-radius:0}
+html[data-style="pitwall"] .hstats .hs:first-child{border-left:0}
+html[data-style="pitwall"] .hhero.h-quiet h1 em,html[data-style="pitwall"][data-scheme="light"] .hhero.h-quiet h1 em{color:var(--muted);opacity:.5;animation:none}

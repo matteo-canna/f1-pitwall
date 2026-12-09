@@ -354,3 +354,9 @@ E .chub-l .dt-h .c,E[data-scheme="light"] .chub-l .dt-h .c{background:var(--live
 E[data-scheme="light"] .crow.live .cr-t{color:#a3161b}
 /* «Ultimi 2 minuti» in Vista 2×2: nel tema chiaro l'oro è scuro, quindi testo bianco */
 E[data-scheme="light"] .mvtag b:not(.mvnow){color:#fff}
+
+/* ---------- 19. home · parte alta «Panoramica» (1.68) ---------- */
+/* i tre conteggi sono un unico blocco: le caselle perdono bordo e fondo, le separa una linea */
+E .hstats .hs{background:none;border:0;border-left:1px solid var(--line);border-radius:0}
+E .hstats .hs:first-child{border-left:0}
+E .hhero.h-quiet h1 em,E[data-scheme="light"] .hhero.h-quiet h1 em{color:var(--muted);opacity:.5;animation:none}

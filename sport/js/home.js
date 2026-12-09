@@ -24,18 +24,21 @@ function applySport(s,list){LIVE.bySport[s]=list;const n=list.filter(x=>x.live).
     if(prev&&prev.sig!==it.sig&&m.onChange){const a=m.onChange(prev,it);if(a){a.important=a.important!=null?a.important:it.important;a.go=a.go||it.go;a.sport=s;SL.alert(a);SL.emit("flash",it.id);}}});}
 /* oggi: ogni sport compare appena arriva, senza aspettare gli altri */
 async function tickToday(){
+  const day=SL.dayKey(Date.now());
   await Promise.all(SPORTS.map(async s=>{const m=SL.sports[s];if(!m||!m.homeFeed){LIVE.loaded[s]=true;return;}
     const ttl=LIVE.lastLive[s]?15000:240000;
     try{const list=await within(m.homeFeed(0,ttl),LIMIT)||[];LIVE.failed[s]=false;applySport(s,list);}
     catch(e){console.warn("home",s,e);LIVE.failed[s]=true;if(!LIVE.bySport[s])LIVE.bySport[s]=[];}
-    LIVE.loaded[s]=true;LIVE.updated=Date.now();
+    LIVE.loaded[s]=true;LIVE.updated=Date.now();LIVE.day=day;
     SL.setLive("home",[...LIVE.items.values()].filter(x=>x.live).length);
     SL.emit("live");SL.ui.refreshLiveChips();}));
 }
 SL.sports.home={
   name:"Live ora",tab:"Live ora",icon:"●",color:"#e5383b",
   /* se una fonte non ha risposto riprovo presto (20 s), altrimenti al ritmo normale */
-  background(){SL.espn.loadItaClubs();SL.every(tickToday,()=>Object.values(LIVE.lastLive).some(Boolean)||Object.values(LIVE.failed).some(Boolean)?20000:90000,{global:true});},
+  background(){SL.espn.loadItaClubs();const T=SL.every(tickToday,()=>Object.values(LIVE.lastLive).some(Boolean)||Object.values(LIVE.failed).some(Boolean)?20000:90000,{global:true});
+    /* mezzanotte: «oggi» cambia giorno. Ricarico subito e butto i giorni già caricati (domani è diventato oggi) */
+    setInterval(()=>{if(LIVE.day&&SL.dayKey(Date.now())!==LIVE.day){LIVE.day=SL.dayKey(Date.now());Object.keys(DAYC).forEach(k=>delete DAYC[k]);T.now();SL.emit("newday");}},30000);},
   mount
 };
 
@@ -274,8 +277,8 @@ function mount(ctx){
   floatLayer();
   const S={f:SPORTS.indexOf(st.f)>=0?st.f:"all",only:["ita","fav"].indexOf(SL.store.get(ONLYK,""))>=0?SL.store.get(ONLYK,""):"",open:{}};
   main.innerHTML='<div class="home">'+
-    '<div class="hhero"><div><h1><em>●</em> Adesso in diretta</h1><p id="hSub">Carico partite e sessioni di tutti gli sport…</p></div><div class="hstats" id="hStats"></div></div>'+
-    '<nav class="sportsel" id="hSports" aria-label="Apri uno sport"></nav>'+
+    '<div class="hhero" id="hHero"><div><h1><em aria-hidden="true">●</em> Adesso in diretta</h1><p id="hSub">Carico partite e sessioni di tutti gli sport…</p></div><div class="hstats" id="hStats" role="group" aria-label="Conteggi"></div></div>'+
+    '<nav class="hsports" id="hSports" aria-label="Apri uno sport"></nav>'+
     '<div class="dtools"><h2 class="dt-h">Giorno per giorno</h2><div id="hFilter"></div><div class="chips onlyf" id="hOnly" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'" title="Solo Nazionale, campionati italiani, club e atleti italiani">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'" title="Solo squadre e atleti che hai segnato con ★">★ Preferiti</button></div>'+
       '<div class="hlinks"><button type="button" class="chip" data-goto="agenda">'+SL.ico("cal")+'La mia settimana</button><button type="button" class="chip" data-goto="multi">'+SL.ico("grid")+'Vista 2×2</button></div>'+
       (!SL.motoData()&&!SL.isTVLike()?'<span class="muted dt-note">MotoGP e Superbike: con l\'estensione per PC (⚙)</span>':"")+'</div>'+
@@ -292,20 +295,29 @@ function mount(ctx){
 
   /* riquadri grandi degli sport, con le informazioni del momento */
   const facts={};
-  function drawSports(){const box=$("hSports"),now=Date.now();
-    box.innerHTML=SPORTS.map(s=>{const m=SL.sports[s],L=LIVE.bySport[s]||[],nl=L.filter(x=>x.live).length;
-      const I=x=>x.important?1:0;const pre=L.filter(x=>x.state==="pre").sort((a,b)=>(I(b)-I(a))||(new Date(a.date)-new Date(b.date)));
+  /* sport: prima quelli con eventi oggi, in schede con tre righe (prossima o in diretta, poi i dati del momento);
+     in fondo, in una riga sottile, quelli che oggi non hanno niente (con la notizia più utile) */
+  function drawSports(){const box=$("hSports");
+    const I=x=>x.important?1:0;
+    const evTxt=x=>x.lines&&x.lines.length>1&&x.lines.every(l=>l.pos==null)?x.lines.slice(0,2).map(l=>l.n).join(" – "):(x.comp||"").split(" · ").slice(-1)[0];
+    const when=x=>x.allDay||x.tbd?"":" · "+SL.fmtTime(x.date);
+    const act=[],off=[];
+    SPORTS.forEach(s=>{const m=SL.sports[s],L=LIVE.bySport[s]||[],nl=L.filter(x=>x.live).length,loaded=!!LIVE.loaded[s];
+      const pre=L.filter(x=>x.state==="pre").sort((a,b)=>(I(b)-I(a))||(new Date(a.date)-new Date(b.date)));
       const tm=((DAYC[1]&&DAYC[1].res[s])||[]).filter(x=>x.state==="pre").sort((a,b)=>(I(b)-I(a))||(new Date(a.date)-new Date(b.date)));
-      const nx=pre[0]||tm[0],lv=L.filter(x=>x.live).sort((a,b)=>I(b)-I(a))[0];
-      const evTxt=x=>x.lines&&x.lines.length>1&&x.lines.every(l=>l.pos==null)?x.lines.slice(0,2).map(l=>l.n).join(" – "):(x.comp||"").split(" · ").slice(-1)[0];
-      const next=lv?{l:"In diretta",v:evTxt(lv)+(lv.status?" · "+lv.status:"")}:nx?{l:nx===pre[0]?"Prossimo oggi":"Domani",v:evTxt(nx)+(nx.allDay||nx.tbd?"":" · "+SL.fmtTime(nx.date))}:null;
-      const f=(facts[s]||[])[0];
-      return'<button type="button" class="sptile sp-'+s+'" data-go=\'{"sport":"'+s+'"}\' style="--tc:'+COL[s]+'">'+
-        '<span class="spt-top">'+SL.ico(s,"spt-ic")+'<span class="spt-name" title="'+h(m.name)+'">'+h(s==="moto"?"Motori":m.name)+'</span></span>'+
-        '<span class="spt-count">'+(nl?'<span class="spt-live"><i class="dot"></i>'+nl+' Live</span>':"")+(L.length?L.length+(L.length===1?" evento":" eventi")+" oggi":LIVE.loaded[s]?"Niente oggi":'<span class="skinl"><span class="sr-only">Carico…</span></span>')+'</span>'+
-        (next?'<span class="spt-info"><small>'+h(next.l)+'</small><b>'+h(next.v)+'</b></span>':"")+
-        (f?'<span class="spt-info"><small>'+h(f.l)+'</small><b>'+h(f.v)+'</b></span>':"")+
-        '<span class="spt-go" aria-hidden="true">Apri →</span></button>';}).join("");}
+      const lv=L.filter(x=>x.live).sort((a,b)=>I(b)-I(a))[0];
+      const first=lv?{l:"In diretta"+(lv.status?" · "+lv.status:""),v:evTxt(lv),live:true}:pre[0]?{l:"Prossima"+when(pre[0]),v:evTxt(pre[0])}:tm[0]?{l:"Domani"+when(tm[0]),v:evTxt(tm[0])}:null;
+      const F=(facts[s]||[]).slice(0,first?2:3);
+      const name=s==="moto"?"Motori":m.name,go=' data-go=\'{"sport":"'+s+'"}\' style="--tc:'+COL[s]+'"';
+      if(loaded&&!L.length){const info=tm[0]?"Domani: "+evTxt(tm[0])+when(tm[0]):F[0]?F[0].l+": "+F[0].v:"";
+        off.push('<button type="button" class="hspoff sp-'+s+'"'+go+' title="'+h(name+(info?" · "+info:""))+'">'+SL.ico(s,"hsp-ic")+'<b>'+h(name)+'</b>'+(info?'<span>'+h(info)+'</span>':"")+'</button>');return;}
+      const rows=(first?[first]:[]).concat(F).map(r=>'<span class="hsp-r'+(r.live?" live":"")+'"><small>'+h(r.l)+'</small><b>'+h(r.v)+'</b></span>').join("");
+      act.push('<button type="button" class="hsp sp-'+s+(nl?" is-live":"")+'"'+go+'>'+
+        '<span class="hsp-h">'+SL.ico(s,"hsp-ic")+'<b class="hsp-n">'+h(name)+'</b><span class="hsp-c">'+
+          (nl?'<span class="hsp-live"><i class="dot"></i>'+nl+' live</span>':"")+
+          (loaded?'<b>'+L.length+'</b> oggi':'<span class="skinl"><span class="sr-only">Carico…</span></span>')+'</span></span>'+
+        (rows||(loaded?"":'<span class="hsp-r"><small class="skinl"></small><b class="skinl"></b></span>'))+'</button>');});
+    box.innerHTML='<div class="hsp-grid">'+act.join("")+'</div>'+(off.length?'<div class="hsp-offrow"><span class="hsp-offl">Niente oggi</span>'+off.join("")+'</div>':"");}
   SPORTS.forEach(s=>SL.ticker.facts(s,{}).then(F=>{facts[s]=F;if(SL.state.sport==="home")drawSports();}).catch(()=>{}));
 
   /* colonne dei giorni */
@@ -323,20 +335,22 @@ function mount(ctx){
   function draw(){drawSports();drawCols();
     const L=dayItems(0)||[],n=[].concat(...SPORTS.map(s=>LIVE.bySport[s]||[])).filter(x=>x.live).length,tot=[].concat(...SPORTS.map(s=>LIVE.bySport[s]||[])).length;
     const tm=DAYC[1]?[].concat(...SPORTS.map(s=>DAYC[1].res[s]||[])).length:null;
-    $("hSub").innerHTML=h(SL.fmtDayLong(Date.now()))+' · aggiornato alle '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';
+    /* la data è quella dei dati mostrati (subito dopo mezzanotte, finché non arrivano quelli nuovi, resta quella di ieri) */
+    const dk=LIVE.day||SL.dayKey(Date.now()),dd=new Date(Date.UTC(+dk.slice(0,4),+dk.slice(4,6)-1,+dk.slice(6,8),12));
+    $("hSub").innerHTML=h(SL.fmtDayLong(dd))+' · aggiornato alle '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';
+    $("hHero").classList.toggle("h-quiet",!n);
     /* prima dei dati niente «0»: una sagoma al posto del numero */
     const any=SPORTS.some(s=>LIVE.loaded[s]),num=v=>any?v:'<span class="skinl skn"></span><span class="sr-only">…</span>';
     $("hStats").innerHTML='<span class="hs live"><b>'+num(n)+'</b><small>in diretta</small></span><span class="hs"><b>'+num(tot)+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
   /* clic: casella → pagina dello sport; "mostra altri" → apre il gruppo */
   main.addEventListener("click",e=>{const gt=e.target.closest("[data-goto]");if(gt){SL.go({sport:gt.dataset.goto});return;}if(e.target.closest(".dmore"))return;
-    const b=e.target.closest(".htile,.sptile");if(!b)return;try{SL.go(JSON.parse(b.dataset.go));}catch(x){}});
+    const b=e.target.closest(".htile,.sptile,.hsp,.hspoff");if(!b)return;try{SL.go(JSON.parse(b.dataset.go));}catch(x){}});
   SL.onPage("live",()=>{if(SL.state.sport==="home")draw();});
   SL.onPage("flash",id=>{const t=document.querySelector('.htile[data-id="'+CSS.escape(id)+'"]');if(t){t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");}});
   SL.onPage("fav",()=>drawCols());
   draw();
   const loadDay=d=>async()=>{const c=DAYC[d];if(c&&Date.now()-c.t<1500000){draw();return;}const r=await collect(d);DAYC[d]={t:Date.now(),res:r};if(SL.state.sport==="home")draw();};
-  SL.every(loadDay(1),1800000);
-  SL.every(loadDay(-1),1800000,{delay:1500});
-  SL.every(loadDay(2),1800000,{delay:3500});
+  const DT=[SL.every(loadDay(1),1800000),SL.every(loadDay(-1),1800000,{delay:1500}),SL.every(loadDay(2),1800000,{delay:3500})];
+  SL.onPage("newday",()=>{draw();DT.forEach(t=>t.now());});
 }
 })();
