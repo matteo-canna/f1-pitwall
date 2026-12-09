@@ -3,7 +3,7 @@
    - i dati (ESPN, LiveScore, F1…) arrivano sempre dalla rete; se la rete manca, l'ultima risposta salvata,
      segnata con l'intestazione X-SL-Offline (l'ora in cui era stata salvata) così l'app lo dice chiaramente
    - niente salvataggi di dirette TV, immagini di altri siti o del telecomando */
-const V="1.65";
+const V="1.66";
 const STATIC="sl-static-"+V,DATA="sl-data",FONTS="sl-fonts";
 const DATA_HOSTS=/^(site\.api\.espn\.com|site\.web\.api\.espn\.com|sports\.core\.api\.espn\.com|prod-public-api\.livescore\.com|api\.jolpi\.ca|api\.openf1\.org|feeds\.incrowdsports\.com|live\.euroleague\.net|api\.motogp\.pulselive\.com|api\.pulselive\.worldsbk\.com|[\w-]+\.[\w-]+\.workers\.dev)$/;
 const FONT_HOSTS=/^(fonts\.googleapis\.com|fonts\.gstatic\.com)$/;

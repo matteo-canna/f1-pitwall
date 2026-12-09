@@ -311,7 +311,9 @@ const SVC={
   dazn:{n:"DAZN",u:"https://www.dazn.com/it-IT/home",frame:true},
   skygo:{n:"Sky Go",u:"https://skygo.sky.it/",frame:true},
   now:{n:"NOW",u:"https://www.nowtv.it/",frame:true},
-  prime:{n:"Prime Video",u:"https://www.primevideo.com/",frame:true},
+  /* Prime Video: dentro il riquadro Amazon non riceve i suoi cookie di accesso (sono «SameSite=Lax», il browser non li manda
+     a un sito aperto dentro un altro) e resta su una pagina bianca. Si apre quindi sempre nella finestra appoggiata sul riquadro. */
+  prime:{n:"Prime Video",u:"https://www.primevideo.com/",frame:false,winOnly:true},
   infinity:{n:"Mediaset Infinity",u:"https://mediasetinfinity.mediaset.it/",frame:true},
   raiplay:{n:"RaiPlay",u:"https://www.raiplay.it/dirette",frame:true},
   tv8:{n:"TV8",u:"https://www.tv8.it/streaming",frame:true},
@@ -459,6 +461,7 @@ UI.tv=function(c,sport,variant){
     const w=q(".tvwarn");w.hidden=!need;
     w.innerHTML=!need?"":tvLike?'<b>Su questo dispositivo '+h(s.n)+' non si vede dentro l\'app.</b> L\'estensione che lo permette esiste solo per Chrome ed Edge su computer. Con il pulsante ↗ qui sotto '+h(s.n)+' si apre nella sua app o nel suo sito.':
       k==="custom"?(url()?'<b>Questo sito si apre in una finestra a parte</b>, appoggiata sul riquadro. Se il sito lo consente, spunta «nel riquadro».':'<b>Scrivi l\'indirizzo del sito</b> (deve iniziare con https://).'):
+      s.winOnly?'<b>'+h(s.n)+' si apre in una finestra appoggiata sopra il riquadro.</b> Dentro il riquadro '+h(s.n)+' non tiene l\'accesso e resta su una pagina bianca. Premi ↗ qui sotto: la finestra si aggancia sopra questa sezione e la segue.':
       SL.inFrame?'<b>Qui dentro '+h(s.n)+' non si può mostrare nel riquadro.</b> Apri Sport LIVE in una scheda normale.':
       '<b>Per vedere '+h(s.n)+' qui dentro serve l\'estensione «Diretta TV», ma in questa pagina non la trovo.</b>'+
       '<span>Già installata? Apri <b>chrome://extensions</b> (Edge: edge://extensions), controlla che «Pit Wall – Diretta TV» sia attiva e che in Dettagli → Accesso ai siti ci sia «Su tutti i siti», poi ricarica la pagina.</span>'+
@@ -472,6 +475,7 @@ UI.tv=function(c,sport,variant){
       win?"La diretta è nella finestra di "+name+" sopra questo riquadro. Se hai spostato la pagina, premi Riposiziona.":
       re?"La finestra di "+s.n+" aperta prima è ancora lì: premi Riaggancia per rimetterla sopra il riquadro, senza ricaricarla né rifare l'accesso.":
       inline()?"Premi Collega (o ▶ nel riquadro): "+s.n+" si carica qui dentro, con il tuo abbonamento. Cambiando pagina continua a trasmettere.":
+      s.winOnly?"Premi ↗: "+s.n+" si apre in una finestra appoggiata sul riquadro, dove l'accesso funziona.":
       s.frame?"Premi COLLEGA: "+s.n+" si apre in una finestra appoggiata sul riquadro. Con l'estensione per PC (⚙) si vede dentro il riquadro.":
       "Premi Collega: il sito si apre in una finestra appoggiata sul riquadro.";
     liveList();};
