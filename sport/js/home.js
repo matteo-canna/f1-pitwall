@@ -219,20 +219,21 @@ SL.dayDeck=function(o){
     if(innerWidth<1100||C<1000){cols.classList.remove("stacked");Object.values(secs).forEach(s=>{s.removeAttribute("style");delete s.dataset.side;s.classList.remove("narrow","slim");
       const d=+s.dataset.day;s.classList.toggle("dtoday",d===0);s.classList.toggle("dside",d!==0);});cols.style.height="";return;}
     cols.classList.add("stacked");
-    const W=Math.round(Math.min(couch?760:660,Math.max(460,C*0.40))),ml=(C-W)/2,room=ml;
+    const W=Math.round(Math.min(couch?760:660,Math.max(460,C*0.40)));
     /* altezza: quella dello schermo, ma non più del contenuto (giorni con poche partite: niente spazio vuoto) */
     let nat=0;cols.querySelectorAll("section[data-day]").forEach(s=>{const bd=s.querySelector(".dbody"),last=bd&&bd.lastElementChild;
       if(last)nat=Math.max(nat,last.offsetTop+last.offsetHeight+22);else nat=1e9;});
     if(cols.querySelector(".dbody>.loading"))nat=1e9; /* ancora in caricamento: altezza piena */
     const H=Math.round(Math.max(420,Math.min(innerHeight-120,couch?1150:1000,nat||1e9))),drop=26;
-    /* quanto si vede di ogni scheda dietro, dalla più vicina alla più lontana */
-    const visOf=n=>{if(n===1)return[Math.round(Math.min(W*0.58,room*0.6))];
-      if(n===2){const v1=Math.round(Math.min(W*0.58,room*0.6));return[v1,Math.round(Math.max(150,Math.min(W*0.45,room-v1)))];}
-      const a=Math.round(Math.min(W*0.5,room*0.46)),b=Math.round(Math.min(W*0.4,room*0.32));return[a,b,Math.round(Math.max(84,room-a-b))];};
+    /* quanto si vede di ogni scheda dietro: tutto lo spazio libero (C-W) diviso fra le schede dietro, a sinistra e a destra,
+       la più vicina un po' più larga. Così il mazzo occupa tutta la larghezza, senza vuoti ai lati. */
+    const fi=DAYS.indexOf(front),L=DAYS.slice(0,fi).reverse(),R=DAYS.slice(fi+1),WG=[1,.8,.62];
+    const tw=L.reduce((a,_,i)=>a+WG[i],0)+R.reduce((a,_,i)=>a+WG[i],0),free=C-W,cap=Math.round(W*0.75);
+    const vl=L.map((_,i)=>Math.min(cap,Math.round(free*WG[i]/tw))),vr=R.map((_,i)=>Math.min(cap,Math.round(free*WG[i]/tw)));
+    const sum=a=>a.reduce((x,y)=>x+y,0),ml=Math.round((C-(W+sum(vl)+sum(vr)))/2+sum(vl));
     const put=(s,left,top,z,vis,side)=>{if(!s)return;s.style.cssText="left:"+Math.round(left)+"px;top:"+top+"px;width:"+W+"px;height:"+H+"px;z-index:"+z+";--vis:"+vis+"px";
       s.dataset.side=side;s.classList.toggle("narrow",vis<215);s.classList.toggle("slim",vis<130);
       const d=+s.dataset.day;s.classList.toggle("dtoday",side==="main");s.classList.toggle("dside",side!=="main");};
-    const fi=DAYS.indexOf(front),L=DAYS.slice(0,fi).reverse(),R=DAYS.slice(fi+1),vl=visOf(L.length),vr=visOf(R.length);
     put(secs[front],ml,0,6,W,"main");
     let off=0;L.forEach((d,i)=>{off+=vl[i];put(secs[d],ml-off,drop*(i+1),5-i,vl[i],"left");});
     off=0;R.forEach((d,i)=>{off+=vr[i];put(secs[d],ml+off,drop*(i+1),5-i,vr[i],"right");});
