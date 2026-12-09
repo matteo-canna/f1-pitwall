@@ -1960,5 +1960,16 @@ body[data-sport="hockey"] .chip[aria-pressed="true"],body[data-sport="hockey"] .
   html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.subbar.ingrid>.row{grid-column:3;flex-wrap:nowrap}
   html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.subbar.ingrid>.row>.hscr{flex:1 1 auto;min-width:0}
   html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.subbar.ingrid>.row:has(+.hscr-strip){grid-column:1;align-self:center}
+  /* la riga del giorno sta stretta accanto alle partite: le note vanno a capo invece di allargarla */
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.subbar.ingrid>.row:has(+.hscr-strip){max-width:360px;flex-wrap:wrap;row-gap:6px}
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.subbar.ingrid>.row:has(+.hscr-strip)>.muted{font-size:calc(12*var(--u));line-height:1.35}
   html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.subbar.ingrid>.hscr-strip{grid-column:2/4}
+}
+/* mappa dei tiri del basket nella colonna larga: il mezzo campo è quasi quadrato, non più alto dello schermo */
+@media (min-width:1100px){
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.card[data-k="shots"][data-lay="main"]>.body>svg{display:block;max-height:min(640px,72vh);width:auto;max-width:100%;margin:0 auto}
+}
+/* giorno senza partite (nessuna sezione della colonna stretta con dati): le sezioni rimaste si mettono accanto alla TV */
+@media (min-width:1100px){
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay:not(:has(>.card[data-lay="rail"]:not([hidden])))>.card[data-lay="main"]{grid-column:var(--rail)/-1}
 }
