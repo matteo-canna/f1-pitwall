@@ -89,6 +89,9 @@ const DEFS=[
 /* in "Live ora" le altre partite in corso sono importanti: subito dopo la partita scelta */
 const DEFS_LIVE=DEFS.slice(0,2).concat(DEFS.filter(d=>d.k==="multi"),DEFS.slice(2).filter(d=>d.k!=="multi"));
 M.defs=DEFS;
+/* disposizione iniziale su schermi larghi (UI.matchLayout): colonna larga a sinistra con Diretta TV, statistiche, campo e grafici;
+   colonna stretta a destra con risultato, eventi ed elenchi */
+const MLAY={match:"rail",events:"rail",table:"rail",cronaca:"rail",multi:"rail",stats:"main",pitch:"main",momentum:"main",shots:"main"};
 /* ---------- home del calcio: le schede dei giorni e le partite in diretta e in arrivo ----------
    Si apre toccando "Calcio" (#/calcio senza competizione, giorno o partita). Toccando una partita si va alla pagina
    con tutte le sezioni e la Diretta TV. */
@@ -192,6 +195,8 @@ M.mount=function(ctx){
   ctx.sub.append(r1);if(rx)ctx.sub.append(rx);ctx.sub.append(r2,strip);
   const cards=UI.mount(ctx.main,liveMode?DEFS_LIVE:DEFS);
   UI.tv(cards.tv,"calcio");
+  /* schermi larghi: Diretta TV grande e, accanto, risultato ed eventi della partita scelta (vedi UI.matchLayout) */
+  UI.matchLayout(ctx.main,MLAY);
 
   const S={evs:[],sel:st.e||"",sum:null,table:null,tableLg:null,timerM:null,pitchMode:SL.store.get("pitchMode","2d"),cron:"all",shotsT:"both"};
   /* comandi nelle intestazioni */

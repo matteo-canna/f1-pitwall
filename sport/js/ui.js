@@ -161,12 +161,24 @@ UI.pack=function(main){
   const fit=el=>{if(el.hidden||el.classList.contains("full"))return;const h=el.offsetHeight;if(!h)return;const n=Math.max(1,Math.ceil((h+gy())/ROW));
     const one=getComputedStyle(main).gridTemplateColumns.split(" ").length<2;
     /* Diretta TV e barra dei filtri stanno sempre in cima (riga 1), una accanto all'altra */
-    if(!one&&((el.dataset.k==="tv"&&el.classList.contains("fixed"))||el.classList.contains("ingrid")))el.style.gridRow="1 / span "+n;
+    /* pagina partita (UI.matchLayout): la barra va in cima a tutta larghezza, la Diretta TV subito sotto */
+    const ml=!one&&UI.mlayOn(main);
+    if(!one&&(ml?el.classList.contains("ingrid"):((el.dataset.k==="tv"&&el.classList.contains("fixed"))||el.classList.contains("ingrid"))))el.style.gridRow="1 / span "+n;
     else{el.style.gridRow="";el.style.gridRowEnd="span "+n;}};
   const ro=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));
   [...main.children].forEach(el=>{ro.observe(el);fit(el);});
   UI._ro=ro;
 };
+/* ---------- disposizione iniziale della pagina partita (schermi larghi) ----------
+   In cima la barra con competizioni, giorno e partite; sotto la Diretta TV grande a sinistra e, accanto, una colonna con
+   i dati della partita scelta (risultato, eventi). Le altre sezioni seguono a misure pensate per i loro dati.
+   plan: {chiave sezione: "main" (colonna larga) | "rail" (colonna stretta) | "w4" | "w6" | "w12"}. Vale solo per le sezioni a cui non hai dato tu una misura
+   (⋯ → S/M/L): quella scelta vince sempre. Disposizione libera, schermi e telefono restano come sono. */
+UI.mlayOn=main=>main.classList.contains("mlay")&&getComputedStyle(main).getPropertyValue("--mlay").trim()==="1";
+UI.matchLayout=function(main,plan){
+  const sz=UI.sizes();main.classList.add("mlay");
+  Object.keys(plan).forEach(k=>{const c=UI.cards[k];if(c&&c.el&&sz[k]==null&&!c.def.fixed)c.el.dataset.lay=plan[k];});
+  UI.pack(main);};
 UI.menuClose=()=>document.querySelectorAll(".menu").forEach(m=>m.remove());
 UI.menu=function(c,at){
   /* stesso pulsante premuto di nuovo: chiude */
@@ -200,7 +212,7 @@ UI.menu=function(c,at){
     if(b.dataset.fr){m.remove();SL.free.act(b.dataset.fr,c);return;}
     if(b.dataset.sz&&sgl){SCR.sglCardSet(c.def.k,+b.dataset.sz);m.remove();return;}
     if(b.dataset.sz&&solo){SCR.soloSet(c.def.k,+b.dataset.sz);m.remove();return;}
-    if(b.dataset.sz){c.el.dataset.sz=b.dataset.sz;if(!SL.solo)UI.setSize(c.def.k,+b.dataset.sz);SL.emit("resize");}
+    if(b.dataset.sz){c.el.dataset.sz=b.dataset.sz;delete c.el.dataset.lay;if(!SL.solo)UI.setSize(c.def.k,+b.dataset.sz);SL.emit("resize");}
     if(b.dataset.a==="full")UI.enterFull(c);
     if(b.dataset.a==="unfull")UI.exitFull(c.el);
     if(b.dataset.a==="hide"){const hd=UI.hidden();hd.push(c.def.k);SL.store.set("hid."+UI.sport,hd);SL.route();return;}
