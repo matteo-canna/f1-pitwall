@@ -70,7 +70,7 @@
 
   /* 4. pressione sui comandi */
   /* delega sul documento: vale anche per i pulsanti creati dopo */
-  const SEL=".chip, .bnav a, .bnav button, .tabs button, .mbtn, .daynav button, .seg2 button, .sptile, .mrow, .star";
+  const SEL=".chip, .bnav a, .bnav button, .tabs button, .mbtn, .daynav button, .seg2 button, .sptile, .hsp, .hspoff, .mrow, .star";
   document.addEventListener("pointerdown",e=>{
     if(off()||e.button>0)return;const el=e.target.closest&&e.target.closest(SEL);if(!el)return;
     /* le righe e le caselle larghe si abbassano appena: su 350 px anche il 4% sembra un salto */
