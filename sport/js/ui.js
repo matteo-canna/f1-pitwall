@@ -332,6 +332,32 @@ const TV=SL.TV={win:null,at:null,card:null,
   /* anchor: riquadro della Diretta TV dell'app F1 aperta dentro la pagina Motori (il lettore si appoggia lì) */
   anchor:null};
 /* finestra appoggiata aperta in questa sessione: dopo un ricaricamento della pagina si riaggancia senza ricaricarla */
+/* ---------- finestra agganciata gestita dall'estensione (1.4.0 o più nuova) ----------
+   Dopo che nella finestra si carica il servizio (un altro sito), il browser non lascia più all'app spostarla.
+   L'estensione invece può: qui c'è un oggetto che si comporta come la finestra (closed, close, moveTo, resizeTo)
+   ma manda le richieste all'estensione. In più: si nasconde quando il riquadro non si vede (altra scheda, pagina
+   senza Diretta TV, riquadro fuori dallo schermo) e torna davanti quando passi col mouse sul riquadro. */
+const XW={ok:()=>document.documentElement.hasAttribute("data-pw-tvwin"),cur:null,
+  post(t,o){window.postMessage(Object.assign({pwTvWin:t},o||{}),location.origin);},
+  open(u,R){if(XW.cur&&!XW.cur.closed)XW.cur.close();
+    let raf=0,hid=false,lastF=0;
+    const w={closed:false,ext:true,r:Object.assign({},R),
+      close(){if(w.closed)return;w.closed=true;XW.post("close");},
+      moveTo(x,y){w.r.x=x;w.r.y=y;w.sync();},resizeTo(a,b){w.r.w=a;w.r.h=b;w.sync();},
+      sync(){if(w.closed||raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!w.closed&&!hid)XW.post("move",{r:w.r});});},
+      front(){const t=Date.now();if(w.closed||hid||t-lastF<900)return;lastF=t;XW.post("front");},
+      hide(){if(w.closed||hid)return;hid=true;XW.post("hide");},
+      show(){if(w.closed||!hid)return;hid=false;XW.post("show",{r:w.r});}};
+    XW.cur=w;XW.post("open",{url:u,r:R});return w;}};
+window.addEventListener("message",e=>{if(e.source!==window||!e.data||typeof e.data.pwTvWinIn!=="string")return;const w=XW.cur;if(!w)return;
+  if(e.data.pwTvWinIn==="opened")w.opened=true;
+  /* chiusa (da te o dall'estensione); se l'estensione non è riuscita ad aprirla, l'app la apre da sola come prima */
+  if(e.data.pwTvWinIn==="closed"&&!w.closed){w.closed=true;if(!w.opened&&w.onfail)w.onfail();}});
+/* si vede il riquadro della Diretta TV a cui è agganciata? altrimenti la finestra si mette da parte */
+setInterval(()=>{const w=XW.cur;if(!w||w.closed)return;const card=TV.card;
+  const r=card&&card.isConnected?card.getBoundingClientRect():null;
+  const seen=!document.hidden&&r&&r.width>0&&r.bottom>40&&r.top<innerHeight-40;
+  if(seen)w.show();else w.hide();},500);
 const winMark=()=>{try{return JSON.parse(sessionStorage.getItem("sl.tvwin")||"null");}catch(e){return null;}};
 const setWinMark=v=>{try{if(v)sessionStorage.setItem("sl.tvwin",JSON.stringify(v));else sessionStorage.removeItem("sl.tvwin");}catch(e){}};
 /* conferma in due tocchi per le azioni che chiudono la diretta (per riprenderla il servizio potrebbe chiedere di nuovo l'accesso) */
@@ -461,7 +487,9 @@ UI.tv=function(c,sport,variant){
     const w=q(".tvwarn");w.hidden=!need;
     w.innerHTML=!need?"":tvLike?'<b>Su questo dispositivo '+h(s.n)+' non si vede dentro l\'app.</b> L\'estensione che lo permette esiste solo per Chrome ed Edge su computer. Con il pulsante ↗ qui sotto '+h(s.n)+' si apre nella sua app o nel suo sito.':
       k==="custom"?(url()?'<b>Questo sito si apre in una finestra a parte</b>, appoggiata sul riquadro. Se il sito lo consente, spunta «nel riquadro».':'<b>Scrivi l\'indirizzo del sito</b> (deve iniziare con https://).'):
-      s.winOnly?'<b>'+h(s.n)+' si apre in una finestra appoggiata sopra il riquadro.</b> Dentro il riquadro '+h(s.n)+' non tiene l\'accesso e resta su una pagina bianca. Premi ↗ qui sotto: la finestra si aggancia sopra questa sezione e la segue.':
+      s.winOnly?'<b>'+h(s.n)+' si apre in una finestra appoggiata sopra il riquadro.</b> Dentro il riquadro '+h(s.n)+' non tiene l\'accesso e resta su una pagina bianca. Premi ↗ qui sotto.'+
+        (XW.ok()?'<span>La finestra segue il riquadro quando scorri la pagina, si mette da parte quando cambi pagina o scheda e torna davanti quando passi col mouse sul riquadro.</span>':
+          '<span>Con l\'estensione «Diretta TV» 1.4.0 (⚙ Impostazioni) la finestra segue anche il riquadro quando scorri la pagina.</span>'):
       SL.inFrame?'<b>Qui dentro '+h(s.n)+' non si può mostrare nel riquadro.</b> Apri Sport LIVE in una scheda normale.':
       '<b>Per vedere '+h(s.n)+' qui dentro serve l\'estensione «Diretta TV», ma in questa pagina non la trovo.</b>'+
       '<span>Già installata? Apri <b>chrome://extensions</b> (Edge: edge://extensions), controlla che «Pit Wall – Diretta TV» sia attiva e che in Dettagli → Accesso ai siti ci sia «Su tutti i siti», poi ricarica la pagina.</span>'+
@@ -502,11 +530,13 @@ UI.tv=function(c,sport,variant){
     const t=r.height>TOP*3?TOP:0;
     return{x:Math.round(window.screenX+bx+r.left),y:Math.round(window.screenY+by+r.top+t),w:Math.round(r.width),h:Math.round(r.height-t)};};
   const here=()=>Object.assign({},SL.state);
-  const openWin=()=>{const u=url();if(!u){msg("Scrivi l'indirizzo del sito (deve iniziare con https://).");return;}
+  const openWin=noExt=>{const u=url();if(!u){msg("Scrivi l'indirizzo del sito (deve iniziare con https://).");return;}
     if(tvLike){window.open(u,"_blank");return;}
     if(SL.inFrame){msg("Dentro un riquadro non si possono aprire finestre: apri il sito direttamente.");return;}
     c.el.classList.add("tv-on");
     const R=rect()||{x:screenX+40,y:screenY+40,w:960,h:540};try{TV.win&&!TV.win.closed&&TV.win.close();}catch(e){}
+    /* con l'estensione 1.4.0 la finestra la apre e la sposta lei: resta agganciata anche dopo che il servizio si è caricato */
+    if(XW.ok()&&noExt!==true){const w=XW.open(u,R);w.onfail=()=>{if(TV.win===w){TV.win=null;openWin(true);}};TV.win=w;TV.at=R;TV.card=c.el;TV.svc=cfg.svc;TV.name=svc().n;TV.from=here();setWinMark(null);msg("");SL.emit("tvchange");return;}
     /* stesso nome di finestra: se quella del servizio è ancora aperta (es. dopo un ricaricamento della pagina) la riprendo così com'è */
     let w=null;try{w=window.open("","sl_tv","popup=yes,left="+R.x+",top="+R.y+",width="+R.w+",height="+R.h);}catch(e){}
     if(!w){c.el.classList.remove("tv-on");msg("Il browser ha bloccato la finestra: consenti i popup per questo sito e riprova.");return;}
@@ -523,7 +553,7 @@ UI.tv=function(c,sport,variant){
     setWinMark({svc:TV.svc,name:TV.name,from:TV.from});return true;};
   const connect=()=>{
     if(TV.loaded){UI.tvArm(q(".go"),()=>UI.tvPlay({svc:TV.svc,name:TV.name,url:TV.url,from:TV.from}),"↻ Confermi?");return;} /* ↻ RICARICA */
-    if(alive()){TV.card=c.el;TV.at=null;place();return;}                               /* ↻ RIPOSIZIONA */
+    if(alive()){TV.card=c.el;TV.at=null;place();if(TV.win.front)TV.win.front();return;}  /* ↻ RIPOSIZIONA */
     if(inline()){UI.tvPlay({svc:cfg.svc,name:svc().n,url:url(),from:here()});msg("");
       setTimeout(()=>{if(TV.loaded&&!TV.got)msg("Il sito non risponde nel riquadro. Se resta nero, apri ⋯ e premi ■ Stop, poi apri in finestra togliendo l'estensione.");},12000);return;}
     openWin();};
@@ -536,6 +566,8 @@ UI.tv=function(c,sport,variant){
   q(".stop").onclick=()=>{const b=q(".stop");if(on())UI.tvArm(b,stop,"■ Confermi?");else stop();after(b);};
   q(".fs").onclick=()=>{UI.menuClose();UI.tvFull();};
   play.onclick=()=>{if(direct())connect();else UI.menu(c);};
+  /* finestra agganciata dall'estensione: se un clic sulla pagina l'ha coperta, passando col mouse sul riquadro torna davanti */
+  stage.addEventListener("mouseenter",()=>{if(alive()&&TV.card===c.el&&TV.win.front)TV.win.front();});
   /* la finestra agganciata segue il riquadro; se l'hai chiusa a mano il riquadro torna compatto */
   const place=()=>{if(!alive()||TV.card!==c.el)return;const r=rect();if(!r)return;const a=TV.at||{};
     const mv=Math.abs(a.x-r.x)>2||Math.abs(a.y-r.y)>2,rs=Math.abs(a.w-r.w)>2||Math.abs(a.h-r.h)>2;

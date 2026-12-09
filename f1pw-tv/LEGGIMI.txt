@@ -1,4 +1,4 @@
-Pit Wall – Diretta TV e dati sport (versione 1.3.0)
+Pit Wall – Diretta TV e dati sport (versione 1.4.0)
 Serve sia a F1 Pit Wall sia a Sport LIVE APP.
 
 Cosa fa
@@ -14,6 +14,12 @@ Cosa fa
    ufficiale di formula1.com e le passa tempi, giri, Q1/Q2/Q3, gomme, direzione gara e meteo. Dal sito dell'app
    il browser non permette il primo passaggio di questo collegamento: per questo lo fa l'estensione.
    Si collega solo a livetiming.formula1.com. Posizioni in pista e telemetria restano riservate a F1 TV.
+5. Finestra agganciata della Diretta TV (novità 1.4.0): i servizi che non funzionano dentro il riquadro
+   (per esempio Prime Video, che lì non tiene l'accesso) si aprono in una finestra a sé, della misura del riquadro.
+   L'estensione la sposta insieme al riquadro quando scorri la pagina o sposti la finestra dell'app, la mette da parte
+   quando cambi scheda o pagina e la chiude con lo Stop della Diretta TV o quando chiudi o ricarichi l'app.
+   Il servizio resta aperto «da solo», non dentro l'app: l'accesso al tuo account funziona normalmente e i suoi
+   cookie non vengono toccati.
 Non legge password, cookie o dati personali.
 
 Installazione (Chrome o Edge su computer)
