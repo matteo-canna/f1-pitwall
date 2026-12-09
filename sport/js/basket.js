@@ -87,6 +87,9 @@ const DEFS=[
   {k:"table",n:"Classifica",sz:2},
   {k:"games",n:"Tutte le partite",sz:2}
 ];
+/* disposizione iniziale su schermi larghi (UI.matchLayout): colonna larga con Diretta TV, box score, probabilità, mappa tiri e classifica (tante colonne);
+   colonna stretta con risultato, migliori in campo, play-by-play e altre partite */
+const MLAY={match:"rail",leaders:"rail",pbp:"rail",games:"rail",box:"main",wp:"main",shots:"main",table:"main"};
 M.mount=function(ctx){
   const st=ctx.st,liveMode=st.f==="live",comp=EU.comps[st.c]||blsOf(st.c)?st.c:"nba";
   const r0=document.createElement("div");r0.className="row";
@@ -120,7 +123,7 @@ function mountNBA(ctx,liveMode,euLive){
   else{r.appendChild(UI.daynav(day,v=>SL.go({d:v||"",e:""})));
     const hint=document.createElement("span");hint.className="muted";hint.textContent="Orari italiani: le partite della notte sono nel giorno in cui iniziano da noi.";r.appendChild(hint);}
   const strip=document.createElement("div");strip.className="strip";ctx.sub.append(r,strip);
-  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"basket");
+  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"basket");UI.matchLayout(ctx.main,MLAY);
   const S={evs:[],sel:st.e||"",sum:null,team:"all",shot3d:SL.store.get("shot3d","2d"),boxT:"a"};
   const sel=()=>S.evs.find(x=>x.id===S.sel);
   UI.seg(cards.shots,[["all","Tutti"],["a","Ospiti"],["h","Casa"]],"all",v=>{S.team=v;drawShots(true);});

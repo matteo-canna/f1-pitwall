@@ -41,6 +41,9 @@ V.mount=function(ctx,cfg){
   if(sport==="basketball")DEFS.push({k:"lineups",n:"Quintetti",sz:2});
   DEFS.push({k:"table",n:"Classifica",sz:2});
   const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,cfg.tv||"home",cfg.tvVariant);
+  /* disposizione iniziale su schermi larghi (UI.matchLayout): colonna larga con TV, statistiche, formazioni, tiri e classifica;
+     colonna stretta con risultato, eventi e altre partite */
+  UI.matchLayout(ctx.main,{match:"rail",multi:"rail",events:"rail",stats:"main",lineups:"main",shots:"main",table:"main"});
   UI.pageSrc=cfg.adapter&&cfg.adapter.src?cfg.adapter.src:[L.HOST];
   const sel=()=>S.list.find(m=>m.id===S.sel);
   ctx.main.addEventListener("click",e=>{const b=e.target.closest("[data-lsm]");if(b&&b.dataset.lsm!==S.sel){S.sel=b.dataset.lsm;SL.setQuiet({e:S.sel});S.det=null;drawMulti();loadDetail();}});

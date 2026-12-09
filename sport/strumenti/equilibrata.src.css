@@ -346,3 +346,11 @@ E[data-scheme="light"] .dfilter .chip[data-v="calcio"]{--spc:#047857}E[data-sche
 E .dfilter .chip[data-v]:not([aria-pressed="true"]) .ico{color:var(--spc,currentColor)}
 /* filtro scelto: l'icona prende il colore del testo (prima nel tema chiaro spariva sul fondo scuro) */
 E body[data-sport] .chip[aria-pressed="true"] .ico,E[data-scheme="light"] body[data-sport] .chip[aria-pressed="true"] .ico{color:inherit}
+
+/* ---------- 18. leggibilità con partite in diretta (1.65) ---------- */
+/* numero delle dirette accanto al titolo della home del calcio: rosso scuro, come gli altri bollini «Live» */
+E .chub-l .dt-h .c,E[data-scheme="light"] .chub-l .dt-h .c{background:var(--live-bg);color:#fff}
+/* minuto delle azioni in diretta: nel tema chiaro un rosso più scuro sul fondo rosato */
+E[data-scheme="light"] .crow.live .cr-t{color:#a3161b}
+/* «Ultimi 2 minuti» in Vista 2×2: nel tema chiaro l'oro è scuro, quindi testo bianco */
+E[data-scheme="light"] .mvtag b:not(.mvnow){color:#fff}
