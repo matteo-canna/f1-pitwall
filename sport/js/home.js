@@ -407,7 +407,7 @@ function mount(ctx){
     hq("hStats").innerHTML='<span class="hs live"><b>'+num(n)+'</b><small>in diretta</small></span><span class="hs"><b>'+num(tot)+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
   /* clic: casella → pagina dello sport; "mostra altri" → apre il gruppo */
   main.addEventListener("click",e=>{const gt=e.target.closest("[data-goto]");if(gt){SL.go({sport:gt.dataset.goto});return;}if(e.target.closest(".dmore"))return;
-    const f=e.target.closest(".hsp[data-f]");if(f){pickSport(S.f===f.dataset.f?"all":f.dataset.f);return;}
+    const f=e.target.closest(".hsp[data-f]");if(f){const v=S.f===f.dataset.f?"all":f.dataset.f;pickSport(v);if(v!=="all")setCompact(true);return;} /* scelto uno sport: le schede si riducono e la pagina sale */
     const b=e.target.closest(".htile,.sptile");if(!b)return;try{SL.go(JSON.parse(b.dataset.go));}catch(x){}});
   SL.onPage("live",()=>{if(SL.state.sport==="home")draw();});
   SL.onPage("flash",id=>{const t=document.querySelector('.htile[data-id="'+CSS.escape(id)+'"]');if(t){t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");}});
