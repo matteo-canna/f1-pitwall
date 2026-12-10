@@ -289,7 +289,7 @@ function mount(ctx){
   floatLayer();
   const S={comp:"",f:SPORTS.indexOf(st.f)>=0?st.f:"all",only:["ita","fav"].indexOf(SL.store.get(ONLYK,""))>=0?SL.store.get(ONLYK,""):"",open:{}};
   main.innerHTML='<div class="home">'+
-    '<div class="hhero" id="hHero"><div><h1><em aria-hidden="true">●</em> Adesso in diretta</h1><p id="hSub">Carico partite e sessioni di tutti gli sport…</p></div><div class="hstats" id="hStats" role="group" aria-label="Conteggi"></div></div>'+
+    '<div class="hhero" id="hHero"><div><h1><span class="h-live">Adesso in diretta</span></h1><p id="hSub">Carico partite e sessioni di tutti gli sport…</p></div><div class="hstats" id="hStats" role="group" aria-label="Conteggi"></div></div>'+
     '<nav class="hsports" id="hSports" aria-label="Apri uno sport"><div class="hsp-grid" id="hSpRow"></div></nav>'+
     '<div class="dtools"><h2 class="dt-h">Giorno per giorno</h2><button type="button" class="chip hsp-tg" id="hSpTg" aria-controls="hSports" aria-expanded="true" title="Mostra o nascondi i dettagli delle schede degli sport">'+SL.ico("home")+'<span>Riduci sport</span></button><div id="hFilter"></div><div class="chips onlyf" id="hOnly" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'" title="Solo Nazionale, campionati italiani, club e atleti italiani">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'" title="Solo squadre e atleti che hai segnato con ★">★ Preferiti</button></div>'+
       '<div class="hlinks"><button type="button" class="chip" data-goto="agenda">'+SL.ico("cal")+'La mia settimana</button><button type="button" class="chip" data-goto="multi">'+SL.ico("grid")+'Vista 2×2</button></div>'+
@@ -326,7 +326,7 @@ function mount(ctx){
   const dk=$("hDeck"),shrink=()=>setCompact(true);
   dk.addEventListener("click",shrink);dk.addEventListener("wheel",shrink,{passive:true});dk.addEventListener("focusin",shrink);dk.addEventListener("touchmove",shrink,{passive:true});
   sp.addEventListener("focusin",()=>setCompact(false));
-  sp.addEventListener("mouseenter",()=>{if(!compact)return;clearTimeout(hvT);hvT=setTimeout(()=>setCompact(false),450);});
+  sp.addEventListener("mouseenter",()=>{if(!compact||S.f!=="all")return; /* con uno sport scelto restano ridotte */clearTimeout(hvT);hvT=setTimeout(()=>setCompact(false),450);});
   sp.addEventListener("mouseleave",()=>clearTimeout(hvT));
   placeHero();addEventListener("resize",placeHero);SL.onCleanup(()=>{removeEventListener("resize",placeHero);if(hero.classList.contains("intop"))hero.remove();});
   /* filtro per sport */
@@ -337,7 +337,8 @@ function mount(ctx){
   const compKey=x=>String(x.comp||"").split(" · ")[0].trim();
   const compsOf=s=>{const n={};[0,-1,1,2].forEach(d=>{const res=d===0?LIVE.bySport:(DAYC[d]&&DAYC[d].res);((res&&res[s])||[]).forEach(x=>{const k=compKey(x);if(k)n[k]=(n[k]||0)+1;});});
     const P=PREF[s]||[],r=k=>{const i=P.indexOf(k);return i<0?99:i;};return Object.keys(n).sort((a,b)=>(r(a)-r(b))||(n[b]-n[a])||a.localeCompare(b,"it"));};
-  const pickSport=v=>{S.f=v;S.comp="";SL.setQuiet({f:v==="all"?"":v});drawSports();drawFilter();drawCols();};
+  const pickSport=v=>{S.f=v;S.comp="";SL.setQuiet({f:v==="all"?"":v});drawSports();drawFilter();drawCols();
+    clearTimeout(hvT);setCompact(v!=="all");}; /* scelto uno sport le schede si riducono (la pagina sale); tornando a «tutti» si riaprono */
   const drawFilter=()=>{const box=$("hFilter");box.innerHTML="";
     if(S.f==="all"){box.innerHTML='<span class="hf-all"><span class="chip" aria-pressed="true">'+SL.ico("home")+'Tutti gli sport</span><span class="hf-hint muted">Tocca la scheda di uno sport qui sopra per vedere solo quello</span></span>';return;}
     const m=SL.sports[S.f],name=S.f==="moto"?"F1 e MotorSport":m.name;
@@ -400,14 +401,14 @@ function mount(ctx){
     const tm=DAYC[1]?[].concat(...SPORTS.map(s=>DAYC[1].res[s]||[])).length:null;
     /* la data è quella dei dati mostrati (subito dopo mezzanotte, finché non arrivano quelli nuovi, resta quella di ieri) */
     const dk=LIVE.day||SL.dayKey(Date.now()),dd=new Date(Date.UTC(+dk.slice(0,4),+dk.slice(4,6)-1,+dk.slice(6,8),12));
-    hq("hSub").innerHTML='<span class="hst" id="hSt" role="img"></span>'+h(dayShort(dd))+' · '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';liveState();
+    hq("hSub").innerHTML=h(dayShort(dd))+' · '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hst" id="hSt" role="img"></span><span class="hs-o"> · orari italiani</span>';liveState();
     hero.classList.toggle("h-quiet",!n);
     /* prima dei dati niente «0»: una sagoma al posto del numero */
     const any=SPORTS.some(s=>LIVE.loaded[s]),num=v=>any?v:'<span class="skinl skn"></span><span class="sr-only">…</span>';
     hq("hStats").innerHTML='<span class="hs live"><b>'+num(n)+'</b><small>in diretta</small></span><span class="hs"><b>'+num(tot)+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
   /* clic: casella → pagina dello sport; "mostra altri" → apre il gruppo */
   main.addEventListener("click",e=>{const gt=e.target.closest("[data-goto]");if(gt){SL.go({sport:gt.dataset.goto});return;}if(e.target.closest(".dmore"))return;
-    const f=e.target.closest(".hsp[data-f]");if(f){const v=S.f===f.dataset.f?"all":f.dataset.f;pickSport(v);if(v!=="all")setCompact(true);return;} /* scelto uno sport: le schede si riducono e la pagina sale */
+    const f=e.target.closest(".hsp[data-f]");if(f){pickSport(S.f===f.dataset.f?"all":f.dataset.f);return;}
     const b=e.target.closest(".htile,.sptile");if(!b)return;try{SL.go(JSON.parse(b.dataset.go));}catch(x){}});
   SL.onPage("live",()=>{if(SL.state.sport==="home")draw();});
   SL.onPage("flash",id=>{const t=document.querySelector('.htile[data-id="'+CSS.escape(id)+'"]');if(t){t.classList.remove("flash");void t.offsetWidth;t.classList.add("flash");}});
