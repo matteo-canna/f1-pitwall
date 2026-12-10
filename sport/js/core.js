@@ -323,7 +323,8 @@ SL.route=function(){
   SL.renderTabs();
   /* contenitori nuovi a ogni pagina: niente ascoltatori rimasti dalla pagina precedente */
   const oldSub=$("subbar"),oldMain=$("main"),sub=oldSub.cloneNode(false),main=oldMain.cloneNode(false);
-  sub.classList.remove("ingrid");oldMain.replaceWith(main);if(oldSub.isConnected)oldSub.remove();main.before(sub);
+  /* la copia si porterebbe dietro la disposizione della pagina di prima (due colonne, misure della griglia, posto della barra dei filtri) */
+  sub.classList.remove("ingrid");sub.removeAttribute("style");main.classList.remove("mlay","masonry");main.removeAttribute("style");oldMain.replaceWith(main);if(oldSub.isConnected)oldSub.remove();main.before(sub);
   SL.ui.reset(st.sport);
   const mod=SL.sports[st.sport];
   const head=SL.icons.head(st.sport);if(head)sub.appendChild(head);
