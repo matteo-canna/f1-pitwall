@@ -2212,3 +2212,5 @@ html[data-couch="1"][data-style] .top .logo{font-size:calc(32*var(--u))}
 @media (prefers-reduced-motion:reduce){.hst.ok{animation:none}.hst.wait{animation-duration:1.6s}}
 html[data-scheme="light"] .hst.ok{background:#16a34a;box-shadow:0 0 0 2px color-mix(in srgb,#16a34a 25%,transparent),0 0 6px 1px #16a34a}
 @media (min-width:1600px){html[data-style] .top .logo{font-size:calc(32*var(--u))}}
+/* v1.83 · tema chiaro: espulsi nella cronaca un po' più scuri, leggibili sul fondo rosato */
+html[data-scheme="light"] body .cr-sc>.rcl{color:#a51d23}
