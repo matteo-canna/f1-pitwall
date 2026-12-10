@@ -2155,3 +2155,30 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
   #dlgSettings .setnav button{min-height:44px}
   #dlgSettings .srow-c .seg button{min-width:48px}
 }
+/* 1.79: fila degli sport trascinabile col mouse; campanella tenuta premuta */
+@media (pointer:fine){.hsp-grid{cursor:grab}}
+.hsp-grid.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.hsp-grid.dragging .hsp{pointer-events:none}
+#btnNotif.held{transform:scale(.92)}
+#btnNotif{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+
+/* v1.80 · telefono: con la campanella i 6 pulsanti in alto stanno di nuovo su una riga sola accanto al logo:
+   icone senza riquadro (come le barre delle app sul telefono), area di tocco sempre 44×44 */
+@media (max-width:440px){
+  html:not([data-couch="1"]) .top{gap:4px}
+  html:not([data-couch="1"]) .top .topr{gap:0;flex-wrap:nowrap}
+  html:not([data-couch="1"]) .top .topr .tbtn{min-width:44px;width:44px;min-height:44px;padding:0;background:transparent;border-color:transparent;box-shadow:none}
+  html:not([data-couch="1"]) .top .topr .tbtn:active{background:var(--panel2)}
+  html:not([data-couch="1"]) .top .topr .tbtn .ico{width:20px;height:20px}
+}
+@media (max-width:374px){
+  html:not([data-couch="1"]) .top .topr .tbtn{min-width:40px;width:40px}
+}
+
+/* v1.80 · impostazioni su PC: altezza fissa, così cambiando sezione la finestra non salta e il mouse resta sulla voce scelta */
+@media (min-width:761px){
+  #dlgSettings .setwrap{height:min(640px,calc(100dvh - 140px));min-height:0}
+  #dlgSettings .setbody{max-height:none;min-height:0}
+}
+/* v1.80 · selettori nelle impostazioni: i testi lunghi vanno a capo invece di sovrapporsi */
+#dlgSettings .srow-c .seg button{flex:1 1 auto;white-space:normal;line-height:1.2;text-align:center}
