@@ -2151,3 +2151,7 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
   .setbody{padding:14px 16px 20px;max-height:none}
   .srow{grid-template-columns:1fr;gap:10px;padding:16px 0}
 }
+@media (max-width:760px){
+  #dlgSettings .setnav button{min-height:44px}
+  #dlgSettings .srow-c .seg button{min-width:48px}
+}
