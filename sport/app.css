@@ -2084,3 +2084,21 @@ html[data-scheme="light"] body .gm.bi{color:#b42318;border-color:#d92d20}
 html[data-scheme="light"] body .gm.eg{color:#8a5a00;border-color:#b7892c;box-shadow:0 0 0 2px var(--panel),0 0 0 4px #b7892c}
 html[data-scheme="light"] body .gm.bo,html[data-scheme="light"] body .gm.db{color:#2f5fcc;border-color:#5b84d6}
 html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #5b84d6}
+/* 1.76 telefono: i filtri della home stanno in una sola riga che scorre di lato e restano in vista (appiccicati sotto la barra
+   in alto) mentre scorri, insieme ai pulsanti Ieri · Oggi · Domani · Dopodomani */
+@media (max-width:760px){
+  .home .dtools{position:sticky;top:var(--toph,61px);z-index:7;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .home .dtools::-webkit-scrollbar{display:none}
+  .home .dtools>*{flex:none;margin:0}
+  .home .dtools .dt-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .home .dtools .hscr,.home .dtools .chips,.home .dtools .hlinks{display:flex;flex-wrap:nowrap;gap:8px;overflow:visible;margin:0;padding:0;mask-image:none;-webkit-mask-image:none}
+  .home .dtools .hscr-a{display:none}
+  .home .dtools .chip{min-height:40px;padding:0 12px;white-space:nowrap}
+  .home .dtools .hsp-tg{order:9}
+  .home .dtools .dt-note{display:none}
+  .home .dswitch{top:calc(var(--toph,61px) + 56px)}
+}
+@media (max-width:760px){
+  .home .dtools #hFilter{flex:none;min-width:auto;overflow:visible;display:flex;padding:0;margin:0}
+  .home .dtools .chips{width:max-content}
+}
