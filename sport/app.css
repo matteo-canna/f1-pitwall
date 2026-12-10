@@ -2102,3 +2102,15 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
   .home .dtools #hFilter{flex:none;min-width:auto;overflow:visible;display:flex;padding:0;margin:0}
   .home .dtools .chips{width:max-content}
 }
+/* 1.77 home: le schede degli sport fanno da filtro; sotto, lo sport scelto e le sue competizioni */
+.hsp[aria-pressed="true"]{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel))}
+.hsp[aria-pressed="true"] .hsp-n{color:var(--text)}
+#hFilter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.hf-all{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hf-hint{font-size:calc(13*var(--u))}
+.hf-sel{--c:var(--spc,var(--tc));display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 12px;border-radius:12px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel2));font-size:calc(14*var(--u))}
+.hf-sel .ico{width:16px;height:16px;color:var(--c)}
+.hf-x{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:999px;background:var(--panel2);color:var(--text);cursor:pointer;font-size:14px;padding:0}
+.hf-x:hover{background:var(--line)}
+.hf-go{color:var(--sa)}
+@media (max-width:760px){.hf-hint{display:none}}
