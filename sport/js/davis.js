@@ -162,7 +162,7 @@ D.mount=function(ctx){
     cards.need.body.innerHTML='<div class="nolive">'+SL.ico("tennis")+'<div><b>'+h(cup.k==="davis"?"La Coppa Davis":cup.name)+' in tempo reale arriva da LiveScore</b>, che il browser fa leggere all\'app solo con l\'<b>estensione per PC aggiornata</b> (versione 1.2) oppure con il <b>proxy dati</b>.'+
       '<ol class="steps"><li>⚙ Impostazioni → Estensione per PC → <b>Scarica estensione</b>.</li><li>Estrai lo zip <b>nella stessa cartella</b> di prima (sostituisci i file).</li><li>Apri <b>chrome://extensions</b> e premi ↻ sull\'estensione «Pit Wall – Diretta TV».</li><li>Ricarica questa pagina.</li></ol>'+
       '<p class="row"><button type="button" class="btn pri dc-set">'+SL.ico("gear")+' Apri le impostazioni</button></p></div></div>';
-    cards.need.body.querySelector(".dc-set").addEventListener("click",()=>{UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});
+    cards.need.body.querySelector(".dc-set").addEventListener("click",()=>{UI.openSettings("data");setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});
     return;}
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"tie",n:"Incontro",sz:2,hero:true},{k:"match",n:"Partita",sz:2},{k:"draw",n:"Tabellone",sz:2}]);
   UI.tv(cards.tv,"tennis");UI.matchLayout(ctx.main,{tie:"rail",match:"rail",draw:"main"}); /* due colonne su schermi larghi */UI.pageSrc=["prod-public-api.livescore.com"];

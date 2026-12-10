@@ -46,7 +46,7 @@ const ICONS={
   /* striscia delle notizie */
   news:'<rect x="2.5" y="4.5" width="19" height="15" rx="2.2"/><path d="M6.5 9h11M6.5 12.5h11M6.5 16h7"/>',
   /* lente (ricerca), quattro punti (altro), scheda (pagina della squadra) */
-  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.3 5.3"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.6 2H4.4z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4l5.3 5.3"/>',
   more:'<circle cx="7" cy="7" r="2.3" fill="currentColor"/><circle cx="17" cy="7" r="2.3" fill="currentColor"/><circle cx="7" cy="17" r="2.3" fill="currentColor"/><circle cx="17" cy="17" r="2.3" fill="currentColor"/>',
   card2:'<rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="8.6" cy="10" r="2.4"/><path d="M5.6 16.2c.6-1.8 1.7-2.7 3-2.7s2.4.9 3 2.7M14 9h4.5M14 12.5h4.5"/>',
   /* ingranaggio (impostazioni) e freccia verso l'esterno (pagina a parte) */

@@ -273,11 +273,19 @@ UI.daynav=function(off,on){const w=document.createElement("div");w.className="da
    Impostazioni
    ===================================================================== */
 function segInit(id,val,on){const w=$(id);w.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===val));b.onclick=()=>{w.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));on(b.dataset.v);};});}
-UI.openSettings=function(){
+/* impostazioni divise in categorie (menu a sinistra, una categoria alla volta). panel: "look", "notif", "fav", "tv",
+   "nav", "data", "app"; senza: l'ultima aperta */
+const SETP=["look","notif","fav","tv","nav","data","app"];
+UI.setPanel=function(k){if(SETP.indexOf(k)<0)k="look";
+  SETP.forEach(x=>{const b=$("sett-"+x),pn=$("setp-"+x);if(b){b.setAttribute("aria-selected",String(x===k));b.tabIndex=x===k?0:-1;}if(pn)pn.hidden=x!==k;});
+  try{sessionStorage.setItem("sl.setp",k);}catch(e){}const body=document.querySelector("#dlgSettings .setbody");if(body)body.scrollTop=0;};
+UI.openSettings=function(panel){
   const S=SL.settings;
+  UI.setPanel(typeof panel==="string"?panel:(()=>{try{return sessionStorage.getItem("sl.setp")||"look";}catch(e){return"look";}})());
+  pushInit();
   segInit("setStyle",S.style,v=>{S.style=v;SL.saveSettings();SL.applyLook();bcLook();SL.emit("resize");});
   segInit("setCouch",S.couch,v=>{S.couch=v;SL.saveSettings();SL.applyLook();bcLook();couchNow();SL.route();});
-  segInit("setAlerts",S.alerts,v=>{S.alerts=v;SL.saveSettings();});
+  segInit("setAlerts",S.alerts,v=>{S.alerts=v;SL.saveSettings();UI.bellState();});
   segInit("setIntro",S.intro===false?"off":"on",v=>{S.intro=v==="on";SL.saveSettings();SL.toast(S.intro?"La sigla comparirà alla prossima apertura.":"Sigla d'apertura spenta.");});
   segInit("setTilt",S.tilt===false?"off":"on",v=>{S.tilt=v==="on";SL.saveSettings();if(!S.tilt)document.querySelectorAll(".card.tilting").forEach(c=>{c.classList.remove("tilting");c.style.cssText="";});});
   /* versione della pagina (sul telefono non c'è nella barra in alto) */
@@ -293,6 +301,15 @@ UI.openSettings=function(){
   $("dlgSettings").showModal();
   SL.emit("settings"); /* TV SYNC, stato fonti, proxy, aggiornamenti: extra.js */
 };
+/* notifiche del sistema: il browser chiede il permesso; servono quando l'app è in un'altra scheda o ridotta a icona */
+function pushInit(){const c=$("setPush"),m=$("setPushMsg");if(!c)return;const S=SL.settings,ok="Notification" in window;
+  c.disabled=!ok;c.checked=ok&&!!S.push&&Notification.permission==="granted";
+  m.textContent=!ok?"Questo browser non le permette (su iPhone funzionano solo con l'app installata sulla schermata Home).":Notification.permission==="denied"?"Le hai bloccate nel browser: riattivale dalle impostazioni del sito (lucchetto accanto all'indirizzo).":"";
+  c.onchange=()=>{if(!c.checked){S.push=false;SL.saveSettings();UI.bellState();return;}
+    Notification.requestPermission().then(p=>{S.push=p==="granted";SL.saveSettings();c.checked=S.push;m.textContent=S.push?"Attive: le vedrai anche fuori dall'app.":"Permesso non concesso: restano gli avvisi dentro l'app.";UI.bellState();}).catch(()=>{c.checked=false;});};}
+/* campanella in alto: accesa se gli avvisi sono attivi */
+UI.bellState=function(){const b=$("btnNotif");if(!b)return;const S=SL.settings,on=S.alerts!=="off";b.classList.toggle("on",on);
+  b.setAttribute("aria-label","Notifiche: "+(on?(S.alerts==="all"?"tutte le partite":"preferiti e Italia")+(S.push?", anche fuori dall'app":""):"spente"));b.title=b.getAttribute("aria-label");};
 function couchNow(){$("couchNow").textContent=SL.couch()?"Ora è attiva.":"Ora non è attiva.";}
 function bcLook(){try{SL.chan&&SL.chan.postMessage({type:"look",settings:{style:SL.settings.style,couch:SL.settings.couch,tilt:SL.settings.tilt}});}catch(e){}}
 function favRender(){const L=SL.fav.list;$("favCount").textContent=L.length?"("+L.length+")":"";if(!$("favList"))return;
@@ -518,7 +535,7 @@ UI.tv=function(c,sport,variant){
     box.innerHTML=nx?'<h3 data-h4>Nessuna partita in diretta · la prossima</h3><button type="button" class="tvl" data-go="'+h(JSON.stringify(nx.go||{sport}))+'">'+SL.ico(nx.sport)+'<span class="tvl-t">'+fmt(nx)+'</span><span class="tvl-s">'+h(SL.when(nx.date))+'</span></button>':'<h3 data-h4>Nessuna partita in diretta in questo momento</h3>';};
   P.addEventListener("click",e=>{const g=e.target.closest(".tvl[data-go]");if(g){UI.menuClose();try{SL.go(JSON.parse(g.dataset.go));}catch(x){}return;}
     if(e.target.closest(".tvwarn .rl")){location.reload();return;}
-    if(e.target.closest(".tvwarn .ist")){UI.menuClose();UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);return;}
+    if(e.target.closest(".tvwarn .ist")){UI.menuClose();UI.openSettings("data");setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);return;}
     /* un altro servizio: fermo quello in onda e preparo il nuovo (poi COLLEGA) */
     const b=e.target.closest("[data-svc]");if(b&&b.dataset.svc!==cur()){if(on())stop();if(list0.indexOf(b.dataset.svc)>=0){cfg.svc=b.dataset.svc;save();}render();if(cfg.svc==="custom")inp.focus();else{const g2=q(".go");if(g2)g2.focus();}}});
   SL.onPage("live",liveList);
@@ -666,7 +683,14 @@ UI.sort=(function(){
 
 UI.init=function(){
   UI.tilt();
-  $("btnSettings").addEventListener("click",UI.openSettings);
+  $("btnSettings").addEventListener("click",()=>UI.openSettings());
+  {const b=$("btnNotif");if(b)b.addEventListener("click",()=>UI.openSettings("notif"));UI.bellState();}
+  /* menu delle categorie: clic e frecce della tastiera */
+  {const nv=document.querySelector("#dlgSettings .setnav");if(nv){nv.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)UI.setPanel(b.dataset.p);});
+    nv.addEventListener("keydown",e=>{const i=SETP.indexOf((document.activeElement.dataset||{}).p);if(i<0)return;let j=-1;
+      if(e.key==="ArrowDown"||e.key==="ArrowRight")j=(i+1)%SETP.length;if(e.key==="ArrowUp"||e.key==="ArrowLeft")j=(i+SETP.length-1)%SETP.length;
+      if(j>=0){e.preventDefault();UI.setPanel(SETP[j]);$("sett-"+SETP[j]).focus();}});}}
+  {const f2=$("setFav2");if(f2)f2.addEventListener("click",()=>{const f=$("setFav");if(f)f.click();});}
   $("setResetCards").addEventListener("click",()=>{SL.order.forEach(s=>{SL.store.set("sz."+s,{});SL.store.set("sz2."+s,{});SL.store.set("showEmpty."+s,[]);SL.store.set("hid."+s,[]);SL.store.sset("msolo."+s,null);});SL.store.set("couchAll",false);$("dlgSettings").close();SL.route();SL.toast("Sezioni e misure ripristinate.");});
   window.addEventListener("beforeunload",()=>{try{TV.win&&!TV.win.closed&&TV.win.close();}catch(e){}});
   let rt=null;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>SL.emit("resize"),200);});

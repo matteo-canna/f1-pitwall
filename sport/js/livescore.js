@@ -84,5 +84,5 @@ L.pair=(stages,home,away,opt)=>{opt=opt||{};let best=null;
 SL.lsNeedHtml=name=>'<div class="nolive"><div><b>'+h(name)+'</b> arriva da LiveScore, che il browser fa leggere all\'app solo con l\'<b>estensione per PC aggiornata</b> (versione 1.2) oppure con il <b>proxy dati</b>.'+
   '<ol class="steps"><li>⚙ Impostazioni → Estensione per PC → <b>Scarica estensione</b>.</li><li>Estrai lo zip <b>nella stessa cartella</b> di prima (sostituisci i file).</li><li>Apri <b>chrome://extensions</b> e premi ↻ sull\'estensione «Pit Wall – Diretta TV».</li><li>Ricarica questa pagina.</li></ol>'+
   '<p class="row"><button type="button" class="btn pri ls-set">'+SL.ico("gear")+' Apri le impostazioni</button></p></div></div>';
-SL.lsNeedWire=el=>{const b=el&&el.querySelector(".ls-set");if(b)b.addEventListener("click",()=>{SL.ui.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});};
+SL.lsNeedWire=el=>{const b=el&&el.querySelector(".ls-set");if(b)b.addEventListener("click",()=>{SL.ui.openSettings("data");setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});};
 })();

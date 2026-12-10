@@ -2114,3 +2114,44 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
 .hf-x:hover{background:var(--line)}
 .hf-go{color:var(--sa)}
 @media (max-width:760px){.hf-hint{display:none}}
+/* =====================================================================
+   IMPOSTAZIONI (1.78): menu delle categorie a sinistra, una categoria alla volta; ogni voce è una riga
+   con nome e spiegazione a sinistra e il comando a destra
+   ===================================================================== */
+#dlgSettings{max-width:min(1000px,calc(100vw - 24px))}
+#dlgSettings .dlg{padding:0;gap:0}
+#dlgSettings .dlgh{padding:16px 20px;border-bottom:1px solid var(--line)}
+.setwrap{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:min(560px,calc(100dvh - 140px))}
+.setnav{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--line);background:var(--panel2)}
+.setnav button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:500 calc(14*var(--u))/1.2 var(--f-text,inherit);text-align:left;cursor:pointer}
+.setnav button .ico{width:18px;height:18px;flex:none}
+.setnav button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent)}
+.setnav button[aria-selected="true"]{color:var(--text);font-weight:600;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.setnav button[aria-selected="true"] .ico{color:var(--sa)}
+.setbody{padding:20px 24px 24px;overflow-y:auto;max-height:calc(100dvh - 150px)}
+.setp-h{padding-bottom:6px}
+#dlgSettings .setp-t,html[data-style] #dlgSettings .setp-t{font:700 calc(22*var(--u))/1.2 var(--f-display);letter-spacing:-.01em;margin:0 0 4px;color:var(--text);text-transform:none}
+.setp-h .hint{margin:0}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 28px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.setp-h+.srow{margin-top:10px}
+.srow-t h3{margin:0 0 4px;font:600 calc(15*var(--u))/1.3 var(--f-text,inherit);letter-spacing:0;text-transform:none;color:var(--text)}
+.srow-t .hint{margin:0;line-height:1.45}
+.srow-c{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.srow-c>p{margin:0}
+.srow-c .seg{max-width:100%}
+.srow-c .favq{width:100%}
+.srow-c .steps{margin:4px 0 0;padding-left:18px}
+#btnNotif.on .ico{color:var(--text)}
+#btnNotif:not(.on) .ico{opacity:.55}
+@media (max-width:760px){
+  .setwrap{grid-template-columns:1fr;min-height:0}
+  .setnav{flex-direction:row;overflow-x:auto;scrollbar-width:none;padding:8px 12px;gap:6px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+  .setnav::-webkit-scrollbar{display:none}
+  .setnav button{flex:none;min-height:40px}
+  .setbody{padding:14px 16px 20px;max-height:none}
+  .srow{grid-template-columns:1fr;gap:10px;padding:16px 0}
+}
+@media (max-width:760px){
+  #dlgSettings .setnav button{min-height:44px}
+  #dlgSettings .srow-c .seg button{min-width:48px}
+}
