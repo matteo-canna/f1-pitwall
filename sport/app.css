@@ -2072,3 +2072,15 @@ html[data-scheme="light"] .hstats .hs:first-child{border-left:0}
 .hsports.is-compact .hsp-grid{gap:10px}
 .hsports.is-compact .hsp-h{padding:10px 12px 4px;gap:8px}
 .hsports.is-compact .hsp-h+.hsp-r{padding:0 12px 10px}
+/* 1.75: nella colonna stretta le tabelle grandi (punteggio set per set del tennis) restano dentro la sezione */
+@media (min-width:1100px){
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.card[data-lay="rail"] .dc-big{font-size:1em!important}
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.card[data-lay="rail"]>.body{overflow-x:auto}
+}
+/* golf nel tema chiaro: colori dei punteggi più scuri, leggibili sul bianco */
+html[data-scheme="light"] body .gpar.un,html[data-scheme="light"] body .ghead .gbig.un{color:#b42318}
+html[data-scheme="light"] body .gpar.ov,html[data-scheme="light"] body .ghead .gbig.ov{color:#2f5fcc}
+html[data-scheme="light"] body .gm.bi{color:#b42318;border-color:#d92d20}
+html[data-scheme="light"] body .gm.eg{color:#8a5a00;border-color:#b7892c;box-shadow:0 0 0 2px var(--panel),0 0 0 4px #b7892c}
+html[data-scheme="light"] body .gm.bo,html[data-scheme="light"] body .gm.db{color:#2f5fcc;border-color:#5b84d6}
+html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #5b84d6}
