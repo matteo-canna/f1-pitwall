@@ -2061,3 +2061,44 @@ html[data-scheme="light"] .hstats .hs:first-child{border-left:0}
 .hsp-tg .ico{display:none}
 @media (prefers-reduced-motion:reduce){.hsp,.hsp-h,.hsp-r{transition:none}}
 @media (max-width:760px){.hsports.is-compact .hsp{flex-basis:min(46vw,190px)}}
+/* 1.75: nomi degli sport sempre interi; le schede si allargano fino a riempire la riga (centrate), e scorrono solo se non ci stanno */
+.hsp-n{flex:none;overflow:visible;text-overflow:clip}
+.hsp{flex:1 0 300px}
+.hsports.is-compact .hsp{flex:1 0 auto}
+.hsports.is-compact .hsp-r{contain:inline-size}
+.hsp-grid{justify-content:safe center}
+@media (max-width:760px){.hsp{flex:0 0 min(78vw,280px)}.hsports.is-compact .hsp{flex:0 0 auto}}
+.hsports>.hscr{width:100%}.hsports .hsp-grid{width:100%;box-sizing:border-box}
+.hsports.is-compact .hsp-grid{gap:10px}
+.hsports.is-compact .hsp-h{padding:10px 12px 4px;gap:8px}
+.hsports.is-compact .hsp-h+.hsp-r{padding:0 12px 10px}
+/* 1.75: nella colonna stretta le tabelle grandi (punteggio set per set del tennis) restano dentro la sezione */
+@media (min-width:1100px){
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.card[data-lay="rail"] .dc-big{font-size:1em!important}
+  html:not([data-couch="1"]) body:not(.sgl):not(.solo):not(.free) #main.mlay>.card[data-lay="rail"]>.body{overflow-x:auto}
+}
+/* golf nel tema chiaro: colori dei punteggi più scuri, leggibili sul bianco */
+html[data-scheme="light"] body .gpar.un,html[data-scheme="light"] body .ghead .gbig.un{color:#b42318}
+html[data-scheme="light"] body .gpar.ov,html[data-scheme="light"] body .ghead .gbig.ov{color:#2f5fcc}
+html[data-scheme="light"] body .gm.bi{color:#b42318;border-color:#d92d20}
+html[data-scheme="light"] body .gm.eg{color:#8a5a00;border-color:#b7892c;box-shadow:0 0 0 2px var(--panel),0 0 0 4px #b7892c}
+html[data-scheme="light"] body .gm.bo,html[data-scheme="light"] body .gm.db{color:#2f5fcc;border-color:#5b84d6}
+html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #5b84d6}
+/* 1.76 telefono: i filtri della home stanno in una sola riga che scorre di lato e restano in vista (appiccicati sotto la barra
+   in alto) mentre scorri, insieme ai pulsanti Ieri · Oggi · Domani · Dopodomani */
+@media (max-width:760px){
+  .home .dtools{position:sticky;top:var(--toph,61px);z-index:7;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:8px 16px;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .home .dtools::-webkit-scrollbar{display:none}
+  .home .dtools>*{flex:none;margin:0}
+  .home .dtools .dt-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .home .dtools .hscr,.home .dtools .chips,.home .dtools .hlinks{display:flex;flex-wrap:nowrap;gap:8px;overflow:visible;margin:0;padding:0;mask-image:none;-webkit-mask-image:none}
+  .home .dtools .hscr-a{display:none}
+  .home .dtools .chip{min-height:40px;padding:0 12px;white-space:nowrap}
+  .home .dtools .hsp-tg{order:9}
+  .home .dtools .dt-note{display:none}
+  .home .dswitch{top:calc(var(--toph,61px) + 56px)}
+}
+@media (max-width:760px){
+  .home .dtools #hFilter{flex:none;min-width:auto;overflow:visible;display:flex;padding:0;margin:0}
+  .home .dtools .chips{width:max-content}
+}
