@@ -602,3 +602,5 @@ th[aria-sort="descending"] .srti::before{border-bottom-color:transparent}
   .tbl th.srth.l .srtb{justify-content:flex-start}}
 /* v1.81 · telefono: anche l'etichetta della fonte dati si tocca comodamente */
 @media (pointer:coarse){button.tag.srctag{min-height:44px}}
+/* v1.85 · tema chiaro: la scelta attiva dei selettori è scura con testo bianco (prima testo nero su blu o verde, poco leggibile) */
+html[data-scheme="light"] body .seg button[aria-pressed="true"]{background:#0b0f19;color:#fff}
