@@ -169,7 +169,7 @@ async function mountLive(ctx){
 }
 
 function mountGP(ctx){
-  const cards=UI.mount(ctx.main,DEFS_GP);UI.tv(cards.tv,"moto");UI.pageSrc=["api.motogp.pulselive.com"];
+  const cards=UI.mount(ctx.main,DEFS_GP);UI.tv(cards.tv,"moto");UI.matchLayout(ctx.main,{timing:"main",gap:"main",results:"main",weekend:"rail",standings:"rail",cal:"rail"}); /* due colonne su schermi larghi */UI.pageSrc=["api.motogp.pulselive.com"];
   const S={prevPos:{},evs:[],ev:null,cat:null,ses:[],resSel:"",lt:null};
   async function tick(){
     let d;try{d=await live(2500);}catch(e){cards.timing.body.innerHTML=UI.empty("Live timing non raggiungibile. Controlla che l'estensione sia attiva e ricarica.");return;}
@@ -234,7 +234,7 @@ function mountGP(ctx){
 
 /* ---------- WorldSBK ---------- */
 function mountSBK(ctx){
-  const cards=UI.mount(ctx.main,DEFS_SBK);UI.tv(cards.tv,"moto");UI.pageSrc=["api.pulselive.worldsbk.com"];
+  const cards=UI.mount(ctx.main,DEFS_SBK);UI.tv(cards.tv,"moto");UI.matchLayout(ctx.main,{latest:"main",round:"rail",standings:"rail",cal:"rail"}); /* due colonne su schermi larghi */UI.pageSrc=["api.pulselive.worldsbk.com"];
   const y=new Date().getFullYear(),S={rounds:[],round:null,ses:"",cat:"SBK"};
   const inc=d=>{const o={};(d.included||[]).forEach(i=>{o[i.type+":"+i.id]=i.attributes||{};});return o;};
   const fmtMs=ms=>{if(!ms&&ms!==0)return"";const m=Math.floor(ms/60000),s=(ms%60000)/1000;return(m?m+"'":"")+s.toFixed(3).padStart(m?6:1,"0");};
@@ -277,7 +277,7 @@ function mountSBK(ctx){
 /* ---------- IndyCar ---------- */
 function mountIndy(ctx,docked){
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"race",n:"Gara",sz:2,hero:true},{k:"next",n:"Prossima gara",sz:2},{k:"standings",n:"Classifica piloti",sz:2},{k:"cal",n:"Calendario",sz:2,couch:false}]);
-  UI.tv(cards.tv,"moto");
+  UI.tv(cards.tv,"moto");UI.matchLayout(ctx.main,{race:"main",next:"rail",standings:"rail",cal:"rail"}); /* due colonne su schermi larghi */
   const S={evs:[],sel:SL.state.e||""};
   const row=r=>'<tr class="'+(r.ita?"ita":"")+(favR(r.name)?" me":"")+'"><td>'+h(r.pos||"–")+'</td><td class="l"><span class="tn" style="max-width:none">'+(r.flag?'<img class="flag" src="'+h(r.flag)+'" alt="'+h(r.cc)+'">':"")+h(r.name)+(r.win?' <span class="tag ok">Vince</span>':"")+SL.star("moto","rider",r.id,r.name)+'</span></td></tr>';
   async function load(){

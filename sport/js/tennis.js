@@ -102,7 +102,7 @@ M.mount=function(ctx){
   if(SL.davis&&SL.davis.CUPS[st.tour]){ctx.sub.appendChild(r0);SL.davis.mount(ctx);return;}
   if(st.tour==="chal"&&SL.davis){ctx.sub.appendChild(r0);SL.davis.mountTour(ctx);return;}
   const r1=document.createElement("div");r1.className="row";const r2=document.createElement("div");r2.className="row";ctx.sub.append(r0,r1,r2);
-  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"tennis");
+  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"tennis");UI.matchLayout(ctx.main,{match:"rail",today:"rail",ita:"rail",rank:"main",cal:"main",draw:"main"}); /* due colonne su schermi larghi */
   cards.rank.title("Ranking "+TT);cards.ita.title(W?"Italiane":"Italiani");
   UI.seg(cards.today,[["all","Tutti"],["ita","Italiani"],["fav","★"]],S.f,v=>{S.f=v;SL.setQuiet({f:v==="all"?"":v});drawToday();});
   UI.seg(cards.today,[["S","Singolare"],["D","Doppio"]],"S",v=>{S.type=v;drawToday();});

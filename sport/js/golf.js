@@ -132,7 +132,7 @@ function mountTour(ctx,tour,evId,others){
   const r2=document.createElement("div");r2.className="row";ctx.sub.appendChild(r2);
   if(others&&others.length){const r3=document.createElement("div");r3.className="row";
     r3.appendChild(UI.chips(others.map(T=>({k:T.tour+":"+T.id,n:TS(T.tour)+" · "+T.name,live:true})),"",v=>{const [t,e]=v.split(":");SL.go({c:t,e});}));ctx.sub.appendChild(r3);}
-  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"golf");
+  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"golf");UI.matchLayout(ctx.main,{board:"main",card:"main",ita:"rail",next:"rail",cal:"rail"}); /* due colonne su schermi larghi */
   UI.seg(cards.board,[["all","Tutti"],["ita","Italiani"],["fav","★"]],"all",v=>{S.f=v;drawBoard();});
   let segR=null;
   ctx.main.addEventListener("click",e=>{if(e.target.closest(".star"))return;
