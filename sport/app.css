@@ -1987,7 +1987,9 @@ body[data-sport="hockey"] .chip[aria-pressed="true"],body[data-sport="hockey"] .
 .hsp-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding-bottom:6px;overscroll-behavior-x:contain}
 .hsp{--c:var(--spc,var(--tc));flex:0 0 300px;scroll-snap-align:start;display:flex;flex-direction:column;min-width:0;padding:0;text-align:left;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 3px 0 var(--c);overflow:hidden;cursor:pointer;font:inherit}
 .hsp:hover,.hsp:focus-visible{border-color:var(--c)}
-.hsp.is-off{opacity:.78}.hsp.is-off:hover,.hsp.is-off:focus-visible{opacity:1}
+/* sport senza eventi oggi: più tenui senza abbassare il contrasto dei testi (prima: trasparenza, che nel tema chiaro scendeva sotto 4,5:1) */
+.hsp.is-off{box-shadow:inset 0 3px 0 color-mix(in srgb,var(--c) 38%,transparent)}
+.hsp.is-off .hsp-ic{opacity:.55}.hsp.is-off .hsp-n{color:var(--muted)}
 .hsports .hscr{min-width:0}
 .hsp-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;min-width:0}
 .hsp-ic{width:24px;height:24px;flex:none;color:var(--c)}
@@ -2037,3 +2039,10 @@ html[data-scheme="light"] .hstats .hs:first-child{border-left:0}
 .hhero.intop .hstats .hs{min-width:64px;padding:4px 12px}
 .hhero.intop .hs b{font-size:calc(18*var(--u))}
 .hhero.intop .hs small{font-size:calc(11*var(--u));margin-top:1px}
+/* 1.71: titolo e conteggi davvero al centro della barra (non solo nello spazio libero); sulla home l'orologio torna
+   visibile anche sotto i 1400 px, perché qui la barra non ha le schede degli sport */
+@media (min-width:1280px){
+  .top{position:sticky}
+  .hhero.intop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+}
+@media (min-width:1100px){body[data-sport="home"] .top .clock,html[data-couch="1"] body[data-sport="home"] .top .clock{display:inline}}

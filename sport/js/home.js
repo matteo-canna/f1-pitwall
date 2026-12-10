@@ -319,7 +319,8 @@ function mount(ctx){
       const name=s==="moto"?"Motori":m.name,go=' data-go=\'{"sport":"'+s+'"}\' style="--tc:'+COL[s]+'"';
       const none=loaded&&!L.length;
       const lead=first||(none?{l:"Oggi",v:"Niente in programma"}:null);
-      const rows=(lead?[lead]:[]).concat(F).map(r=>'<span class="hsp-r'+(r.live?" live":"")+'"><small>'+h(r.l)+'</small><b>'+h(r.v)+'</b></span>').join("");
+      /* il valore può essere tagliato con «…»: il testo intero resta nel suggerimento al passaggio del mouse */
+      const rows=(lead?[lead]:[]).concat(F).map(r=>'<span class="hsp-r'+(r.live?" live":"")+'" title="'+h(r.l+": "+r.v)+'"><small>'+h(r.l)+'</small><b>'+h(r.v)+'</b></span>').join("");
       (none?off:act).push('<button type="button" class="hsp sp-'+s+(nl?" is-live":"")+(none?" is-off":"")+'"'+go+'>'+
         '<span class="hsp-h">'+SL.ico(s,"hsp-ic")+'<b class="hsp-n">'+h(name)+'</b><span class="hsp-c">'+
           (nl?'<span class="hsp-live"><i class="dot"></i>'+nl+' live</span>':"")+
