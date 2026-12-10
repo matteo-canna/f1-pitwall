@@ -225,6 +225,11 @@ SL.alert=function(a){
   const box=$("alerts");box.prepend(el);while(box.children.length>4)box.lastChild.remove();
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),450);},a.ms||9000);
   if(SL.settings.sound)beep();
+  /* notifiche del sistema (impostazioni → Notifiche): solo quando l'app non si vede, per non ripetere l'avviso a schermo */
+  if(SL.settings.push&&document.hidden&&"Notification" in window&&Notification.permission==="granted"){
+    const title=(a.big?a.big+" · ":"")+(a.title||"Sport LIVE"),opt={body:a.text||"",tag:a.id||undefined,icon:"img/icona-192.png",badge:"img/icona-192.png"};
+    const show=()=>{try{const n=new Notification(title,opt);n.onclick=()=>{window.focus();if(a.go)SL.go(a.go);n.close();};}catch(e){}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>{if(r&&r.showNotification)r.showNotification(title,opt).catch(show);else show();}).catch(show);else show();}
 };
 /* confronto con il valore precedente: avvisa solo sui cambiamenti, mai al primo caricamento */
 const seen=new Map();

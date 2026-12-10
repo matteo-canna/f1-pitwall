@@ -130,7 +130,7 @@ M.mount=function(ctx){
     cards.need.body.innerHTML='<div class="empty" style="text-align:left;line-height:1.6"><b>MotoGP e Superbike non permettono ad altri siti di leggere i loro dati.</b><br>'+
       '<b>Formula 1</b> e <b>IndyCar</b> invece funzionano ovunque: toccale qui sopra.<br><br>'+(tvLike?"Su Smart TV, telefono e tablet servono il <b>proxy dati</b>: si imposta una volta in <b>Impostazioni ⚙ → Proxy dati</b> (le istruzioni sono nel sito, cartella proxy).":"Installa (o aggiorna) l'estensione per Chrome/Edge da <b>Impostazioni ⚙</b>: sblocca live timing, risultati e classifiche. È la stessa estensione della Diretta TV dell'app F1.")+
       '<br><br>'+(SL.ext()?'<span class="tag big">Hai la versione '+h(SL.ext())+': aggiornala con lo zip nuovo.</span>':"")+' <button type="button" class="btn pri" id="motoSet">'+SL.ico("gear")+' Apri impostazioni</button>'+'</div>';
-    const b=cards.need.body.querySelector("#motoSet");if(b)b.onclick=()=>UI.openSettings();
+    const b=cards.need.body.querySelector("#motoSet");if(b)b.onclick=()=>UI.openSettings("data");
     return;}
   if(ser==="live")mountLive(ctx);else if(ser==="gp")mountGP(ctx);else mountSBK(ctx);
 };
