@@ -2027,3 +2027,13 @@ html[data-scheme="light"] .hhero.h-quiet h1 em{color:var(--muted)}
 html[data-scheme="light"] .hstats{background:var(--panel)}
 html[data-scheme="light"] .hstats .hs{background:none;border:0;border-left:1px solid var(--line)}
 html[data-scheme="light"] .hstats .hs:first-child{border-left:0}
+/* home su schermi larghi: titolo, data e conteggi al centro della barra in alto (1.70) */
+.hhero.intop{margin:0 auto;flex-wrap:nowrap;align-items:center;gap:18px;text-shadow:none;min-width:0}
+.hhero.intop>div:first-child{text-align:right;min-width:0}
+.hhero.intop h1,html[data-style] .hhero.intop h1{font-size:calc(20*var(--u));line-height:1.2;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.hhero.intop h1 em{font-size:.7em}
+.hhero.intop p{margin-top:2px;font-size:calc(12*var(--u));white-space:nowrap}
+.hhero.intop .hs-o{display:none}
+.hhero.intop .hstats .hs{min-width:64px;padding:4px 12px}
+.hhero.intop .hs b{font-size:calc(18*var(--u))}
+.hhero.intop .hs small{font-size:calc(11*var(--u));margin-top:1px}
