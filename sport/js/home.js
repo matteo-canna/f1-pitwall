@@ -6,6 +6,18 @@
 const h=SL.h;
 const SPORTS=["calcio","basket","tennis","rugby","moto","golf","hockey"];
 const LIVE=SL.live={items:new Map(),bySport:{},tomorrow:{},updated:0,lastLive:{},loaded:{},failed:{}};
+/* data in alto: giorno della settimana, numero e mese sempre abbreviato («Giovedì 10 dic») */
+const fDS=new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",weekday:"long",day:"numeric",month:"short"});
+function dayShort(d){try{const t=fDS.format(d).replace(/\.$/,"");return t.charAt(0).toUpperCase()+t.slice(1);}catch(e){return"";}}
+/* spia accanto all'orario: luce verde che lampeggia se i dati sono in tempo reale,
+   rotella grigia che gira se sto ancora caricando, una fonte non risponde, sei offline o i dati sono vecchi */
+function liveState(){const el=document.getElementById("hSt");if(!el)return;
+  const all=SPORTS.every(s=>LIVE.loaded[s]),bad=SPORTS.some(s=>LIVE.failed[s]),old=!LIVE.updated||Date.now()-LIVE.updated>150000,off=navigator.onLine===false;
+  const ok=all&&!bad&&!old&&!off;
+  el.className="hst "+(ok?"ok":"wait");
+  const t=ok?"Dati in tempo reale":off?"Sei offline: riprovo appena torna la connessione":!all||!LIVE.updated?"Carico i dati…":bad?"Una fonte non risponde: riprovo":"Aggiorno i dati…";
+  el.setAttribute("aria-label",t);el.title=t;}
+setInterval(liveState,5000);addEventListener("online",liveState);addEventListener("offline",liveState);
 
 /* ---------- raccoglitore: ogni sport fornisce homeFeed(giorno, ttl) ----------
    Ogni sport ha un tempo massimo: una fonte lenta o ferma non blocca gli altri sport. */
@@ -388,7 +400,7 @@ function mount(ctx){
     const tm=DAYC[1]?[].concat(...SPORTS.map(s=>DAYC[1].res[s]||[])).length:null;
     /* la data è quella dei dati mostrati (subito dopo mezzanotte, finché non arrivano quelli nuovi, resta quella di ieri) */
     const dk=LIVE.day||SL.dayKey(Date.now()),dd=new Date(Date.UTC(+dk.slice(0,4),+dk.slice(4,6)-1,+dk.slice(6,8),12));
-    hq("hSub").innerHTML=h(SL.fmtDayLong(dd))+' · aggiornato alle '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';
+    hq("hSub").innerHTML='<span class="hst" id="hSt" role="img"></span>'+h(dayShort(dd))+' · '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';liveState();
     hero.classList.toggle("h-quiet",!n);
     /* prima dei dati niente «0»: una sagoma al posto del numero */
     const any=SPORTS.some(s=>LIVE.loaded[s]),num=v=>any?v:'<span class="skinl skn"></span><span class="sr-only">…</span>';

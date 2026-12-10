@@ -2189,3 +2189,26 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
 #btnNotif:not(.on)::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:var(--red);
   box-shadow:0 0 0 1.5px var(--panel2);transform:translate(-50%,-50%) rotate(-45deg);pointer-events:none}
 html[data-couch="1"] #btnNotif:not(.on)::after{width:27px}
+
+/* v1.82 · barra in alto: niente data e ora a sinistra, versione a destra tra campanella e impostazioni, logo più grande */
+.top .clock,html[data-couch="1"] .top .clock,body[data-sport="home"] .top .clock{display:none!important}
+@media (min-width:761px){
+  .top .topr .ver,html[data-couch="1"] .top .topr .ver{display:inline-flex;align-items:center;align-self:stretch;margin:4px 0}
+}
+@media (max-width:760px){.top .topr .ver{display:none}}
+html[data-style] .top .logo{font-size:calc(28*var(--u))}
+@media (max-width:1399px){html[data-style] .top .logo{font-size:calc(25*var(--u))}}
+@media (max-width:1199px){html[data-style] .top .logo{font-size:calc(22*var(--u))}}
+@media (max-width:760px){html[data-style] .top .logo{font-size:calc(19*var(--u))}}
+@media (max-width:374px){html[data-style] .top .logo{font-size:calc(17*var(--u))}}
+html[data-couch="1"][data-style] .top .logo{font-size:calc(32*var(--u))}
+
+/* v1.82 · spia accanto all'orario: luce verde che lampeggia (dati in tempo reale) o rotella grigia (caricamento) */
+.hst{display:inline-block;vertical-align:-1px;width:9px;height:9px;margin-right:7px;border-radius:50%;flex:none;box-sizing:border-box}
+.hst.ok{background:#22c55e;box-shadow:0 0 0 2px color-mix(in srgb,#22c55e 25%,transparent),0 0 8px 1px #22c55e;animation:hstLed 1.6s ease-in-out infinite}
+.hst.wait{width:11px;height:11px;vertical-align:-2px;border:2px solid color-mix(in srgb,var(--muted) 35%,transparent);border-top-color:var(--muted);animation:hstSpin .8s linear infinite}
+@keyframes hstLed{0%,100%{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,#22c55e 25%,transparent),0 0 9px 2px #22c55e}50%{opacity:.35;box-shadow:0 0 0 2px transparent,0 0 0 0 transparent}}
+@keyframes hstSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hst.ok{animation:none}.hst.wait{animation-duration:1.6s}}
+html[data-scheme="light"] .hst.ok{background:#16a34a;box-shadow:0 0 0 2px color-mix(in srgb,#16a34a 25%,transparent),0 0 6px 1px #16a34a}
+@media (min-width:1600px){html[data-style] .top .logo{font-size:calc(32*var(--u))}}
