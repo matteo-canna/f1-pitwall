@@ -2182,3 +2182,10 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
 }
 /* v1.80 · selettori nelle impostazioni: i testi lunghi vanno a capo invece di sovrapporsi */
 #dlgSettings .srow-c .seg button{flex:1 1 auto;white-space:normal;line-height:1.2;text-align:center}
+
+/* v1.81 · notifiche spente: campanella rossa con una sbarra (non più solo attenuata) */
+#btnNotif{position:relative}
+#btnNotif:not(.on) .ico{opacity:1;color:var(--red)}
+#btnNotif:not(.on)::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:var(--red);
+  box-shadow:0 0 0 1.5px var(--panel2);transform:translate(-50%,-50%) rotate(-45deg);pointer-events:none}
+html[data-couch="1"] #btnNotif:not(.on)::after{width:27px}
