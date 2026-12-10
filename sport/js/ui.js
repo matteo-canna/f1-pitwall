@@ -309,7 +309,8 @@ function pushInit(){const c=$("setPush"),m=$("setPushMsg");if(!c)return;const S=
     Notification.requestPermission().then(p=>{S.push=p==="granted";SL.saveSettings();c.checked=S.push;m.textContent=S.push?"Attive: le vedrai anche fuori dall'app.":"Permesso non concesso: restano gli avvisi dentro l'app.";UI.bellState();}).catch(()=>{c.checked=false;});};}
 /* campanella in alto: accesa se gli avvisi sono attivi */
 UI.bellState=function(){const b=$("btnNotif");if(!b)return;const S=SL.settings,on=S.alerts!=="off";b.classList.toggle("on",on);
-  b.setAttribute("aria-label","Notifiche: "+(on?(S.alerts==="all"?"tutte le partite":"preferiti e Italia")+(S.push?", anche fuori dall'app":""):"spente"));b.title=b.getAttribute("aria-label");};
+  b.setAttribute("aria-label","Notifiche "+(on?"attive ("+(S.alerts==="all"?"tutte le partite":"preferiti e Italia")+(S.push?", anche fuori dall'app":"")+")":"spente")+": premi per "+(on?"spegnerle":"riaccenderle"));
+  b.setAttribute("aria-pressed",String(on));b.title=b.getAttribute("aria-label")+" · tieni premuto per le impostazioni";};
 function couchNow(){$("couchNow").textContent=SL.couch()?"Ora è attiva.":"Ora non è attiva.";}
 function bcLook(){try{SL.chan&&SL.chan.postMessage({type:"look",settings:{style:SL.settings.style,couch:SL.settings.couch,tilt:SL.settings.tilt}});}catch(e){}}
 function favRender(){const L=SL.fav.list;$("favCount").textContent=L.length?"("+L.length+")":"";if(!$("favList"))return;
@@ -684,7 +685,17 @@ UI.sort=(function(){
 UI.init=function(){
   UI.tilt();
   $("btnSettings").addEventListener("click",()=>UI.openSettings());
-  {const b=$("btnNotif");if(b)b.addEventListener("click",()=>UI.openSettings("notif"));UI.bellState();}
+  /* campanella: un tocco spegne tutte le notifiche, un altro le riaccende come erano; tenendo premuto (o clic destro)
+     si apre la finestra con tutte le impostazioni delle notifiche */
+  {const b=$("btnNotif");if(b){let t=0,long=false,sx=0,sy=0;
+    const toggle=()=>{const S=SL.settings;if(S.alerts!=="off"){S.alertsPrev=S.alerts;S.alerts="off";}else S.alerts=S.alertsPrev&&S.alertsPrev!=="off"?S.alertsPrev:"fav";
+      SL.saveSettings();UI.bellState();SL.toast(S.alerts==="off"?"Notifiche spente. Ritocca la campanella per riaccenderle; tienila premuta per le impostazioni.":"Notifiche riaccese: "+(S.alerts==="all"?"tutte le partite":"preferiti e Italia")+".");};
+    b.addEventListener("pointerdown",e=>{if(e.button>0)return;long=false;sx=e.clientX;sy=e.clientY;clearTimeout(t);t=setTimeout(()=>{long=true;b.classList.add("held");try{navigator.vibrate&&navigator.vibrate(15);}catch(x){}if(!$("dlgSettings").open)UI.openSettings("notif");},550);});
+    b.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>12)clearTimeout(t);});
+    ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(t);b.classList.remove("held");}));
+    b.addEventListener("click",e=>{if(long){long=false;e.preventDefault();return;}toggle();});
+    b.addEventListener("contextmenu",e=>{e.preventDefault();if(!$("dlgSettings").open){clearTimeout(t);long=e.pointerType!=="mouse";UI.openSettings("notif");}});}
+    UI.bellState();}
   /* menu delle categorie: clic e frecce della tastiera */
   {const nv=document.querySelector("#dlgSettings .setnav");if(nv){nv.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)UI.setPanel(b.dataset.p);});
     nv.addEventListener("keydown",e=>{const i=SETP.indexOf((document.activeElement.dataset||{}).p);if(i<0)return;let j=-1;

@@ -2155,3 +2155,9 @@ html[data-scheme="light"] body .gm.db{box-shadow:0 0 0 2px var(--panel),0 0 0 4p
   #dlgSettings .setnav button{min-height:44px}
   #dlgSettings .srow-c .seg button{min-width:48px}
 }
+/* 1.79: fila degli sport trascinabile col mouse; campanella tenuta premuta */
+@media (pointer:fine){.hsp-grid{cursor:grab}}
+.hsp-grid.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.hsp-grid.dragging .hsp{pointer-events:none}
+#btnNotif.held{transform:scale(.92)}
+#btnNotif{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}

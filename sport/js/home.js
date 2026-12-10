@@ -287,6 +287,17 @@ function mount(ctx){
   '</div>';
   const $=id=>main.querySelector("#"+id);
   SL.ui.hscroll($("hSpRow"),{noWheel:true});
+  /* col mouse: tieni premuto e trascina la fila degli sport per scorrerla (un clic semplice resta il filtro);
+     col dito scorre già da sola */
+  {const row=$("hSpRow");let st=null,moved=false;
+    row.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;st={x:e.clientX,l:row.scrollLeft,id:e.pointerId};moved=false;});
+    row.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x;
+      if(!moved&&Math.abs(dx)>6){moved=true;row.classList.add("dragging");try{row.setPointerCapture(st.id);}catch(x){}}
+      if(moved){row.scrollLeft=st.l-dx;e.preventDefault();}});
+    const end=()=>{if(!st)return;st=null;if(moved){row.classList.remove("dragging");/* il rilascio dopo un trascinamento non è un clic */
+      const stop=ev=>{ev.stopPropagation();ev.preventDefault();};row.addEventListener("click",stop,{capture:true,once:true});setTimeout(()=>row.removeEventListener("click",stop,{capture:true}),60);}};
+    row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
+    row.addEventListener("dragstart",e=>e.preventDefault());}
   /* titolo, data e conteggi: su schermi larghi stanno al centro della barra in alto (sulla home la barra non ha le schede
      degli sport); su telefono e schermi stretti restano in cima alla pagina */
   const hero=$("hHero"),hq=id=>hero.querySelector("#"+id),homeBox=main.querySelector(".home");
