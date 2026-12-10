@@ -287,6 +287,13 @@ function mount(ctx){
   '</div>';
   const $=id=>main.querySelector("#"+id);
   SL.ui.hscroll($("hSpRow"),{noWheel:true});
+  /* titolo, data e conteggi: su schermi larghi stanno al centro della barra in alto (sulla home la barra non ha le schede
+     degli sport); su telefono e schermi stretti restano in cima alla pagina */
+  const hero=$("hHero"),hq=id=>hero.querySelector("#"+id),homeBox=main.querySelector(".home");
+  const placeHero=()=>{const top=document.getElementById("top"),wide=matchMedia("(min-width:1280px)").matches&&!!top;
+    if(wide&&hero.parentNode!==top){top.insertBefore(hero,top.querySelector(".topr"));hero.classList.add("intop");}
+    else if(!wide&&hero.parentNode!==homeBox){homeBox.prepend(hero);hero.classList.remove("intop");}};
+  placeHero();addEventListener("resize",placeHero);SL.onCleanup(()=>{removeEventListener("resize",placeHero);if(hero.classList.contains("intop"))hero.remove();});
   /* filtro per sport */
   const drawFilter=()=>{const box=$("hFilter");box.innerHTML="";box.appendChild(SL.ui.chips([{k:"all",n:"Tutti",ic:"home"}].concat(SPORTS.map(s=>({k:s,n:SL.sports[s].name,ic:s}))),S.f,v=>{S.f=v;SL.setQuiet({f:v==="all"?"":v});drawFilter();drawCols();},"dfilter"));};
   drawFilter();
@@ -338,11 +345,11 @@ function mount(ctx){
     const tm=DAYC[1]?[].concat(...SPORTS.map(s=>DAYC[1].res[s]||[])).length:null;
     /* la data è quella dei dati mostrati (subito dopo mezzanotte, finché non arrivano quelli nuovi, resta quella di ieri) */
     const dk=LIVE.day||SL.dayKey(Date.now()),dd=new Date(Date.UTC(+dk.slice(0,4),+dk.slice(4,6)-1,+dk.slice(6,8),12));
-    $("hSub").innerHTML=h(SL.fmtDayLong(dd))+' · aggiornato alle '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';
-    $("hHero").classList.toggle("h-quiet",!n);
+    hq("hSub").innerHTML=h(SL.fmtDayLong(dd))+' · aggiornato alle '+h(SL.fmtTime(LIVE.updated||Date.now()))+'<span class="hs-o"> · orari italiani</span>';
+    hero.classList.toggle("h-quiet",!n);
     /* prima dei dati niente «0»: una sagoma al posto del numero */
     const any=SPORTS.some(s=>LIVE.loaded[s]),num=v=>any?v:'<span class="skinl skn"></span><span class="sr-only">…</span>';
-    $("hStats").innerHTML='<span class="hs live"><b>'+num(n)+'</b><small>in diretta</small></span><span class="hs"><b>'+num(tot)+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
+    hq("hStats").innerHTML='<span class="hs live"><b>'+num(n)+'</b><small>in diretta</small></span><span class="hs"><b>'+num(tot)+'</b><small>oggi</small></span>'+(tm!=null?'<span class="hs"><b>'+tm+'</b><small>domani</small></span>':"");}
   /* clic: casella → pagina dello sport; "mostra altri" → apre il gruppo */
   main.addEventListener("click",e=>{const gt=e.target.closest("[data-goto]");if(gt){SL.go({sport:gt.dataset.goto});return;}if(e.target.closest(".dmore"))return;
     const b=e.target.closest(".htile,.sptile,.hsp,.hspoff");if(!b)return;try{SL.go(JSON.parse(b.dataset.go));}catch(x){}});
