@@ -278,7 +278,7 @@ function mount(ctx){
   const S={f:SPORTS.indexOf(st.f)>=0?st.f:"all",only:["ita","fav"].indexOf(SL.store.get(ONLYK,""))>=0?SL.store.get(ONLYK,""):"",open:{}};
   main.innerHTML='<div class="home">'+
     '<div class="hhero" id="hHero"><div><h1><em aria-hidden="true">●</em> Adesso in diretta</h1><p id="hSub">Carico partite e sessioni di tutti gli sport…</p></div><div class="hstats" id="hStats" role="group" aria-label="Conteggi"></div></div>'+
-    '<nav class="hsports" id="hSports" aria-label="Apri uno sport"></nav>'+
+    '<nav class="hsports" id="hSports" aria-label="Apri uno sport"><div class="hsp-grid" id="hSpRow"></div></nav>'+
     '<div class="dtools"><h2 class="dt-h">Giorno per giorno</h2><div id="hFilter"></div><div class="chips onlyf" id="hOnly" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'" title="Solo Nazionale, campionati italiani, club e atleti italiani">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'" title="Solo squadre e atleti che hai segnato con ★">★ Preferiti</button></div>'+
       '<div class="hlinks"><button type="button" class="chip" data-goto="agenda">'+SL.ico("cal")+'La mia settimana</button><button type="button" class="chip" data-goto="multi">'+SL.ico("grid")+'Vista 2×2</button></div>'+
       (!SL.motoData()&&!SL.isTVLike()?'<span class="muted dt-note">MotoGP e Superbike: con l\'estensione per PC (⚙)</span>':"")+'</div>'+
@@ -286,6 +286,7 @@ function mount(ctx){
     '<div id="hDeck"></div>'+
   '</div>';
   const $=id=>main.querySelector("#"+id);
+  SL.ui.hscroll($("hSpRow"),{noWheel:true});
   /* filtro per sport */
   const drawFilter=()=>{const box=$("hFilter");box.innerHTML="";box.appendChild(SL.ui.chips([{k:"all",n:"Tutti",ic:"home"}].concat(SPORTS.map(s=>({k:s,n:SL.sports[s].name,ic:s}))),S.f,v=>{S.f=v;SL.setQuiet({f:v==="all"?"":v});drawFilter();drawCols();},"dfilter"));};
   drawFilter();
@@ -295,9 +296,9 @@ function mount(ctx){
 
   /* riquadri grandi degli sport, con le informazioni del momento */
   const facts={};
-  /* sport: prima quelli con eventi oggi, in schede con tre righe (prossima o in diretta, poi i dati del momento);
-     in fondo, in una riga sottile, quelli che oggi non hanno niente (con la notizia più utile) */
-  function drawSports(){const box=$("hSports");
+  /* sport: tutti in una fila che scorre di lato, schede uguali con tre righe (in diretta, prossima o domani, poi i dati
+     del momento). Prima quelli con eventi oggi, poi, più tenui, quelli che oggi non hanno niente */
+  function drawSports(){const box=$("hSpRow");
     const I=x=>x.important?1:0;
     const evTxt=x=>x.lines&&x.lines.length>1&&x.lines.every(l=>l.pos==null)?x.lines.slice(0,2).map(l=>l.n).join(" – "):(x.comp||"").split(" · ").slice(-1)[0];
     const when=x=>x.allDay||x.tbd?"":" · "+SL.fmtTime(x.date);
@@ -307,17 +308,17 @@ function mount(ctx){
       const tm=((DAYC[1]&&DAYC[1].res[s])||[]).filter(x=>x.state==="pre").sort((a,b)=>(I(b)-I(a))||(new Date(a.date)-new Date(b.date)));
       const lv=L.filter(x=>x.live).sort((a,b)=>I(b)-I(a))[0];
       const first=lv?{l:"In diretta"+(lv.status?" · "+lv.status:""),v:evTxt(lv),live:true}:pre[0]?{l:"Prossima"+when(pre[0]),v:evTxt(pre[0])}:tm[0]?{l:"Domani"+when(tm[0]),v:evTxt(tm[0])}:null;
-      const F=(facts[s]||[]).slice(0,first?2:3);
+      const F=(facts[s]||[]).slice(0,first||(loaded&&!L.length)?2:3);
       const name=s==="moto"?"Motori":m.name,go=' data-go=\'{"sport":"'+s+'"}\' style="--tc:'+COL[s]+'"';
-      if(loaded&&!L.length){const info=tm[0]?"Domani: "+evTxt(tm[0])+when(tm[0]):F[0]?F[0].l+": "+F[0].v:"";
-        off.push('<button type="button" class="hspoff sp-'+s+'"'+go+' title="'+h(name+(info?" · "+info:""))+'">'+SL.ico(s,"hsp-ic")+'<b>'+h(name)+'</b>'+(info?'<span>'+h(info)+'</span>':"")+'</button>');return;}
-      const rows=(first?[first]:[]).concat(F).map(r=>'<span class="hsp-r'+(r.live?" live":"")+'"><small>'+h(r.l)+'</small><b>'+h(r.v)+'</b></span>').join("");
-      act.push('<button type="button" class="hsp sp-'+s+(nl?" is-live":"")+'"'+go+'>'+
+      const none=loaded&&!L.length;
+      const lead=first||(none?{l:"Oggi",v:"Niente in programma"}:null);
+      const rows=(lead?[lead]:[]).concat(F).map(r=>'<span class="hsp-r'+(r.live?" live":"")+'"><small>'+h(r.l)+'</small><b>'+h(r.v)+'</b></span>').join("");
+      (none?off:act).push('<button type="button" class="hsp sp-'+s+(nl?" is-live":"")+(none?" is-off":"")+'"'+go+'>'+
         '<span class="hsp-h">'+SL.ico(s,"hsp-ic")+'<b class="hsp-n">'+h(name)+'</b><span class="hsp-c">'+
           (nl?'<span class="hsp-live"><i class="dot"></i>'+nl+' live</span>':"")+
           (loaded?'<b>'+L.length+'</b> oggi':'<span class="skinl"><span class="sr-only">Carico…</span></span>')+'</span></span>'+
         (rows||(loaded?"":'<span class="hsp-r"><small class="skinl"></small><b class="skinl"></b></span>'))+'</button>');});
-    box.innerHTML='<div class="hsp-grid">'+act.join("")+'</div>'+(off.length?'<div class="hsp-offrow"><span class="hsp-offl">Niente oggi</span>'+off.join("")+'</div>':"");}
+    box.innerHTML=act.concat(off).join("");}
   SPORTS.forEach(s=>SL.ticker.facts(s,{}).then(F=>{facts[s]=F;if(SL.state.sport==="home")drawSports();}).catch(()=>{}));
 
   /* colonne dei giorni */
