@@ -279,7 +279,7 @@ function mount(ctx){
   main.innerHTML='<div class="home">'+
     '<div class="hhero" id="hHero"><div><h1><em aria-hidden="true">●</em> Adesso in diretta</h1><p id="hSub">Carico partite e sessioni di tutti gli sport…</p></div><div class="hstats" id="hStats" role="group" aria-label="Conteggi"></div></div>'+
     '<nav class="hsports" id="hSports" aria-label="Apri uno sport"><div class="hsp-grid" id="hSpRow"></div></nav>'+
-    '<div class="dtools"><h2 class="dt-h">Giorno per giorno</h2><div id="hFilter"></div><div class="chips onlyf" id="hOnly" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'" title="Solo Nazionale, campionati italiani, club e atleti italiani">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'" title="Solo squadre e atleti che hai segnato con ★">★ Preferiti</button></div>'+
+    '<div class="dtools"><h2 class="dt-h">Giorno per giorno</h2><button type="button" class="chip hsp-tg" id="hSpTg" aria-controls="hSports" aria-expanded="true" title="Mostra o nascondi i dettagli delle schede degli sport">'+SL.ico("home")+'<span>Riduci sport</span></button><div id="hFilter"></div><div class="chips onlyf" id="hOnly" role="group" aria-label="Mostra solo"><button type="button" class="chip itachip" data-only="ita" aria-pressed="'+(S.only==="ita")+'" title="Solo Nazionale, campionati italiani, club e atleti italiani">'+SL.ico("ita")+'Italia</button><button type="button" class="chip favchip" data-only="fav" aria-pressed="'+(S.only==="fav")+'" title="Solo squadre e atleti che hai segnato con ★">★ Preferiti</button></div>'+
       '<div class="hlinks"><button type="button" class="chip" data-goto="agenda">'+SL.ico("cal")+'La mia settimana</button><button type="button" class="chip" data-goto="multi">'+SL.ico("grid")+'Vista 2×2</button></div>'+
       (!SL.motoData()&&!SL.isTVLike()?'<span class="muted dt-note">MotoGP e Superbike: con l\'estensione per PC (⚙)</span>':"")+'</div>'+
     /* quattro colonne verticali: Ieri a sinistra, Oggi al centro (più grande e in primo piano), Domani e Dopodomani a destra */
@@ -293,6 +293,18 @@ function mount(ctx){
   const placeHero=()=>{const top=document.getElementById("top"),wide=matchMedia("(min-width:1280px)").matches&&!!top;
     if(wide&&hero.parentNode!==top){top.insertBefore(hero,top.querySelector(".topr"));hero.classList.add("intop");}
     else if(!wide&&hero.parentNode!==homeBox){homeBox.prepend(hero);hero.classList.remove("intop");}};
+  /* usando le schede dei giorni (Ieri, Oggi, Domani, Dopodomani) la fila degli sport si riduce alla forma essenziale:
+     resta nome, numero e una riga, e i giorni salgono. Torna completa col pulsante, passando col mouse sulla fila
+     (un attimo fermo) o arrivandoci con la tastiera */
+  const sp=$("hSports"),tg=$("hSpTg");let compact=false,hvT=0;
+  const setCompact=v=>{if(v===compact)return;compact=v;sp.classList.toggle("is-compact",v);tg.setAttribute("aria-expanded",String(!v));
+    tg.querySelector("span").textContent=v?"Dettagli sport":"Riduci sport";};
+  tg.addEventListener("click",()=>setCompact(!compact));
+  const dk=$("hDeck"),shrink=()=>setCompact(true);
+  dk.addEventListener("click",shrink);dk.addEventListener("wheel",shrink,{passive:true});dk.addEventListener("focusin",shrink);dk.addEventListener("touchmove",shrink,{passive:true});
+  sp.addEventListener("focusin",()=>setCompact(false));
+  sp.addEventListener("mouseenter",()=>{if(!compact)return;clearTimeout(hvT);hvT=setTimeout(()=>setCompact(false),450);});
+  sp.addEventListener("mouseleave",()=>clearTimeout(hvT));
   placeHero();addEventListener("resize",placeHero);SL.onCleanup(()=>{removeEventListener("resize",placeHero);if(hero.classList.contains("intop"))hero.remove();});
   /* filtro per sport */
   const drawFilter=()=>{const box=$("hFilter");box.innerHTML="";box.appendChild(SL.ui.chips([{k:"all",n:"Tutti",ic:"home"}].concat(SPORTS.map(s=>({k:s,n:SL.sports[s].name,ic:s}))),S.f,v=>{S.f=v;SL.setQuiet({f:v==="all"?"":v});drawFilter();drawCols();},"dfilter"));};

@@ -2046,3 +2046,18 @@ html[data-scheme="light"] .hstats .hs:first-child{border-left:0}
   .hhero.intop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
 }
 @media (min-width:1100px){body[data-sport="home"] .top .clock,html[data-couch="1"] body[data-sport="home"] .top .clock{display:inline}}
+/* home: fila degli sport ridotta alla forma essenziale quando usi le schede dei giorni (1.74) */
+.hsp{transition:flex-basis .38s cubic-bezier(.2,.7,.2,1)}
+.hsp-h{transition:padding .38s cubic-bezier(.2,.7,.2,1)}
+.hsp-r{max-height:96px;overflow:hidden;transition:max-height .38s cubic-bezier(.2,.7,.2,1),padding .38s cubic-bezier(.2,.7,.2,1),opacity .25s,border-color .25s}
+.hsports.is-compact .hsp{flex-basis:208px}
+.hsports.is-compact .hsp-h{padding:10px 14px 4px}
+.hsports.is-compact .hsp-n{font-size:calc(16*var(--u))}
+.hsports.is-compact .hsp-r{max-height:0;padding-top:0;padding-bottom:0;opacity:0;border-top-color:transparent}
+.hsports.is-compact .hsp-h+.hsp-r{max-height:30px;padding:0 14px 10px;opacity:1}
+.hsports.is-compact .hsp-h+.hsp-r small{display:none}
+.hsports.is-compact .hsp-h+.hsp-r b{font-size:calc(12.5*var(--u));color:var(--muted)}
+.hsp-tg{margin-left:4px}
+.hsp-tg .ico{display:none}
+@media (prefers-reduced-motion:reduce){.hsp,.hsp-h,.hsp-r{transition:none}}
+@media (max-width:760px){.hsports.is-compact .hsp{flex-basis:min(46vw,190px)}}
