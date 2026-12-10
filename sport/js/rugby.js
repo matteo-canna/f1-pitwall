@@ -58,7 +58,7 @@ M.mount=function(ctx){
   r.appendChild(UI.chips([UI.liveChip("rugby"),{k:"ita",n:"Italia",ic:"ita"}].concat(L.map(x=>({k:x.k,n:x.n}))),comp,v=>SL.go({c:v,e:""})));
   ctx.sub.appendChild(r);
   if(liveMode){const r2=document.createElement("div");r2.className="row";r2.appendChild(UI.liveNote("Solo le partite in corso adesso, in tutte le competizioni seguite."));ctx.sub.appendChild(r2);}
-  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"rugby");
+  const cards=UI.mount(ctx.main,DEFS);UI.tv(cards.tv,"rugby");UI.matchLayout(ctx.main,{match:"rail",form:"rail",matches:"rail",lineup:"main",table:"main"}); /* due colonne su schermi larghi */
   const S={evs:[],sel:st.e||"",sum:null};
   const sel=()=>S.evs.find(x=>x.id===S.sel);
   cards.matches.body.addEventListener("click",e=>{const b=e.target.closest(".mrow");if(b)select(b.dataset.ev);});

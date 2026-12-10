@@ -165,7 +165,7 @@ D.mount=function(ctx){
     cards.need.body.querySelector(".dc-set").addEventListener("click",()=>{UI.openSettings();setTimeout(()=>{const x=document.getElementById("extState");if(x)x.scrollIntoView({block:"center"});},120);});
     return;}
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"tie",n:"Incontro",sz:2,hero:true},{k:"match",n:"Partita",sz:2},{k:"draw",n:"Tabellone",sz:2}]);
-  UI.tv(cards.tv,"tennis");UI.pageSrc=["prod-public-api.livescore.com"];
+  UI.tv(cards.tv,"tennis");UI.matchLayout(ctx.main,{tie:"rail",match:"rail",draw:"main"}); /* due colonne su schermi larghi */UI.pageSrc=["prod-public-api.livescore.com"];
   const note=document.createElement("div");note.className="row";ctx.sub.appendChild(note);
   const T=()=>S.ties.find(t=>t.id===S.tie);
   const pickTie=id=>{S.tie=id;const t=T();S.sel=t?((t.cur||t.r.slice().reverse().find(m=>m.done&&!m.off)||t.r[0]||{}).id||""):"";SL.setQuiet({t:S.tie,e:S.sel});draw();};
@@ -227,7 +227,7 @@ D.mountTour=function(ctx){
   const r1=document.createElement("div");r1.className="row";const r2=document.createElement("div");r2.className="row";r2.appendChild(UI.daynav(day,v=>SL.go({d:v||"",e:""})));
   ctx.sub.append(r1,r2);
   const cards=UI.mount(ctx.main,[{k:"tv",n:"Diretta TV",sz:2,fixed:true},{k:"match",n:"Partita",sz:2,hero:true},{k:"today",n:"Partite",sz:2}]);
-  UI.tv(cards.tv,"tennis");UI.pageSrc=[SL.ls.HOST];
+  UI.tv(cards.tv,"tennis");UI.matchLayout(ctx.main,{match:"rail",today:"main"}); /* due colonne su schermi larghi */UI.pageSrc=[SL.ls.HOST];
   UI.seg(cards.today,[["S","Singolare"],["D","Doppio"]],"S",v=>{S.type=v;drawList();});
   ctx.main.addEventListener("click",e=>{const r=e.target.closest("[data-dcm]");if(r){S.sel=r.dataset.dcm;SL.setQuiet({e:S.sel});drawList();drawMatch();}});
   ctx.main.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const r=e.target.closest("[data-dcm]");if(!r)return;e.preventDefault();r.click();});
