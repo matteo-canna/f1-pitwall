@@ -2061,3 +2061,14 @@ html[data-scheme="light"] .hstats .hs:first-child{border-left:0}
 .hsp-tg .ico{display:none}
 @media (prefers-reduced-motion:reduce){.hsp,.hsp-h,.hsp-r{transition:none}}
 @media (max-width:760px){.hsports.is-compact .hsp{flex-basis:min(46vw,190px)}}
+/* 1.75: nomi degli sport sempre interi; le schede si allargano fino a riempire la riga (centrate), e scorrono solo se non ci stanno */
+.hsp-n{flex:none;overflow:visible;text-overflow:clip}
+.hsp{flex:1 0 300px}
+.hsports.is-compact .hsp{flex:1 0 auto}
+.hsports.is-compact .hsp-r{contain:inline-size}
+.hsp-grid{justify-content:safe center}
+@media (max-width:760px){.hsp{flex:0 0 min(78vw,280px)}.hsports.is-compact .hsp{flex:0 0 auto}}
+.hsports>.hscr{width:100%}.hsports .hsp-grid{width:100%;box-sizing:border-box}
+.hsports.is-compact .hsp-grid{gap:10px}
+.hsports.is-compact .hsp-h{padding:10px 12px 4px;gap:8px}
+.hsports.is-compact .hsp-h+.hsp-r{padding:0 12px 10px}
