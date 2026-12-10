@@ -600,3 +600,5 @@ th[aria-sort="descending"] .srti::before{border-bottom-color:transparent}
 /* v1.81 · telefono: ogni intestazione ordinabile è larga almeno 44 px, così si tocca senza sbagliare colonna */
 @media (pointer:coarse){.tbl th.srth .srtb{min-width:44px;justify-content:center;padding-left:4px;padding-right:4px}
   .tbl th.srth.l .srtb{justify-content:flex-start}}
+/* v1.81 · telefono: anche l'etichetta della fonte dati si tocca comodamente */
+@media (pointer:coarse){button.tag.srctag{min-height:44px}}
