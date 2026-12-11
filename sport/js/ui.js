@@ -707,3 +707,11 @@ UI.init=function(){
   let rt=null;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>SL.emit("resize"),200);});
 };
 })();
+
+/* v1.86 · riga dei riquadri informativi (.facts) sul telefono: sfumatura solo sui bordi dove c'è altro da scorrere */
+(function(){let r=0;const upd=el=>{const fit=el.scrollWidth<=el.clientWidth+2;el.classList.toggle("f-fit",fit);
+    el.classList.toggle("f-l",!fit&&el.scrollLeft>4);el.classList.toggle("f-e",!fit&&el.scrollLeft+el.clientWidth>=el.scrollWidth-4);};
+  document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("facts"))upd(t);},true);
+  const all=()=>document.querySelectorAll(".facts").forEach(upd);
+  if(window.MutationObserver)new MutationObserver(()=>{cancelAnimationFrame(r);r=requestAnimationFrame(all);}).observe(document.body,{childList:true,subtree:true});
+  addEventListener("resize",all);})();

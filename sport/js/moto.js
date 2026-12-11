@@ -15,9 +15,20 @@ const favR=(name)=>SL.fav.hasName("moto",name);
 const parseLT=s=>{if(!s)return 0;const m=String(s).match(/(?:(\d+)')?(\d+)\.(\d+)/);if(!m)return 0;return(+(m[1]||0))*60+ +m[2]+ +("0."+m[3]);};
 
 /* ---------- MotoGP: dati base ---------- */
-async function season(){const L=await SL.get(GP+"results/seasons",{ttl:864e5});return L.find(s=>s.current)||L[0];}
-async function events(){const s=await season();const L=await SL.get(GP+"results/events?seasonUuid="+s.id,{ttl:36e5});return L.filter(e=>!e.test).sort((a,b)=>new Date(a.date_start)-new Date(b.date_start));}
+const evsOf=s=>SL.get(GP+"results/events?seasonUuid="+s.id,{ttl:36e5});
+/* stagione da mostrare: quella «in corso» per la MotoGP, ma tra una stagione e l'altra (es. dicembre) la nuova ha solo
+   test invernali non ancora disputati: finché non è iniziata almeno una gara uso la stagione precedente */
+async function season(){const L=await SL.get(GP+"results/seasons",{ttl:864e5}),Y=L.slice().sort((a,b)=>b.year-a.year),cur=L.find(s=>s.current)||Y[0],i=Math.max(0,Y.indexOf(cur));
+  for(const s of Y.slice(i,i+2)){try{const E=await evsOf(s);if(E.some(e=>!e.test&&new Date(e.date_start).getTime()<=Date.now()))return s;}catch(e){}}
+  return cur;}
+async function events(){const s=await season();const L=await evsOf(s);return L.filter(e=>!e.test).sort((a,b)=>new Date(a.date_start)-new Date(b.date_start));}
 function currentEvent(evs){const now=Date.now();return evs.find(e=>new Date(e.date_start).getTime()-2*864e5<=now&&new Date(e.date_end).getTime()+864e5>=now)||evs.find(e=>new Date(e.date_end).getTime()+864e5>=now)||evs[evs.length-1];}
+/* classifica mondiale MotoGP: la MotoGP ha spostato l'indirizzo (v1 → v2 «world-standings»); provo il nuovo, poi il vecchio.
+   Restituisco sempre una lista con position, rider, team.name, points, race_wins, podiums */
+async function gpStand(sid,cid){
+  const v2=await SL.tryGet(GP.replace("/v1/","/v2/")+"results/world-standings?season="+sid+"&category="+cid+"&type=rider",{ttl:600000});
+  const L2=v2&&v2.classification&&v2.classification.rider;if(L2&&L2.length)return L2.map(x=>Object.assign({},x,{team:x.team||{name:x.team_name||""}}));
+  const v1=await SL.tryGet(GP+"results/standings?seasonUuid="+sid+"&categoryUuid="+cid,{ttl:600000});return(v1&&v1.classification)||[];}
 async function gpCat(evId){const C=await SL.get(GP+"results/categories?eventUuid="+evId,{ttl:36e5});return C.find(c=>/MotoGP/i.test(c.name))||C[0];}
 async function gpSessions(evId,catId){return SL.get(GP+"results/sessions?eventUuid="+evId+"&categoryUuid="+catId,{ttl:120000});}
 async function live(ttl){return SL.get(GP+"timing-gateway/livetiming-lite",{ttl:ttl||3000});}
@@ -90,8 +101,8 @@ async function motoFacts(){
     for(const ev of [cur,evs[i-1]].filter(Boolean)){const cat=await gpCat(ev.id),S=await gpSessions(ev.id,cat.id);const race=S.filter(s=>s.type==="RAC"&&new Date(s.date)<now).pop();if(!race)continue;
       const d=await SL.tryGet(GP+"results/session/"+race.id+"/classification?test=false",{ttl:600000});const w=d&&d.classification&&d.classification[0];
       if(w&&w.rider){out.push({l:"Ultima gara · "+(ev.sponsored_name||ev.name).replace(/^.*?Grand Prix of /i,"GP "),v:"vince "+w.rider.full_name,go:{sport:"moto"}});break;}}
-    const s=await season(),cat=await gpCat(cur.id),st=await SL.tryGet(GP+"results/standings?seasonUuid="+s.id+"&categoryUuid="+cat.id,{ttl:900000});
-    const top=st&&st.classification&&st.classification[0];if(top)out.push({l:"Leader MotoGP "+s.year,v:top.rider.full_name+" · "+top.points+" pt"});
+    const s=await season(),cat=await gpCat(cur.id),st=await gpStand(s.id,cat.id);
+    const top=st[0];if(top)out.push({l:"Leader MotoGP "+s.year,v:top.rider.full_name+" · "+top.points+" pt"});
     const ne=evs.find(e=>new Date(e.date_start).getTime()>now);if(ne)out.push({l:"Prossimo GP",v:(ne.sponsored_name||ne.name)+" · dal "+SL.fmtDay(ne.date_start),go:{sport:"moto"}});
   }catch(e){}
   try{const y=new Date().getFullYear(),d=await SL.tryGet(SBK+"wsbk-results/v1/seasons/"+y+"/categories/SBK/riders/standings",{ttl:900000});
@@ -218,7 +229,7 @@ function mountGP(ctx){
     c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="res"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>Tempo / dist.</th><th>PT</th></tr></thead><tbody>'+C.map(x=>{const rd=x.rider||{},it=ITA(rd.country&&rd.country.iso),nm=rd.full_name||"";
       return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+h(x.position||"–")+'</td><td class="l"><span class="tn" style="max-width:none"><b>'+h(rd.number||"")+'</b> '+h(nm)+SL.star("moto","rider",rd.id||nm,nm)+'</span></td><td class="l">'+h((x.team||{}).name||"")+'</td><td>'+h(x.position===1?(x.time||x.best_lap&&x.best_lap.time||""):(x.gap&&(x.gap.first||x.gap.prev))?"+"+(x.gap.first||x.gap.prev):x.best_lap&&x.best_lap.time||x.status||"")+'</td><td>'+h(x.points||"")+'</td></tr>';}).join("")+'</tbody></table></div>';}
   async function loadStandings(){const c=cards.standings;try{const s=await season(),ev=S.ev||currentEvent(await events()),cat=S.cat||await gpCat(ev.id);
-      const d=await SL.get(GP+"results/standings?seasonUuid="+s.id+"&categoryUuid="+cat.id,{ttl:600000});const C=d.classification||[];
+      const C=await gpStand(s.id,cat.id);if(!C.length)throw new Error("vuota");
       c.sub("MotoGP "+s.year);
       c.body.innerHTML='<div class="scroll"><table class="tbl srt" data-sk="std"><thead><tr><th>#</th><th class="l">Pilota</th><th class="l">Squadra</th><th>Vitt.</th><th>Podi</th><th>Punti</th></tr></thead><tbody>'+C.map(x=>{const rd=x.rider||{},nm=rd.full_name||"",it=ITA(rd.country&&rd.country.iso);
         return'<tr class="'+(it?"ita":"")+(favR(nm)?" me":"")+'"><td>'+h(x.position)+'</td><td class="l"><span class="tn" style="max-width:none">'+h(nm)+(it?' <span class="tag ita" style="padding:1px 4px">ITA</span>':"")+SL.star("moto","rider",rd.id||nm,nm)+'</span></td><td class="l">'+h((x.team||{}).name||"")+'</td><td>'+h(x.race_wins||0)+'</td><td>'+h(x.podiums||0)+'</td><td><b>'+h(x.points)+'</b></td></tr>';}).join("")+'</tbody></table></div>';
