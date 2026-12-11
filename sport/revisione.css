@@ -613,3 +613,31 @@ html[data-scheme="light"] body .seg button[aria-pressed="true"]{background:#0b0f
 }
 /* v1.87 · etichette dei dati (STIMA ESPN, IN RITARDO…) toccabili: area di tocco più grande senza cambiare l'aspetto */
 @media (pointer:coarse){.dtag{position:relative}.dtag::after{content:"";position:absolute;left:-6px;right:-6px;top:-10px;bottom:-10px}}
+
+/* ===== v1.88 · velocità e fluidità ===== */
+/* niente sfocatura dietro le barre fisse: ricalcolarla a ogni fotogramma di scorrimento faceva scattare il telefono.
+   Le barre erano già scure al 70-94%: ora sono opache, l'aspetto non cambia */
+:root .top,html[data-style] .top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--nav,var(--bg))!important}
+html[data-scheme="light"] body .top{background:#fff!important}
+html[data-scheme="light"] body.tv-playing .top{background:var(--bg)!important}
+@media (max-width:760px){
+  :root .bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--nav,#070a12)!important}
+  html[data-scheme="light"] body .bnav{background:#fff!important}
+  .home .dtools{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}
+}
+/* i pallini dei distacchi e le schede dei giorni che scorrono: il ricalcolo resta chiuso dentro il loro riquadro */
+.gapstrip{contain:layout paint}
+.dcols.stacked>section{contain:layout style}
+/* fila degli sport che si riduce: un po' più rapida */
+.hsp,.hsp-h,.hsp-r{transition-duration:.26s}
+/* animazioni continue senza ridisegno: solo spostamento e trasparenza, che fa la scheda grafica.
+   - riflesso delle sagome di caricamento: prima spostava lo sfondo (ridisegno a ogni fotogramma), ora scorre */
+.loading.sk::after,html[data-style] body .loading.sk::after{background:linear-gradient(100deg,transparent 35%,var(--skh) 50%,transparent 65%);
+  background-size:100% 100%;transform:translateX(-100%);animation:skt 1.5s linear infinite;will-change:transform}
+@keyframes skt{to{transform:translateX(100%)}}
+/* - luce verde dei dati in tempo reale: pulsa con la trasparenza, l'alone resta fermo */
+.hst.ok{animation-name:hstLed2}
+@keyframes hstLed2{0%,100%{opacity:1}50%{opacity:.35}}
+/* - etichetta «non aggiornato»: lampeggia con la trasparenza invece di cambiare colore di fondo */
+.dtag.t-stale{animation-name:dtagb2}
+@keyframes dtagb2{50%{opacity:.6}}

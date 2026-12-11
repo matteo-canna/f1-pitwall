@@ -68,7 +68,8 @@ function apply(html){
   const tr=$("tkTrack");if(!tr)return;shown=html;shownEmpty=html.indexOf("tk-empty")>=0;pending=null;
   tr.innerHTML='<div class="tk-run">'+html+'</div><div class="tk-run" aria-hidden="true">'+html+'</div>';
   tr.querySelectorAll('.tk-run[aria-hidden] button').forEach(b=>b.tabIndex=-1);
-  requestAnimationFrame(()=>{const w=tr.firstChild.getBoundingClientRect().width;tr.style.setProperty("--tkdur",Math.max(18,w/65).toFixed(1)+"s");tr.classList.remove("go");void tr.offsetWidth;tr.classList.add("go");});
+  /* misura e riavvio della striscia appena il dispositivo è libero, non nel mezzo del cambio pagina */
+  (window.requestIdleCallback||(f=>setTimeout(f,60)))(()=>{if(!tr.firstChild)return;const w=tr.firstChild.getBoundingClientRect().width;tr.style.setProperty("--tkdur",Math.max(18,w/65).toFixed(1)+"s");tr.classList.remove("go");void tr.offsetWidth;tr.classList.add("go");},{timeout:600});
 }
 TK.update=function(force){
   const box=$("ticker");if(!box||box.hidden)return;
