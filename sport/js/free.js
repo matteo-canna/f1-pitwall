@@ -18,8 +18,10 @@ const MIN={tv:[320,200],sub:[300,90]};
 const CTXN={page:"pagina",sgl:"schermo singolo"};
 
 /* ---------- dove vale ---------- */
+/* larghezza della finestra ricordata: leggerla qui (chiamata subito dopo ogni ridisegno) costringeva il browser a reimpaginare */
+let VW=innerWidth;addEventListener("resize",()=>{VW=innerWidth;},{passive:true});
 function ctxOf(){
-  if(innerWidth<900)return null;
+  if(VW<900)return null;
   const b=document.body;if(b.classList.contains("solo"))return null;
   if(window.isFollower&&window.isFollower())return null;
   if(!UI.defs||!UI.defs.length||!$("main"))return null;

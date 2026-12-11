@@ -40,7 +40,13 @@ const fDL=new Intl.DateTimeFormat("it-IT",{timeZone:TZ,weekday:"long",day:"numer
 SL.fmtTime=d=>{try{return fT.format(new Date(d));}catch(e){return"";}};
 SL.fmtDay=d=>{try{return fD.format(new Date(d));}catch(e){return"";}};
 SL.fmtDayLong=d=>{try{return fDL.format(new Date(d));}catch(e){return"";}};
-SL.dayKey=(d,tz)=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:tz||TZ,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(d));const g=t=>p.find(x=>x.type===t).value;return g("year")+g("month")+g("day");};
+/* giorno (AAAAMMGG) nel fuso indicato. Chiamata migliaia di volte: il formattatore si crea una volta per fuso
+   (crearlo ogni volta costava mezzo secondo a ogni cambio pagina sul telefono) e i risultati per lo stesso istante si ricordano */
+const DKF={},DKC=new Map();
+SL.dayKey=(d,tz)=>{const z=tz||TZ,t=new Date(d).getTime(),ck=z+"|"+t;let v=DKC.get(ck);if(v!==undefined)return v;
+  const f=DKF[z]||(DKF[z]=new Intl.DateTimeFormat("en-CA",{timeZone:z,year:"numeric",month:"2-digit",day:"2-digit"}));
+  const p=f.formatToParts(new Date(t)),g=k=>p.find(x=>x.type===k).value;v=g("year")+g("month")+g("day");
+  if(DKC.size>4000)DKC.clear();DKC.set(ck,v);return v;};
 SL.addDays=(d,n)=>new Date(new Date(d).getTime()+n*864e5);
 SL.relDay=d=>{const k=SL.dayKey(d),t=SL.dayKey(Date.now());if(k===t)return"Oggi";if(k===SL.dayKey(SL.addDays(Date.now(),1)))return"Domani";if(k===SL.dayKey(SL.addDays(Date.now(),-1)))return"Ieri";return SL.fmtDay(d);};
 SL.when=d=>SL.relDay(d)+" "+SL.fmtTime(d);
@@ -368,7 +374,8 @@ SL.renderTabs=function(){
   requestAnimationFrame(SL.fitTabs);
 };
 /* barra degli sport: se i nomi non ci stanno tutti, gli sport non scelti mostrano solo l'icona (il nome compare passandoci sopra) */
-SL.fitTabs=function(){const t=$("tabs");if(!t||!t.offsetParent)return;t.classList.remove("compact","tight");const over=()=>t.scrollWidth>t.clientWidth+2;
+SL.fitTabs=function(){if(matchMedia("(max-width:760px)").matches)return; /* telefono: la barra degli sport è nascosta, niente misure */
+  const t=$("tabs");if(!t||!t.offsetParent)return;t.classList.remove("compact","tight");const over=()=>t.scrollWidth>t.clientWidth+2;
   /* prima i numeri delle dirette diventano bollini sopra l'icona; se ancora non basta, solo icone per gli sport non scelti */
   if(over()&&t.querySelector(".ln:not(:empty)"))t.classList.add("tight");
   if(over())t.classList.add("compact");

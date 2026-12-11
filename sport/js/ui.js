@@ -237,13 +237,18 @@ UI.skelFor=k=>SL.skel(/^(momentum|wp|shots|pitch|gap)$/.test(k)?"chart":k==="tv"
 /* file che scorrono di lato (filtri e partite): sfumatura e freccia solo dal lato dove c'è altro da vedere,
    rotellina del mouse per scorrere; sul telefono si scorre col dito */
 /* opt.noWheel: la rotella verticale non fa scorrere di lato (fasce alte, come gli sport della home: la pagina scorre normalmente) */
+const HSQ={m:new Map(),r:0,add(w,el){this.m.set(w,el);if(!this.r)this.r=requestAnimationFrame(()=>this.run());},
+  run(){this.r=0;const L=[...this.m];this.m.clear();const v=L.map(([w,el])=>{const max=el.scrollWidth-el.clientWidth;return[w,max>2&&el.scrollLeft>2,max>2&&el.scrollLeft<max-2];});
+    v.forEach(([w,l,r])=>{if(w.classList.contains("fl")!==l)w.classList.toggle("fl",l);if(w.classList.contains("fr")!==r)w.classList.toggle("fr",r);});}};
 UI.hscroll=function(el,opt){
   if(!el||el._hs||!el.parentNode)return;el._hs=1;opt=opt||{};
   const wrap=document.createElement("div");wrap.className="hscr"+(el.classList.contains("strip")?" hscr-strip":"");el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
   const arrow=(d,t)=>{const b=document.createElement("button");b.type="button";b.className="hscr-a hscr-"+d;b.tabIndex=-1;b.setAttribute("aria-label",t);b.textContent=d==="l"?"‹":"›";
     b.addEventListener("click",()=>el.scrollBy({left:(d==="l"?-1:1)*Math.max(160,el.clientWidth*.7),behavior:"smooth"}));wrap.appendChild(b);};
   arrow("l","Scorri a sinistra");arrow("r","Scorri a destra");
-  const upd=()=>{const max=el.scrollWidth-el.clientWidth;wrap.classList.toggle("fl",max>2&&el.scrollLeft>2);wrap.classList.toggle("fr",max>2&&el.scrollLeft<max-2);};
+  /* v1.88: le misure di tutte le righe si leggono insieme in un fotogramma, poi si scrivono le classi (prima ogni riga
+     misurava e scriveva a turno, e la successiva doveva reimpaginare tutto: quasi mezzo secondo all'apertura sul telefono) */
+  const upd=()=>HSQ.add(wrap,el);
   el.addEventListener("scroll",upd,{passive:true});
   if(!opt.noWheel)el.addEventListener("wheel",e=>{const max=el.scrollWidth-el.clientWidth;if(max<=2||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
     const nx=Math.max(0,Math.min(max,el.scrollLeft+e.deltaY));if(nx!==el.scrollLeft){el.scrollLeft=nx;e.preventDefault();}},{passive:false});
@@ -708,10 +713,12 @@ UI.init=function(){
 };
 })();
 
-/* v1.86 · riga dei riquadri informativi (.facts) sul telefono: sfumatura solo sui bordi dove c'è altro da scorrere */
-(function(){let r=0;const upd=el=>{const fit=el.scrollWidth<=el.clientWidth+2;el.classList.toggle("f-fit",fit);
+/* v1.86 · riga dei riquadri informativi (.facts) sul telefono: sfumatura solo sui bordi dove c'è altro da scorrere.
+   v1.88: si misura solo quando la riga cambia misura (ResizeObserver, dopo l'impaginazione), non a ogni modifica della pagina */
+(function(){const upd=el=>{const fit=el.scrollWidth<=el.clientWidth+2;el.classList.toggle("f-fit",fit);
     el.classList.toggle("f-l",!fit&&el.scrollLeft>4);el.classList.toggle("f-e",!fit&&el.scrollLeft+el.clientWidth>=el.scrollWidth-4);};
   document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("facts"))upd(t);},true);
-  const all=()=>document.querySelectorAll(".facts").forEach(upd);
-  if(window.MutationObserver)new MutationObserver(()=>{cancelAnimationFrame(r);r=requestAnimationFrame(all);}).observe(document.body,{childList:true,subtree:true});
-  addEventListener("resize",all);})();
+  if(!window.ResizeObserver||!window.MutationObserver)return;
+  const seen=new WeakSet(),ro=new ResizeObserver(en=>en.forEach(x=>{const el=x.target.classList.contains("facts")?x.target:x.target.parentElement;if(el)upd(el);}));
+  let q=0;const scan=()=>{q=0;document.querySelectorAll(".facts").forEach(el=>{if(!seen.has(el)){seen.add(el);ro.observe(el);}[...el.children].forEach(c=>{if(!seen.has(c)){seen.add(c);ro.observe(c);}});});};
+  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan);}).observe(document.body,{childList:true,subtree:true});})();

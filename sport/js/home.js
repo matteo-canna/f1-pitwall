@@ -213,14 +213,23 @@ SL.dayDeck=function(o){
     else{const pre=all.slice().sort(sortP);html=group("d"+d,"In programma",pre,{slots:true,max:30,big});}
     if(d===0&&!html&&wait.length){body.innerHTML=note+SL.skel("cards");return;}
     body.innerHTML=(d===0?note:"")+(html||'<div class="dempty">'+SL.ico(o.icon?o.icon():"home")+'<span>'+o.empty(d)+'</span></div>');}
-  function drawCols(){DAYS.forEach(drawCol);relayoutSoon();if(typeof fitNarrow==="function")fitNarrow();}
+  /* l'altezza del giorno sul telefono la sistema il ResizeObserver, dopo l'impaginazione (niente misure forzate qui).
+     v1.88 · telefono e tablet: si vede un giorno (due sul tablet) alla volta. Subito si disegna quello in vista,
+     gli altri appena il dispositivo è libero: la pagina si apre molto più in fretta */
+  let idleT=0;
+  function drawCols(){
+    if(!matchMedia("(max-width:1099px)").matches){DAYS.forEach(drawCol);relayoutSoon();return;}
+    const i=Math.max(0,DAYS.indexOf(+act)),now=matchMedia("(max-width:760px)").matches?[DAYS[i]]:[DAYS[i],DAYS[i+1]].filter(d=>d!=null);
+    now.forEach(drawCol);relayoutSoon();
+    const tok=++idleT,rest=DAYS.filter(d=>now.indexOf(d)<0),ric=window.requestIdleCallback||(f=>setTimeout(f,150));
+    ric(()=>{if(tok!==idleT||!cols.isConnected)return;rest.forEach(drawCol);},{timeout:700});}
   /* il contenuto cambia (dati arrivati, "mostra altri"): ricalcolo l'altezza del mazzo */
   let rlT=0;const relayoutSoon=()=>{cancelAnimationFrame(rlT);rlT=requestAnimationFrame(()=>{if(cols.classList.contains("stacked"))layoutStage();});};
   /* "mostra altri" → apre il gruppo */
   o.box.addEventListener("click",e=>{const more=e.target.closest(".dmore");if(more){OPEN[more.dataset.open]=1;drawCols();}});
   /* telefono e tablet: le colonne scorrono di lato; i pulsanti dei giorni portano alla colonna */
   /* altezza della barra in alto: serve ai pulsanti dei giorni che restano appiccicati sotto */
-  const top=document.getElementById("top"),setTop=()=>{if(top)document.documentElement.style.setProperty("--toph",top.offsetHeight+"px");};setTop();SL.onPage("resize",setTop);
+  const top=document.getElementById("top"),setTop=()=>{if(top)document.documentElement.style.setProperty("--toph",top.offsetHeight+"px");};requestAnimationFrame(setTop); /* misura al fotogramma dopo, non durante il disegno */SL.onPage("resize",setTop);
   sw.addEventListener("click",e=>{const b=e.target.closest("button[data-day]");if(!b)return;const c=cols.querySelector('.dcol[data-day="'+b.dataset.day+'"]');if(c)cols.scrollTo({left:c.offsetLeft-cols.offsetLeft,behavior:"smooth"});});
   let raf=0;cols.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{let best=null,bd=1e9;cols.querySelectorAll(".dcol").forEach(c=>{const d=Math.abs(c.offsetLeft-cols.offsetLeft-cols.scrollLeft);if(d<bd){bd=d;best=c.dataset.day;}});
     sw.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.day===best)));if(best!=null&&best!==act){act=best;fitNarrow();}});},{passive:true});
@@ -238,8 +247,9 @@ SL.dayDeck=function(o){
      Passando col mouse (o toccando) una scheda dietro, va lei in primo piano. */
   function layoutStage(){
     const secs={};cols.querySelectorAll("section[data-day]").forEach(s=>{secs[s.dataset.day]=s;});
-    const C=cols.clientWidth,couch=SL.couch();
-    if(innerWidth<1100||C<1000){cols.classList.remove("stacked");Object.values(secs).forEach(s=>{s.removeAttribute("style");delete s.dataset.side;s.classList.remove("narrow","slim");
+    /* telefono e tablet: niente mazzo. Lo controllo prima di misurare (misurare qui costringeva a reimpaginare a ogni apertura) */
+    const narrow=matchMedia("(max-width:1099px)").matches,C=narrow?0:cols.clientWidth,couch=SL.couch();
+    if(narrow||C<1000){cols.classList.remove("stacked");Object.values(secs).forEach(s=>{s.removeAttribute("style");delete s.dataset.side;s.classList.remove("narrow","slim");
       const d=+s.dataset.day;s.classList.toggle("dtoday",d===0);s.classList.toggle("dside",d!==0);});cols.style.height="";return;}
     cols.classList.add("stacked");
     const W=Math.round(Math.min(couch?760:660,Math.max(460,C*0.40)));
