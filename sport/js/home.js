@@ -195,6 +195,7 @@ SL.dayDeck=function(o){
     html+='</div>';
     if(list.length>show.length)html+='<button type="button" class="dmore" data-open="'+id+'">Mostra altri '+(list.length-show.length)+' ▾</button>';
     return html+'</div>';}
+  let act="0"; /* giorno visibile sul telefono */
   let front=0; /* scheda dei giorni in primo piano (schermi larghi): Oggi, finché non ne scegli un'altra */
   function drawCol(d){const col=cols.querySelector('section[data-day="'+d+'"]');if(!col)return;const body=col.querySelector(".dbody"),cnt=col.querySelector(".dc");
     const all=o.items(d);if(!all){body.innerHTML=SL.skel("cards");return;}
@@ -212,7 +213,7 @@ SL.dayDeck=function(o){
     else{const pre=all.slice().sort(sortP);html=group("d"+d,"In programma",pre,{slots:true,max:30,big});}
     if(d===0&&!html&&wait.length){body.innerHTML=note+SL.skel("cards");return;}
     body.innerHTML=(d===0?note:"")+(html||'<div class="dempty">'+SL.ico(o.icon?o.icon():"home")+'<span>'+o.empty(d)+'</span></div>');}
-  function drawCols(){DAYS.forEach(drawCol);relayoutSoon();}
+  function drawCols(){DAYS.forEach(drawCol);relayoutSoon();if(typeof fitNarrow==="function")fitNarrow();}
   /* il contenuto cambia (dati arrivati, "mostra altri"): ricalcolo l'altezza del mazzo */
   let rlT=0;const relayoutSoon=()=>{cancelAnimationFrame(rlT);rlT=requestAnimationFrame(()=>{if(cols.classList.contains("stacked"))layoutStage();});};
   /* "mostra altri" → apre il gruppo */
@@ -222,7 +223,14 @@ SL.dayDeck=function(o){
   const top=document.getElementById("top"),setTop=()=>{if(top)document.documentElement.style.setProperty("--toph",top.offsetHeight+"px");};setTop();SL.onPage("resize",setTop);
   sw.addEventListener("click",e=>{const b=e.target.closest("button[data-day]");if(!b)return;const c=cols.querySelector('.dcol[data-day="'+b.dataset.day+'"]');if(c)cols.scrollTo({left:c.offsetLeft-cols.offsetLeft,behavior:"smooth"});});
   let raf=0;cols.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{let best=null,bd=1e9;cols.querySelectorAll(".dcol").forEach(c=>{const d=Math.abs(c.offsetLeft-cols.offsetLeft-cols.scrollLeft);if(d<bd){bd=d;best=c.dataset.day;}});
-    sw.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.day===best)));});},{passive:true});
+    sw.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.day===best)));if(best!=null&&best!==act){act=best;fitNarrow();}});},{passive:true});
+  /* telefono: i giorni scorrono di lato, ma l'altezza è quella del giorno che stai guardando
+     (prima era quella del giorno più lungo: con poche partite restava un grande spazio vuoto sotto) */
+  function fitNarrow(){const on=matchMedia("(max-width:760px)").matches&&!cols.classList.contains("stacked");
+    if(!on){if(cols.dataset.fit){cols.style.height="";delete cols.dataset.fit;cols.classList.remove("fitday");}return;}
+    const c=cols.querySelector('.dcol[data-day="'+act+'"]');if(!c)return;cols.dataset.fit="1";cols.classList.add("fitday");cols.style.height=c.offsetHeight+"px";}
+  if(window.ResizeObserver){const ro=new ResizeObserver(()=>fitNarrow());cols.querySelectorAll(".dcol").forEach(c=>ro.observe(c));SL.onCleanup&&SL.onCleanup(()=>ro.disconnect());}
+  SL.onPage("resize",fitNarrow);
   /* ---------- schermi larghi: le quattro schede "a mazzo" ----------
      Tutte della stessa misura. Quella in primo piano (all'inizio Oggi) è al centro della pagina, sopra; le altre restano in
      ordine di giorno: quelle prima sbucano da sinistra, quelle dopo da destra, più in basso e dietro.
@@ -323,6 +331,9 @@ function mount(ctx){
   const setCompact=v=>{if(v===compact)return;compact=v;sp.classList.toggle("is-compact",v);tg.setAttribute("aria-expanded",String(!v));
     tg.querySelector("span").textContent=v?"Dettagli sport":"Riduci sport";};
   tg.addEventListener("click",()=>setCompact(!compact));
+  /* riga dei filtri sul telefono: sfumatura a destra finché c'è altro da scorrere */
+  {const dt=main.querySelector(".dtools");if(dt){const edge=()=>{dt.style.setProperty("--dtsl",dt.scrollLeft+"px");dt.classList.toggle("at-end",dt.scrollLeft+dt.clientWidth>=dt.scrollWidth-4);dt.classList.toggle("at-start",dt.scrollLeft<=4);};
+    dt.addEventListener("scroll",edge,{passive:true});SL.onPage("resize",edge);if(window.ResizeObserver){const r=new ResizeObserver(edge);r.observe(dt);[...dt.children].forEach(c=>r.observe(c));SL.onCleanup(()=>r.disconnect());}setTimeout(edge,0);}}
   const dk=$("hDeck"),shrink=()=>setCompact(true);
   dk.addEventListener("click",shrink);dk.addEventListener("wheel",shrink,{passive:true});dk.addEventListener("focusin",shrink);dk.addEventListener("touchmove",shrink,{passive:true});
   sp.addEventListener("focusin",()=>setCompact(false));

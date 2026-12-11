@@ -2221,3 +2221,15 @@ html[data-style] .hhero:not(.h-quiet) h1 .h-live{color:var(--red);animation:hLiv
 html[data-style][data-scheme="light"] .hhero:not(.h-quiet) h1 .h-live{color:#c8282e}
 @keyframes hLiveTxt{0%,100%{opacity:1}50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){html[data-style] .hhero:not(.h-quiet) h1 .h-live{animation:none}}
+
+/* v1.86 · telefono: ogni giorno ha la sua altezza (niente spazio vuoto sotto i giorni con poche partite) */
+@media (max-width:760px){.dcols.dstage.fitday{align-items:flex-start;overflow-y:hidden}}
+/* v1.86 · telefono: la riga dei filtri scorre di lato; una sfumatura sul bordo dice che c'è altro (sparisce in fondo) */
+@media (max-width:760px){
+  .home .dtools::after{content:"";z-index:1;position:absolute;top:0;bottom:0;right:0;width:40px;transform:translateX(var(--dtsl,0px));
+    background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 80%);pointer-events:none;transition:opacity .15s}
+  .home .dtools.at-end::after{opacity:0}
+  .home .dtools::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40px;z-index:1;transform:translateX(var(--dtsl,0px));
+    background:linear-gradient(270deg,color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 80%);pointer-events:none;transition:opacity .15s}
+  .home .dtools.at-start::before{opacity:0}
+}
